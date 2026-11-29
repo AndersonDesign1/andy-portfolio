@@ -1,0 +1,19 @@
+// Cloudflare Workers config, used only when building with
+// DEPLOY_TARGET=cloudflare (see CLOUDFLARE.md). Vercel ignores this file.
+// @astrojs/cloudflare merges its own entrypoint and assets settings into it.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "andy-portfolio",
+  "compatibility_date": "2026-11-23",
+  // node:crypto, node:timers/promises, Buffer etc. are used by the API routes.
+  "compatibility_flags": ["nodejs_compat"],
+  // Match Astro's trailingSlash: "never" (Vercel serves /about, not /about/).
+  "assets": { "html_handling": "drop-trailing-slash" },
+  "observability": { "enabled": true },
+  // Production domains. The apex redirects to www with a zone Redirect Rule.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "www.andersonjoseph.com", "custom_domain": true },
+    { "pattern": "andersonjoseph.com", "custom_domain": true },
+  ],
+}
