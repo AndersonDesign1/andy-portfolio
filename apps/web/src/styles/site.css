@@ -1394,8 +1394,21 @@
   .cs-stats {
     margin-top: 8px;
   }
-  .cs-more {
-    grid-template-columns: minmax(0, 1fr);
+  /* No before/after switch here, so every value sits in the flow at one size. */
+  .cs-stats .stat .v,
+  .cs-stats .stat .v.txt {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    font-size: clamp(24px, 2.8vw, 32px);
+    letter-spacing: -0.035em;
+  }
+  .cs-stats .stat .v span {
+    position: static;
+    white-space: normal;
+  }
+  .cs-more > .cs-body {
+    grid-column: 1 / -1;
   }
   .cs-grid {
     display: grid;

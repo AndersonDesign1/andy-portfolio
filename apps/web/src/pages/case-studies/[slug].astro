@@ -129,7 +129,7 @@ const outcomeNumber = pad(story.steps.length + 2);
     }
 
     <div class="cs-layout">
-      <nav aria-label="Case study sections" class="rail cs-rail" data-line="0.4" data-rail=".cs-sec">
+      <nav aria-label="Case study sections" class="rail cs-rail" data-line="0.55" data-rail=".cs-sec">
         {
           sections.map((section, sectionIndex) => (
             <button class:list={["rail-btn", { on: sectionIndex === 0 }]} type="button">
@@ -204,7 +204,7 @@ const outcomeNumber = pad(story.steps.length + 2);
             <section aria-labelledby="more-h" class="cs-sec cs-more" id="more">
               <div class="cs-body">
                 <h2 id="more-h">More from the build</h2>
-                <p class="small">{morePictures.length} more pictures. Select one to enlarge it.</p>
+                <p class="small">{morePictures.length === 1 ? "One more picture" : `${morePictures.length} more pictures`}. Select one to enlarge it.</p>
                 <div class="cs-grid">
                   {morePictures.map((image) => (
                     <figure class="cs-fig">
