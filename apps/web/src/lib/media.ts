@@ -12,7 +12,9 @@ import { z } from "zod";
 const parsedBase = z.url().safeParse(import.meta.env.PUBLIC_MEDIA_URL);
 
 /** Public base URL of the media bucket, without a trailing slash. */
-export const MEDIA_BASE = parsedBase.success ? parsedBase.data.replace(/\/+$/u, "") : undefined;
+export const MEDIA_BASE = parsedBase.success
+  ? parsedBase.data.replace(/\/+$/u, "")
+  : undefined;
 
 /** Origin of the media bucket, for a preconnect hint. */
 export const MEDIA_ORIGIN = MEDIA_BASE ? new URL(MEDIA_BASE).origin : undefined;
