@@ -137,6 +137,7 @@ export const stepIndex = (step: Step): number =>
   isField(step) ? FIELDS.indexOf(step) : FIELDS.length;
 
 export const statusHint = ({
+  editing,
   error,
   listening,
   step,
@@ -145,6 +146,7 @@ export const statusHint = ({
   transcribing,
   voiceError,
 }: {
+  editing: boolean;
   error: string | null;
   listening: boolean;
   step: Step;
@@ -175,6 +177,10 @@ export const statusHint = ({
 
   if (tidied) {
     return "I tidied up what you said. Edit it, or";
+  }
+
+  if (editing) {
+    return "Change your answer and press Enter to save it, or";
   }
 
   return isLongAnswer(step) ? "Shift+Enter adds a new line." : null;

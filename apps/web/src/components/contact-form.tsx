@@ -52,6 +52,8 @@ const useConversation = () => {
   const [ack, setAck] = useState("");
   // A voice note is being transcribed and read before it shows as text.
   const [voicePending, setVoicePending] = useState(false);
+  // An earlier answer being changed in place; the rest of the chat stays.
+  const [editing, setEditing] = useState<Field | null>(null);
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
@@ -61,11 +63,13 @@ const useConversation = () => {
   // The draft as of the last render, for the voice tidy's "unchanged?" check.
   const draftRef = useRef("");
   const stepRef = useRef<Step>("topic");
+  const editingRef = useRef<Field | null>(null);
 
   useEffect(() => {
     draftRef.current = draft;
     stepRef.current = step;
-  }, [draft, step]);
+    editingRef.current = editing;
+  }, [draft, step, editing]);
 
   const voice = useVoiceTidy({
     getDraft: () => draftRef.current,
@@ -74,7 +78,7 @@ const useConversation = () => {
 
   const dictation = useDictation({
     onTranscript: (said) => {
-      if (stepRef.current === "message") {
+      if (stepRef.current === "message" && !editingRef.current) {
         sendVoiceNote(said);
 
         return;
@@ -221,12 +225,58 @@ const useConversation = () => {
     replyThenAsk(updated, Promise.resolve(assist.reply));
   };
 
+  /** Opens an earlier answer in the composer; nothing else in the chat moves. */
   const handleEdit = (field: Field) => {
     started.current = true;
     dictation.cancel();
+    voice.forget();
+    setEditing(field);
     setDraft(answers[field]);
-    setAnswers((current) => ({ ...current, [field]: "" }));
-    goTo(field, true);
+    setError(null);
+    focusComposer();
+  };
+
+  const handleCancelEdit = () => {
+    setEditing(null);
+    setDraft("");
+    setError(null);
+    voice.forget();
+  };
+
+  /** Asks for a fresh one-line reply to a changed message; keeps the old one if it fails. */
+  const refreshAck = async (message: string) => {
+    const { reply } = await requestAssist({
+      text: message,
+      tidy: false,
+      topic: answers.topic,
+    });
+
+    if (reply) {
+      setAck(reply);
+    }
+  };
+
+  /**
+   * Saves a changed answer where it was. A new message also gets a fresh
+   * one-line reply from me; everything else in the chat stays as it was.
+   */
+  const saveEdit = (field: Field, raw: string) => {
+    const problem = validate(field, raw);
+
+    if (problem) {
+      setError(problem);
+
+      return;
+    }
+
+    const value = raw.trim();
+    const changed = value !== answers[field];
+    setAnswers((current) => ({ ...current, [field]: value }));
+    handleCancelEdit();
+
+    if (field === "message" && changed) {
+      refreshAck(value);
+    }
   };
 
   const deliver = (message: string, subject: string, isFollowUp: boolean) => {
@@ -266,6 +316,12 @@ const useConversation = () => {
 
   const handleSubmitDraft = () => {
     if (pending) {
+      return;
+    }
+
+    if (editing) {
+      saveEdit(editing, draft);
+
       return;
     }
 
@@ -332,6 +388,8 @@ const useConversation = () => {
     voice,
     ack,
     voicePending,
+    editing,
+    handleCancelEdit,
   };
 };
 
@@ -410,17 +468,50 @@ const ChatHeader = () => (
   </div>
 );
 
+type Conversation = ReturnType<typeof useConversation>;
+
+/** The composer's status line, its optional text button, and whether a voice note is in flight. */
+const composerExtras = (chat: Conversation, composerStep: Step) => {
+  const { dictation, editing, step, voice } = chat;
+
+  // From the moment a voice note stops recording until it shows as text.
+  const voiceBusy =
+    chat.voicePending ||
+    (step === "message" && dictation.transcribing && !chat.draft.trim());
+
+  const hint = statusHint({
+    editing: editing !== null,
+    error: chat.error,
+    listening: dictation.listening,
+    step: composerStep,
+    tidied: voice.spoken !== null,
+    tidying: voice.tidying,
+    transcribing: dictation.transcribing,
+    voiceError: dictation.error,
+  });
+
+  let hintAction: { label: string; onClick: () => void } | undefined;
+
+  if (editing) {
+    hintAction = { label: "Cancel", onClick: chat.handleCancelEdit };
+  } else if (voice.spoken !== null) {
+    hintAction = { label: "Use my exact words", onClick: voice.restoreSpoken };
+  }
+
+  return { hint, hintAction, voiceBusy };
+};
+
 const ContactForm = () => {
   const id = useId();
   const chat = useConversation();
   const threadRef = useStickToBottom();
   const { dictation, error, pending, step, typing } = chat;
   const finished = step === "sent" || step === "followup";
+  const { editing } = chat;
+  // The composer answers the current question, or an earlier one being edited.
+  const composerStep: Step = editing ?? step;
 
-  // From the moment a voice note stops recording until it shows as text.
-  const voiceBusy =
-    chat.voicePending ||
-    (step === "message" && dictation.transcribing && !chat.draft.trim());
+  const { hint, hintAction, voiceBusy } = composerExtras(chat, composerStep);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -438,16 +529,6 @@ const ContactForm = () => {
     }
   };
 
-  const hint = statusHint({
-    error,
-    listening: dictation.listening,
-    step,
-    tidied: chat.voice.spoken !== null,
-    tidying: chat.voice.tidying,
-    transcribing: dictation.transcribing,
-    voiceError: dictation.error,
-  });
-
   return (
     <div className="contact-chat max-w-[720px] overflow-hidden rounded-[22px] bg-[var(--raised)] shadow-[0_24px_60px_-32px_var(--shadow),inset_0_0_0_1px_rgb(128_128_128/0.14)]">
       <ChatHeader />
@@ -456,11 +537,14 @@ const ContactForm = () => {
         aria-label="Conversation with Anderson"
         aria-live="polite"
         className="flex max-h-[min(440px,60dvh)] min-h-[220px] flex-col gap-3 overflow-y-auto overscroll-contain px-5 py-5"
+        // Lenis smooth-scrolls the page; this lets the thread scroll itself.
+        data-lenis-prevent
         ref={threadRef}
       >
         <AskedSoFar
           ack={chat.ack}
           answers={chat.answers}
+          editing={editing}
           editable={!(finished || pending || typing || voiceBusy)}
           onEdit={chat.handleEdit}
           onPickTopic={chat.handlePickTopic}
@@ -471,7 +555,7 @@ const ContactForm = () => {
         {step === "review" && (
           <ReviewStep
             onSend={chat.handleSend}
-            pending={pending}
+            pending={pending || editing !== null}
             typing={typing}
           />
         )}
@@ -489,18 +573,11 @@ const ContactForm = () => {
       <form className="grid gap-3 px-5 pb-5" noValidate onSubmit={handleSubmit}>
         <Honeypot id={id} inputRef={chat.honeypotRef} />
 
-        {isAnswering(step) && (
+        {(isAnswering(step) || editing) && (
           <Composer
             error={Boolean(error || dictation.error)}
             hint={hint}
-            hintAction={
-              chat.voice.spoken === null
-                ? undefined
-                : {
-                    label: "Use my exact words",
-                    onClick: chat.voice.restoreSpoken,
-                  }
-            }
+            hintAction={hintAction}
             id={id}
             inputRef={chat.inputRef}
             listening={dictation.listening}
@@ -508,13 +585,13 @@ const ContactForm = () => {
             onKeyDown={handleKeyDown}
             onToggleVoice={() => dictation.toggle()}
             pending={pending || chat.voice.tidying || voiceBusy || typing}
-            step={step}
+            step={composerStep}
             transcribing={dictation.transcribing}
             value={chat.draft}
             voiceSupported={dictation.supported}
           />
         )}
-        {!isAnswering(step) && error && (
+        {!(isAnswering(step) || editing) && error && (
           <p className="px-1 text-[13.5px] text-[var(--fg)]" role="alert">
             {error}
           </p>

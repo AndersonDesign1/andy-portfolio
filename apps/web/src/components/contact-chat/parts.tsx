@@ -56,11 +56,13 @@ export const MyBubble = ({ children }: { children: ReactNode }) => (
 );
 
 const TheirBubble = ({
+  active,
   editable,
   field,
   onEdit,
   value,
 }: {
+  active: boolean;
   editable: boolean;
   field: Field;
   onEdit: (field: Field) => void;
@@ -69,9 +71,11 @@ const TheirBubble = ({
   <li className="ai-rise flex max-w-[86%] flex-col items-end self-end">
     <button
       aria-label={`${EDIT_LABELS[field]}: ${value}`}
+      aria-pressed={active}
       className={cn(
         "contact-their text-left disabled:cursor-default",
-        THEIR_BUBBLE
+        THEIR_BUBBLE,
+        active && "contact-editing"
       )}
       disabled={!editable}
       onClick={() => onEdit(field)}
@@ -135,6 +139,7 @@ const VOICE_BARS = [6, 12, 18, 10, 16, 22, 14, 8, 16, 11, 6];
 export const AskedSoFar = ({
   ack,
   answers,
+  editing,
   editable,
   onEdit,
   onPickTopic,
@@ -144,6 +149,7 @@ export const AskedSoFar = ({
 }: {
   ack: string;
   answers: Answers;
+  editing: Field | null;
   editable: boolean;
   onEdit: (field: Field) => void;
   onPickTopic: (topic: string) => void;
@@ -157,7 +163,8 @@ export const AskedSoFar = ({
   return FIELDS.map((field, index) => {
     const isCurrent = asking && index === current;
 
-    if (index > current || (index === current && !asking)) {
+    // Every answered question stays in view; editing one never hides the rest.
+    if (!(answers[field] || isCurrent)) {
       return null;
     }
 
@@ -175,7 +182,8 @@ export const AskedSoFar = ({
           )}
           {answers[field] && (
             <TheirBubble
-              editable={editable}
+              active={editing === field}
+              editable={editable && (editing === null || editing === field)}
               field={field}
               onEdit={onEdit}
               value={answers[field]}
