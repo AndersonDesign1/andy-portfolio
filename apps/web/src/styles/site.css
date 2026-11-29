@@ -1752,6 +1752,14 @@
   .media.browser .screen {
     aspect-ratio: 16 / 10;
   }
+  /* A film that brings its own stage: no window chrome, just the 16:9 frame. */
+  .media.plain .frame,
+  .media.plain .screen {
+    border-radius: 14px;
+  }
+  .media.plain .screen {
+    aspect-ratio: 16 / 9;
+  }
   .media.phone {
     justify-items: center;
   }

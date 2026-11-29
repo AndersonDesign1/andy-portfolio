@@ -1,5 +1,5 @@
 export interface CaseStoryMedia {
-  frame: "browser" | "phone";
+  frame: "browser" | "phone" | "plain";
   label: string;
   poster?: string;
   slot: "hero" | "steps";

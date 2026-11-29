@@ -59,17 +59,23 @@ bunx wrangler deploy --dry-run   # bundle size (~1.8 MB gzip)
 - **Images**: optimised with sharp at build time (`imageService: "compile"`), no Cloudflare Images binding needed.
 - **Trailing slashes**: `assets.html_handling = "drop-trailing-slash"` keeps `/about` (not `/about/`) as on Vercel.
 
-## File storage (Tigris)
+## File storage (R2)
 
-Nothing on this site writes files at runtime, so there is nothing to move to Tigris (or R2) for the migration:
+Case study clips are the one thing stored outside the build: they live in the
+R2 bucket `andy-portfolio-media` and load from `PUBLIC_MEDIA_URL` (a custom
+domain on the bucket). That's a build-time variable, not a Worker binding, so
+the site still builds unchanged for Vercel. MEDIA.md covers uploading.
 
-- `/api/transcribe` keeps the recorded clip in memory and sends it, base64, straight to the speech-to-text provider. Nothing is saved.
-- Shared /ai chats (`/api/tutor/share`, `/ai/s/[id]`) are JSON rows in Neon Postgres (`DATABASE_URL`), not files.
+Nothing else writes files at runtime:
+
+- `/api/transcribe` keeps the recorded clip in memory and sends it, base64,
+  straight to the speech-to-text provider. Nothing is saved.
+- Shared /ai chats (`/api/tutor/share`, `/ai/s/[id]`) are JSON rows in Neon
+  Postgres (`DATABASE_URL`), not files.
 - `/api/og` renders each image on request; nothing is stored.
 - `/api/webhook/email` forwards mail through Resend; no attachments are kept.
-- Images, the resume PDF and fonts are static files from `public/` and the build, served as Worker static assets.
-
-Where Tigris would plug in, if a feature ever needs storage (for example keeping voice clips, caching generated OG images, or serving large media outside the build): use an S3 client that runs on Workers (`aws4fetch` is the small one) pointed at Tigris, with these env vars as Worker secrets: `TIGRIS_ENDPOINT` (`https://t3.storage.dev`), `TIGRIS_BUCKET`, `TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`. Add them to `src/lib/env.ts` the same way the other groups are read. None of this is wired up yet because no code needs it.
+- Images, the resume PDF and fonts are static files from `public/` and the
+  build, served as Worker static assets.
 
 ## Moving back to Vercel
 

@@ -310,21 +310,24 @@ export const caseStudies = defineCollection({
           of: field.object({
             fields: {
               frame: field.select({
-                description: "The device the clip sits in.",
-                options: ["browser", "phone"],
+                description:
+                  "The device the clip sits in; plain is a 16:9 film with its own stage.",
+                options: ["browser", "phone", "plain"],
               }),
               label: field.string({
                 description: "What the clip shows; used as alt text.",
                 maxLength: MAX_LINE_LENGTH,
               }),
-              poster: optionalPath("Still frame shown before the clip plays."),
+              poster: optionalPath(
+                "Still frame shown before the clip plays; a bucket key or a public/ path."
+              ),
               slot: field.select({
                 description:
                   "Where the clip sits: under the title, or beside the timeline.",
                 options: ["hero", "steps"],
               }),
               src: optionalPath(
-                "MP4 path under public/, e.g. /media/welup-hero.mp4."
+                "MP4 key in the media bucket (case-studies/welup-digital/hero-v1.mp4) or a path under public/ (/media/welup-hero.mp4)."
               ),
               webm: optionalPath("Optional WebM version of the same clip."),
             },

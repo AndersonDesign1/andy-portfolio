@@ -1,19 +1,26 @@
 ---
 /**
- * A slot for a short looping clip in a plain browser window or a phone.
- * With no clip yet it shows the fallback still, and with neither it renders
- * nothing, so visitors never see an empty frame. See MEDIA.md.
+ * A slot for a short looping clip in a plain browser window, a phone, or no
+ * frame at all (`plain`, for films that carry their own stage). With no clip
+ * yet it shows the fallback still, and with neither it renders nothing, so
+ * visitors never see an empty frame. See MEDIA.md.
  */
+import { mediaUrl } from "../../lib/media";
 import type { CaseStoryMedia } from "../../types/case-study";
 
 interface Props {
   /** Still shown while the clip doesn't exist yet. */
   fallback?: { alt: string; src: string };
   media: CaseStoryMedia;
+  /** Above the fold: start loading the clip straight away. */
+  priority?: boolean;
 }
 
-const { fallback, media } = Astro.props;
-const still = media.src ? undefined : fallback;
+const { fallback, media, priority = false } = Astro.props;
+const src = mediaUrl(media.src);
+const webm = mediaUrl(media.webm);
+const poster = mediaUrl(media.poster);
+const still = src ? undefined : fallback;
 
 
 ---
@@ -24,7 +31,7 @@ const still = media.src ? undefined : fallback;
       <img alt={still.alt} decoding="async" loading="lazy" src={still.src} />
     </div>
   ) : (
-    media.src && (
+    src && (
       <figure class:list={["media", media.frame]}>
         <div class="frame">
           <div class="screen">
@@ -35,11 +42,11 @@ const still = media.src ? undefined : fallback;
               loop
               muted
               playsinline
-              poster={media.poster}
-              preload="metadata"
+              poster={poster}
+              preload={priority ? "auto" : "metadata"}
             >
-              {media.webm && <source src={media.webm} type="video/webm" />}
-              <source src={media.src} type="video/mp4" />
+              {webm && <source src={webm} type="video/webm" />}
+              <source src={src} type="video/mp4" />
             </video>
           </div>
         </div>

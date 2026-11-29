@@ -5,6 +5,7 @@ import MediaSlot from "../../components/site/media-slot.astro";
 import { FEATURED_WORK } from "../../data/work";
 import BaseLayout from "../../layouts/base-layout.astro";
 import { getGraft } from "../../lib/graft";
+import { MEDIA_ORIGIN, mediaUrl } from "../../lib/media";
 import { storyOf, toCaseStudy } from "../../lib/portfolio";
 
 export const prerender = true;
@@ -52,6 +53,14 @@ const whyRest = whyBreak === -1 ? "" : story.why.slice(whyBreak + 1);
 
 const heroMedia = story.media?.find((entry) => entry.slot === "hero");
 const stepsMedia = story.media?.find((entry) => entry.slot === "steps");
+// The hero film sits above the fold: warm up the media host and fetch its
+// poster first, so the frame never shows empty while the clip loads.
+const heroClip = mediaUrl(heroMedia?.src);
+const heroPoster = heroClip ? mediaUrl(heroMedia?.poster) : undefined;
+const mediaOrigin =
+  heroClip && MEDIA_ORIGIN && heroClip.startsWith(MEDIA_ORIGIN)
+    ? MEDIA_ORIGIN
+    : undefined;
 
 const cardImage = FEATURED_WORK.find((work) => work.href === `/case-studies/${slug}`)?.image;
 
@@ -70,6 +79,8 @@ const live = study.hero.liveUrl ? new URL(study.hero.liveUrl) : null;
   og={{ client: study.hero.client, kind: "case-study", title: story.title }}
   title={`${story.title}: a case study`}
 >
+  {mediaOrigin && <link href={mediaOrigin} rel="preconnect" slot="head" />}
+  {heroPoster && <link as="image" fetchpriority="high" href={heroPoster} rel="preload" slot="head" />}
   <article class="wrap">
     <a class="cs-back" href="/projects"><span class="arr"><Icon icon={ArrowLeft01Icon} /></span> All my work</a>
     <header class="cs-head field12">
@@ -90,7 +101,7 @@ const live = study.hero.liveUrl ? new URL(study.hero.liveUrl) : null;
 
     {
       heroMedia ? (
-        <MediaSlot fallback={heroFallback} media={heroMedia} />
+        <MediaSlot fallback={heroFallback} media={heroMedia} priority />
       ) : heroFallback ? (
         <div class="fig" style="--ar: 16 / 9">
           <img alt={heroFallback.alt} decoding="async" fetchpriority="high" src={heroFallback.src} />

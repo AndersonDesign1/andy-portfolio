@@ -20,6 +20,7 @@ production shows the study's hero image instead.
 - **Browser frame:** 1600 × 1000 (16:10).
 - **Phone frame:** 1080 × 2340 (9:19.5).
 - **Length:** 6 to 12 seconds, made to loop cleanly.
+- **Plain frame:** 1920 × 1080 (16:9), a film with its own background.
 - **Files:** MP4 (H.264) is required. A WebM (VP9 or AV1) is optional and is
   offered first when present.
 - **Audio:** none. The clips play muted.
@@ -30,23 +31,83 @@ production shows the study's hero image instead.
 The clips play when they scroll into view and pause when they leave. With
 reduced motion turned on they stay paused and show their controls.
 
+## Where clips live
+
+Clips are served from the R2 bucket `andy-portfolio-media`, not from the
+build, so a 20 MB film never ships with the site. The site reads them from a
+public base URL set at build time:
+
+```
+PUBLIC_MEDIA_URL=https://media.andersonjoseph.com
+```
+
+That's a custom domain on the bucket, which puts every clip behind
+Cloudflare's cache (the visitor gets it from the nearest location, Lagos
+included). Don't use the bucket's r2.dev address for the live site: it is rate
+limited and not cached.
+
+Because it's a plain URL, the same build works on Cloudflare Workers and on
+Vercel. Set it in Workers Builds (Settings, Build, Variables) and, if the site
+goes back there, in the Vercel project.
+
+Without `PUBLIC_MEDIA_URL`, bucket keys resolve to nothing and each slot keeps
+showing its still, so a missing setting never shows a broken player.
+
 ## Adding a clip
 
-1. Put the files in `apps/web/public/media/`, for example
-   `welup-hero.mp4`, `welup-hero.webm` and `welup-hero.webp`.
-2. In the study's MDX (`packages/content/content/case-studies/*.mdx`), fill
-   in the matching entry under `story.media`:
+1. Name it with a version: `case-studies/<study>/hero-v1.mp4`, plus
+   `hero-v1.webm` and a `hero-v1.webp` poster. To change a clip later, upload
+   `hero-v2` and point the MDX at it. Don't overwrite a key: the files are
+   cached for a year.
+2. Upload, from `apps/web`:
+
+   ```bash
+   bunx wrangler login                    # once
+   bash scripts/upload-media.sh ./media   # folder holding case-studies/...
+   ```
+
+   The script sets `Content-Type` (Safari won't play a video sent as
+   `application/octet-stream`) and `Cache-Control: public, max-age=31536000,
+   immutable`. Uploading through the R2 dashboard also works; add a Cache Rule
+   on the media domain then, since the dashboard sets no cache header.
+3. In the study's MDX (`packages/content/content/case-studies/*.mdx`), fill
+   in the matching entry under `story.media` with the keys:
 
    ```yaml
    media:
      - slot: hero
-       frame: browser
-       label: Scrolling the rebuilt Welup Digital site
-       src: /media/welup-hero.mp4
-       webm: /media/welup-hero.webm
-       poster: /media/welup-hero.webp
+       frame: plain
+       label: A walk through Welup Digital
+       src: case-studies/welup-digital/hero-v1.mp4
+       webm: case-studies/welup-digital/hero-v1.webm
+       poster: case-studies/welup-digital/hero-v1.webp
    ```
 
-3. Push. The build compiles Graft and picks it up.
+4. Push. The build compiles Graft and picks it up.
 
-`label` is the clip's alt text, so describe what it shows.
+`label` is the clip's alt text, so describe what it shows. `frame` is
+`browser` or `phone` for a screen-only loop drawn inside a CSS device, or
+`plain` for a 16:9 film that brings its own stage (the case study films are
+plain). A path with a leading slash (`/media/clip.mp4`) still loads from
+`apps/web/public/`.
+
+The hero clip loads straight away (`preload="auto"`), the page preconnects to
+the media host and fetches the hero poster first. Other slots load metadata
+only until they scroll into view.
+
+## Uploading from Graft
+
+`graft asset put <file> <key>` from `@usegraft/assets` writes to any
+S3-compatible store, R2 included, with an R2 API token:
+
+```
+S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+S3_BUCKET=andy-portfolio-media
+S3_ACCESS_KEY=...
+S3_SECRET_KEY=...
+S3_PUBLIC_URL=https://media.andersonjoseph.com
+```
+
+As of @usegraft/assets 1.0.0-beta.9 it sends videos as
+`application/octet-stream` and sets no cache header, so use the script above
+for clips until Graft knows video types.
