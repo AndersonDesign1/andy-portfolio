@@ -199,10 +199,13 @@ export const AskedSoFar = ({
 };
 
 export const ReviewStep = ({
+  disabled,
   onSend,
   pending,
   typing,
 }: {
+  /** True while an answer is being changed: nothing sends until it's saved. */
+  disabled: boolean;
   onSend: () => void;
   pending: boolean;
   typing: boolean;
@@ -223,7 +226,7 @@ export const ReviewStep = ({
             "inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-4 py-2.5 text-[14.5px] font-medium text-[var(--bg)] disabled:opacity-50",
             PRESS
           )}
-          disabled={pending}
+          disabled={pending || disabled}
           onClick={onSend}
           type="button"
         >

@@ -554,8 +554,9 @@ const ContactForm = () => {
         />
         {step === "review" && (
           <ReviewStep
+            disabled={editing !== null}
             onSend={chat.handleSend}
-            pending={pending || editing !== null}
+            pending={pending}
             typing={typing}
           />
         )}
