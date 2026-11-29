@@ -9,7 +9,7 @@
 import { z } from "zod";
 
 // Parsed once at the build boundary: a URL, or nothing.
-const parsedBase = z.string().trim().pipe(z.url()).safeParse(import.meta.env.PUBLIC_MEDIA_URL);
+const parsedBase = z.url().safeParse(import.meta.env.PUBLIC_MEDIA_URL);
 
 /** Public base URL of the media bucket, without a trailing slash. */
 export const MEDIA_BASE = parsedBase.success ? parsedBase.data.replace(/\/+$/u, "") : undefined;
