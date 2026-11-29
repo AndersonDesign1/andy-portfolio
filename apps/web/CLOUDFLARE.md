@@ -11,11 +11,12 @@ A **Cloudflare Worker with Static Assets** (not Pages). Prerendered pages and `/
 | Setting | Value |
 | --- | --- |
 | Repository | `AndersonDesign1/andy-portfolio` |
-| Production branch | `master` (or `cloudflare-migration` until merged) |
+| Production branch | `master` |
 | Root directory | `apps/web` |
 | Build command | `cd ../.. && bun install --frozen-lockfile && cd apps/web && DEPLOY_TARGET=cloudflare bun run build` |
 | Deploy command | `npx wrangler deploy` |
-| Non-production branch deploy command | `npx wrangler versions upload` |
+| Preview builds | On (Settings > Build > Branch control), so each branch gets a preview link on its PR |
+| Preview command | `npx wrangler preview` (Worker Previews) or `npx wrangler versions upload` (version URL) |
 | Worker name | `andy-portfolio` (must match `name` in `wrangler.jsonc`) |
 
 **Build variables** (Settings > Build > Variables and secrets):
