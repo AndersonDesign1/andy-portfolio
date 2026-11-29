@@ -6,13 +6,16 @@
  */
 
 export interface FeaturedWork {
-  /** Shown on the stage when there's no picture. */
-  fragment?: "terminal";
   /** The label of the link, e.g. "Read the case study". */
   go: string;
   href: string;
-  image?: { alt: string; src: string };
-  /** One line on what I did and what came of it. Wrap figures in <b>. */
+  /** The live site on a display on a desk; it also opens the case study. */
+  image: { alt: string; src: string };
+  /** One short result line, shown under the name on the home page. */
+  line: string;
+  /** The short name under the picture. */
+  name: string;
+  /** What I did and what came of it, for /projects. Wrap figures in <b>. */
   outcome: string;
   title: string;
   year: string;
@@ -23,18 +26,25 @@ export const FEATURED_WORK: FeaturedWork[] = [
     go: "Read the case study",
     href: "/case-studies/welup-digital",
     image: {
-      alt: "The rebuilt Welup Digital homepage",
-      src: "/welup-main.png",
+      alt: "The Welup Digital homepage on a display, on a pale desk",
+      src: "/desk/welup-digital.webp",
     },
+    line: "Traffic up 300% and pages 50% faster after the rebuild.",
+    name: "Welup Digital",
     outcome:
       "I built Welup Digital's first site from scratch, watched it get DDoSed, then rebuilt it with a CMS the team could edit. Traffic went up <b>300%</b> and pages loaded <b>50% faster</b>.",
     title: "Rebuilding Welup Digital",
     year: "2021 – now",
   },
   {
-    fragment: "terminal",
     go: "Read the case study",
     href: "/case-studies/graft",
+    image: {
+      alt: "The Graft homepage on a display, on a pale desk",
+      src: "/desk/graft.webp",
+    },
+    line: "My open source CMS for agents and editors. This site runs on it.",
+    name: "Graft",
     outcome:
       "Other CMS tools bolt AI on later, while non-technical teams still need a dashboard. Graft keeps content in code for agents, gives editors a dashboard, and <b>this site runs on it</b>.",
     title: "Graft, my open source CMS",
@@ -43,7 +53,12 @@ export const FEATURED_WORK: FeaturedWork[] = [
   {
     go: "Read the case study",
     href: "/case-studies/tare-gems",
-    image: { alt: "A Tare Gems product page", src: "/tare-gems.webp" },
+    image: {
+      alt: "The Tare Gems store on a display, on a pale desk",
+      src: "/desk/tare-gems.webp",
+    },
+    line: "From WhatsApp orders to a store that takes payments on its own.",
+    name: "Tare Gems",
     outcome:
       "Tare Gems used to take every anime fashion order manually over WhatsApp. Now buyers pick from <b>hundreds of products</b> with live stock, pay online, and Tare Gems just gets a delivery alert.",
     title: "Tare Gems",
@@ -52,7 +67,12 @@ export const FEATURED_WORK: FeaturedWork[] = [
   {
     go: "Read the case study",
     href: "/case-studies/flik",
-    image: { alt: "A Flik storefront", src: "/flik-img.webp" },
+    image: {
+      alt: "The Flik homepage on a display, on a pale desk",
+      src: "/desk/flik.webp",
+    },
+    line: "Storefronts, a site builder and analytics for African creators.",
+    name: "Flik",
     outcome:
       "Built like Gumroad for African creators, with custom storefronts like Shopify. I built Flik's <b>storefronts</b>, <b>site builder</b>, and <b>analytics</b>.",
     title: "Flik",
@@ -62,9 +82,11 @@ export const FEATURED_WORK: FeaturedWork[] = [
     go: "Read the case study",
     href: "/case-studies/mykrogrid",
     image: {
-      alt: "The MykroGrid homepage: solar panels over a rooftop, under the line Powering Nigeria's Growth",
-      src: "/mykrogrid.webp",
+      alt: "The MykroGrid homepage, solar panels under the line Powering Nigeria's Growth, on a display",
+      src: "/desk/mykrogrid.webp",
     },
+    line: "The frontend for solar grids powering hospitals and universities.",
+    name: "MykroGrid",
     outcome:
       "I joined MykroGrid to build the frontend with their in-house designer, bringing the custom brand system online for solar grids powering <b>hospitals</b>, <b>universities</b>, homes, and markets across Nigeria.",
     title: "MykroGrid",

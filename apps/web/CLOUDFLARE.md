@@ -34,6 +34,13 @@ A **Cloudflare Worker with Static Assets** (not Pages). Prerendered pages and `/
 
 `nodejs_compat` (set in `wrangler.jsonc`) makes these readable via `process.env`, which is what `src/lib/env.ts` uses.
 
+**Previews have their own secrets.** Branch previews (Worker Previews, built with `npx wrangler preview`) do not inherit production variables or secrets. Without them the preview still works, but the contact chat falls back to plain replies, voice notes aren't tidied or transcribed, and Spotify stays hidden. To give previews the same keys:
+
+1. Worker > Settings > Variables and Secrets, switch the toggle to **Previews Base**, import from production and re-enter each secret's value. New previews start from this.
+2. Base changes don't reach previews that already exist, so set them on the open branch preview too, for example `npx wrangler preview secret put NEON_AI_GATEWAY_TOKEN --name redesign-round-three`, then push again.
+
+The AI features need `DATABASE_URL`, `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` and `OPENROUTER_API_KEY`. Add the Resend keys only if previews should really send contact messages.
+
 **KV:** none. `@astrojs/cloudflare` would normally provision a `SESSION` KV namespace for Astro sessions; `session: false` (Cloudflare build only) turns that off because the site doesn't use sessions. The generated worker config has no KV bindings. Don't add KV here without checking the account's KV quota.
 
 ## Custom domain

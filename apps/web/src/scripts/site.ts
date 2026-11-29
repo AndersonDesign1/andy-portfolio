@@ -377,80 +377,6 @@ const initNowPlaying = () => {
   page.signal.addEventListener("abort", () => window.clearTimeout(timer));
 };
 
-/* ---------- home & projects: sticky stacking cards (transform + opacity only) ---------- */
-
-const STACK_SCREENS = "(min-width: 900px), (min-height: 640px)";
-const STACK_OFFSET_PX = 16;
-const STACK_SCALE_STEP = 0.042;
-const STACK_MIN_SCALE = 0.84;
-const STACK_Y_STEP = 6;
-const STACK_MAX_Y = 24;
-const STACK_DIM_STEP = 0.15;
-const STACK_MIN_DIM = 0.45;
-
-const initProjectStack = () => {
-  const stack = $("[data-proj-stack]");
-
-  if (!stack) {
-    return;
-  }
-
-  const cards = $$<HTMLElement>(".proj-card", stack);
-
-  if (cards.length <= 1) {
-    return;
-  }
-
-  // The same widths and heights at which site.css makes the cards sticky.
-  const wide = window.matchMedia(STACK_SCREENS);
-
-  const reset = () => {
-    for (const card of cards) {
-      card.style.removeProperty("--stack-scale");
-      card.style.removeProperty("--stack-y");
-      card.style.removeProperty("--stack-dim");
-    }
-  };
-
-  const update = () => {
-    if (!wide.matches || reduceMotion()) {
-      reset();
-
-      return;
-    }
-
-    const tops = cards.map((card) => card.getBoundingClientRect().top);
-
-    for (const [i, card] of cards.entries()) {
-      const cardTop = tops[i] ?? 0;
-      const span = Math.max(1, card.offsetHeight - STACK_OFFSET_PX);
-      let depth = 0;
-
-      for (let j = i + 1; j < cards.length; j += 1) {
-        const distance = (tops[j] ?? cardTop) - cardTop;
-
-        if (distance < span + STACK_OFFSET_PX) {
-          depth += Math.min(
-            1,
-            Math.max(0, 1 - (distance - STACK_OFFSET_PX) / span)
-          );
-        }
-      }
-
-      const scale = Math.max(STACK_MIN_SCALE, 1 - depth * STACK_SCALE_STEP);
-      const lift = -Math.min(STACK_MAX_Y, depth * STACK_Y_STEP);
-      const dim = Math.max(STACK_MIN_DIM, 1 - depth * STACK_DIM_STEP);
-
-      card.style.setProperty("--stack-scale", scale.toFixed(4));
-      card.style.setProperty("--stack-y", `${lift.toFixed(2)}px`);
-      card.style.setProperty("--stack-dim", dim.toFixed(3));
-    }
-  };
-
-  wide.addEventListener("change", update, { signal: page.signal });
-  onScroll(update);
-};
-
 /* ---------- a rail of buttons that follows the scroll (About, case studies) ---------- */
 
 const initRails = () => {
@@ -628,7 +554,7 @@ const initGalleries = () => {
 const SWIPE_PX = 40;
 
 /** Pictures inside the writing and the galleries. Header pictures stay put. */
-const ZOOMABLE = ".prose img, .gal-stage .fig > img";
+const ZOOMABLE = ".prose img, .gal-stage .fig > img, .cs-fig .fig > img";
 
 /** A picture's caption: its figure's, or the italic line right under it in a post. */
 const captionFor = (image: HTMLImageElement) => {
@@ -683,9 +609,16 @@ const initZoom = () => {
 
   const open = (image: HTMLImageElement) => {
     const gallery = image.closest("[data-gallery]");
-    group = gallery
-      ? $$<HTMLImageElement>("[data-gal-slide] .fig > img", gallery)
-      : [image];
+    const zoomRoot = gallery ? null : image.closest("[data-zoom-group]");
+
+    if (gallery) {
+      group = $$<HTMLImageElement>("[data-gal-slide] .fig > img", gallery);
+    } else if (zoomRoot) {
+      group = $$<HTMLImageElement>(".cs-fig .fig > img", zoomRoot);
+    } else {
+      group = [image];
+    }
+
     at = Math.max(0, group.indexOf(image));
 
     for (const button of steppers) {
@@ -1202,7 +1135,6 @@ const init = () => {
   initCopy();
   initClock();
   initNowPlaying();
-  initProjectStack();
   initRails();
   initGalleries();
   initZoom();

@@ -2,37 +2,48 @@
 import { ArrowRight01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import type { FeaturedWork } from "../../data/work";
 import Icon from "./icon.astro";
-import WorkFigure from "./work-figure.astro";
+
+/*
+ * The featured projects as a grid of pictures: each live site on a display,
+ * filling its tile edge to edge, with the name and one line under it. With
+ * an odd number the first project takes the whole row.
+ */
 
 interface Props {
+  /** "full" shows the longer outcome under each name, as on /projects. */
+  detail?: "full" | "short";
   eagerCount?: number;
   items: FeaturedWork[];
 }
 
-const { eagerCount = 1, items } = Astro.props;
+const { detail = "short", eagerCount = 1, items } = Astro.props;
 const external = (href: string) => href.startsWith("http");
 ---
 
-<div class="proj-stack" data-proj-stack>
+<ul class="proj-grid" role="list">
   {
     items.map((work, index) => (
-      <a
-        class="proj-card"
-        href={work.href}
-        rel={external(work.href) ? "noopener" : undefined}
-        style={`--i: ${index}`}
-        target={external(work.href) ? "_blank" : undefined}
-      >
-        <div class="proj-card-inner field12">
-          <div class="proj-media">
-            <WorkFigure eager={index < eagerCount} work={work} />
+      <li>
+        <a
+          class="proj-tile"
+          href={work.href}
+          rel={external(work.href) ? "noopener" : undefined}
+          target={external(work.href) ? "_blank" : undefined}
+        >
+          <div class="proj-shot">
+            <img
+              alt={work.image.alt}
+              decoding="async"
+              fetchpriority={index < eagerCount ? "high" : undefined}
+              height="1500"
+              loading={index < eagerCount ? "eager" : "lazy"}
+              src={work.image.src}
+              width="2400"
+            />
           </div>
-          <div class="proj-info">
-            <span class="small tnum">{work.year}</span>
-            <h2>{work.title}</h2>
-            <p set:html={work.outcome} />
-            <span class="go">
-              <span class="u">{work.go}</span>{" "}
+          <div class="proj-cap">
+            <h2>
+              {work.name}
               <span class="arr">
                 {external(work.href) ? (
                   <Icon icon={ArrowUpRight01Icon} />
@@ -40,10 +51,16 @@ const external = (href: string) => href.startsWith("http");
                   <Icon icon={ArrowRight01Icon} />
                 )}
               </span>
-            </span>
+            </h2>
+            <span class="small tnum">{work.year}</span>
           </div>
-        </div>
-      </a>
+          {detail === "full" ? (
+            <p set:html={work.outcome} />
+          ) : (
+            <p>{work.line}</p>
+          )}
+        </a>
+      </li>
     ))
   }
-</div>
+</ul>
