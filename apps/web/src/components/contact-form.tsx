@@ -68,8 +68,11 @@ const useConversation = () => {
       inputRef.current?.focus({ preventScroll: true })
     );
 
-  /** Moves to `next`, showing my typing dots first, then focuses the composer. */
-  const goTo = (next: Step) => {
+  /**
+   * Moves to `next`, showing my typing dots first unless `instant` (going back
+   * to a question already asked), then focuses the composer.
+   */
+  const goTo = (next: Step, instant = false) => {
     setStep(next);
     setError(null);
 
@@ -79,7 +82,7 @@ const useConversation = () => {
       }
     };
 
-    if (prefersReducedMotion()) {
+    if (instant || prefersReducedMotion()) {
       afterTyping();
 
       return;
@@ -114,7 +117,7 @@ const useConversation = () => {
     dictation.cancel();
     setDraft(answers[field]);
     setAnswers((current) => ({ ...current, [field]: "" }));
-    goTo(field);
+    goTo(field, true);
   };
 
   const deliver = (message: string, subject: string, isFollowUp: boolean) => {

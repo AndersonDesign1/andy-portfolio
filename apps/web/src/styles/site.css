@@ -155,7 +155,7 @@
     white-space: nowrap;
   }
   .btn:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
   .btn.solid {
     background: var(--fg);
@@ -282,7 +282,7 @@
     }
   }
   .theme:active {
-    transform: scale(0.94);
+    transform: scale(0.96);
   }
   .theme svg {
     width: 18px;
@@ -1585,7 +1585,7 @@
     }
   }
   .gal-nav button:active {
-    transform: scale(0.94);
+    transform: scale(0.96);
   }
   .gal-stage {
     position: relative;
@@ -1618,11 +1618,11 @@
   @media (hover: hover) {
     .gal-arrow:hover {
       background: rgb(16 16 16 / 0.92);
-      transform: translateY(-50%) scale(1.06);
+      transform: translateY(-50%) scale(1.03);
     }
   }
   .gal-arrow:active {
-    transform: translateY(-50%) scale(0.95);
+    transform: translateY(-50%) scale(0.96);
   }
   @media (max-width: 640px) {
     .gal-arrow {
@@ -2468,6 +2468,11 @@
 
 /* Contact chat: my typing dots, tappable answers and quick replies. */
 @layer components {
+  .contact-chat ol {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--mute) 45%, transparent)
+      transparent;
+  }
   .contact-typing {
     display: inline-flex;
     gap: 4px;
