@@ -77,13 +77,40 @@ bunx wrangler deploy --dry-run   # bundle size (~1.8 MB gzip)
   `api.vercel.com/bot-protection` don't apply. The BotID client is already
   disabled in this repo, so the contact form relies on its honeypot on both
   hosts.
-- **CPU limits**: the free Workers plan allows 10 ms CPU per request. OG image
-  rendering and the AI tutor routes will exceed that; use Workers Paid if
-  those must be reliable.
+- **Plan**: Workers Paid. OG image rendering and the AI tutor routes use
+  more than the free plan's 10 ms CPU per request; Paid has no such cap and a
+  10 MB Worker limit (this one is ~1.8 MB gzipped).
+- **OG image caching**: on Vercel the `s-maxage` header let the CDN keep each
+  `/api/og` image. On Workers the Worker runs in front of the cache, so every
+  request renders the image again. That is fine on Paid; add a Cache API
+  lookup in `src/pages/api/og.ts` later if it ever shows up in CPU time.
 - **Images**: optimised with sharp at build time (`imageService: "compile"`),
   no Cloudflare Images binding needed.
 - **Trailing slashes**: `assets.html_handling = "drop-trailing-slash"` keeps
   `/about` (not `/about/`) as on Vercel.
+
+## File storage (Tigris)
+
+Nothing on this site writes files at runtime, so there is nothing to move to
+Tigris (or R2) for the migration:
+
+- `/api/transcribe` keeps the recorded clip in memory and sends it, base64,
+  straight to the speech-to-text provider. Nothing is saved.
+- Shared /ai chats (`/api/tutor/share`, `/ai/s/[id]`) are JSON rows in Neon
+  Postgres (`DATABASE_URL`), not files.
+- `/api/og` renders each image on request; nothing is stored.
+- `/api/webhook/email` forwards mail through Resend; no attachments are kept.
+- Images, the resume PDF and fonts are static files from `public/` and the
+  build, served as Worker static assets.
+
+Where Tigris would plug in, if a feature ever needs storage (for example
+keeping voice clips, caching generated OG images, or serving large media
+outside the build): use an S3 client that runs on Workers (`aws4fetch` is the
+small one) pointed at Tigris, with these env vars as Worker secrets:
+`TIGRIS_ENDPOINT` (`https://t3.storage.dev`), `TIGRIS_BUCKET`,
+`TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`. Add them to
+`src/lib/env.ts` the same way the other groups are read. None of this is
+wired up yet because no code needs it.
 
 ## Moving back to Vercel
 
