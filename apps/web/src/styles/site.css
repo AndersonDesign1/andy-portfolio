@@ -2473,6 +2473,9 @@
     justify-items: center;
     text-align: center;
   }
+  .contact-page .head > * {
+    grid-column: 1 / -1;
+  }
   .contact-page .head p {
     max-width: 30em;
     text-wrap: balance;
