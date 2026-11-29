@@ -6,9 +6,11 @@ import { EMAIL_REGEX } from "@/lib/constants";
  */
 
 export const TOPICS = [
-  "New product",
-  "Redesign",
-  "AI agents",
+  "A website",
+  "A web app",
+  "An online store",
+  "A redesign",
+  "AI in my product",
   "Something else",
 ] as const;
 
@@ -25,7 +27,8 @@ export interface SentNote {
   text: string;
 }
 
-export const FIELDS: readonly Field[] = ["name", "topic", "message", "email"];
+/** What they want comes first; who they are and where to reply come after. */
+export const FIELDS: readonly Field[] = ["topic", "message", "name", "email"];
 
 export const EMPTY_ANSWERS: Answers = {
   email: "",
@@ -51,15 +54,39 @@ export const isLongAnswer = (step: Step) =>
 
 export const firstName = (name: string) => name.trim().split(/\s+/u)[0] ?? "";
 
-export const QUESTIONS: Record<Field, (answers: Answers) => string> = {
-  email: () => "Last thing: where should I send my reply?",
+const DATES = "and any dates I should know.";
+
+/** What I ask for in the message, by the topic they picked. */
+const MESSAGE_PROMPTS = new Map([
+  ["A redesign", `Tell me about the site or app, what isn't working, ${DATES}`],
+  ["A web app", `Tell me what the app should do, who'll use it, ${DATES}`],
+  ["A website", `Tell me who the site is for, what it needs to do, ${DATES}`],
+  [
+    "AI in my product",
+    `Tell me what you'd like AI to handle, where it fits, ${DATES}`,
+  ],
+  ["An online store", `Tell me what you sell, how orders work today, ${DATES}`],
+]);
+
+/** Said when the AI reply isn't available, so the chat never stalls. */
+export const FALLBACK_ACK = "Thanks, that gives me a clear picture.";
+
+/**
+ * My question for each step. `ack` is my one-line reply to their message
+ * (from /api/contact-assist, or FALLBACK_ACK), said just before I ask
+ * their name.
+ */
+export const QUESTIONS: Record<
+  Field,
+  (answers: Answers, ack: string) => string
+> = {
+  email: ({ name }) =>
+    `Thanks, ${firstName(name)}. Where should I send my reply?`,
   message: ({ topic }) =>
-    topic === "Redesign"
-      ? "Tell me about the site or app, what isn't working, and any dates I should know."
-      : "Tell me what you're building, where it's stuck, and any dates I should know.",
-  name: () => "Hey, I'm Anderson. What should I call you?",
-  topic: ({ name }) =>
-    `Nice to meet you, ${firstName(name)}. What are you working on?`,
+    MESSAGE_PROMPTS.get(topic) ??
+    `Tell me what you're working on, where it's stuck, ${DATES}`,
+  name: (_answers, ack) => `${ack || FALLBACK_ACK} What should I call you?`,
+  topic: () => "Hey, I'm Anderson. What can I help you with?",
 };
 
 export const EDIT_LABELS: Record<Field, string> = {
@@ -72,7 +99,7 @@ export const EDIT_LABELS: Record<Field, string> = {
 export const PLACEHOLDERS: Record<Step, string> = {
   email: "you@company.com",
   followup: "Add a follow-up note…",
-  message: "Write or speak your message…",
+  message: "Type it, or tap the mic and talk…",
   name: "Your name",
   review: "",
   sent: "",
@@ -113,12 +140,16 @@ export const statusHint = ({
   error,
   listening,
   step,
+  tidied,
+  tidying,
   transcribing,
   voiceError,
 }: {
   error: string | null;
   listening: boolean;
   step: Step;
+  tidied: boolean;
+  tidying: boolean;
   transcribing: boolean;
   voiceError?: string;
 }): string | null => {
@@ -136,6 +167,14 @@ export const statusHint = ({
 
   if (transcribing) {
     return "Turning your voice into text…";
+  }
+
+  if (tidying) {
+    return "Tidying up what you said…";
+  }
+
+  if (tidied) {
+    return "I tidied up what you said. Edit it, or";
   }
 
   return isLongAnswer(step) ? "Shift+Enter adds a new line." : null;

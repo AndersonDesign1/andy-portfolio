@@ -2468,6 +2468,21 @@
 
 /* Contact chat: my typing dots, tappable answers and quick replies. */
 @layer components {
+  .contact-page .head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  .contact-page .head p {
+    max-width: 30em;
+    text-wrap: balance;
+  }
+  .contact-page .actions {
+    justify-content: center;
+  }
+  .contact-page .contact-chat {
+    margin-inline: auto;
+  }
   .contact-chat ol {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklab, var(--mute) 45%, transparent)
@@ -2502,6 +2517,23 @@
       animation: ai-rise 220ms var(--ease-out) both;
     }
   }
+  .contact-wave {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    height: 22px;
+  }
+  .contact-wave i {
+    width: 3px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-wave i {
+      animation: contact-wave 900ms var(--ease-out) infinite;
+    }
+  }
   .contact-their {
     transition:
       transform 150ms var(--ease-out),
@@ -2519,6 +2551,16 @@
   .contact-chip:focus-visible {
     outline: 2px solid var(--fg);
     outline-offset: 2px;
+  }
+}
+
+@keyframes contact-wave {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
   }
 }
 

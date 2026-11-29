@@ -99,20 +99,57 @@ const QuickReplies = ({ onPick }: { onPick: (topic: string) => void }) => (
 );
 
 /** Each question I've asked so far, with the visitor's answer under it. */
+/**
+ * A voice note on its way: bars that move while it's transcribed and read,
+ * before it turns into their written message.
+ */
+const VoiceNoteBubble = () => (
+  <li
+    aria-label="Your voice note is being sent"
+    className={cn(
+      "ai-rise flex items-center gap-3 self-end",
+      THEIR_BUBBLE,
+      "py-3.5"
+    )}
+  >
+    <span aria-hidden="true" className="contact-wave">
+      {VOICE_BARS.map((height, index) => (
+        <i
+          // The bars are a fixed decoration and never reorder.
+          // oxlint-disable-next-line react/no-array-index-key
+          key={index}
+          style={{
+            animationDelay: `${index * 60}ms`,
+            height: `${height}px`,
+          }}
+        />
+      ))}
+    </span>
+    <span className="text-[14px] opacity-75">Voice note</span>
+  </li>
+);
+
+/** Bar heights for the voice note's little waveform, in px. */
+const VOICE_BARS = [6, 12, 18, 10, 16, 22, 14, 8, 16, 11, 6];
+
 export const AskedSoFar = ({
+  ack,
   answers,
   editable,
   onEdit,
   onPickTopic,
   step,
   typing,
+  voicePending,
 }: {
+  ack: string;
   answers: Answers;
   editable: boolean;
   onEdit: (field: Field) => void;
   onPickTopic: (topic: string) => void;
   step: Step;
   typing: boolean;
+  voicePending: boolean;
 }) => {
   const current = stepIndex(step);
   const asking = isField(step);
@@ -132,7 +169,10 @@ export const AskedSoFar = ({
     return (
       <li className="contents" key={field}>
         <ol className="contents">
-          <MyBubble>{QUESTIONS[field](answers)}</MyBubble>
+          <MyBubble>{QUESTIONS[field](answers, ack)}</MyBubble>
+          {isCurrent && field === "message" && voicePending && (
+            <VoiceNoteBubble />
+          )}
           {answers[field] && (
             <TheirBubble
               editable={editable}
@@ -273,6 +313,8 @@ const labelFor = (step: Step) =>
 export interface ComposerProps {
   error: boolean;
   hint: string | null;
+  /** A small text button after the hint, e.g. to undo the voice tidy. */
+  hintAction?: { label: string; onClick: () => void };
   id: string;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   listening: boolean;
@@ -287,7 +329,10 @@ export interface ComposerProps {
 }
 
 export const Composer = (props: ComposerProps) => {
-  const { error, hint, id, inputRef, listening, step, value } = props;
+  const { error, hint, hintAction, id, inputRef, listening, step, value } =
+    props;
+
+  const handleHintAction = hintAction?.onClick;
   const long = isLongAnswer(step);
   const busy = props.pending || props.transcribing;
 
@@ -346,6 +391,19 @@ export const Composer = (props: ComposerProps) => {
           role={error ? "alert" : undefined}
         >
           {hint}
+          {hintAction && (
+            <>
+              {" "}
+              <button
+                className="font-medium text-[var(--fg)] underline decoration-from-font underline-offset-2"
+                onClick={handleHintAction}
+                type="button"
+              >
+                {hintAction.label.toLowerCase()}
+              </button>
+              .
+            </>
+          )}
         </p>
       )}
     </div>

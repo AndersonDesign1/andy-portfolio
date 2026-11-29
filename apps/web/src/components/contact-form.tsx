@@ -29,6 +29,10 @@ import {
   ReviewStep,
   SentStep,
 } from "@/components/contact-chat/parts";
+import {
+  requestAssist,
+  useVoiceTidy,
+} from "@/components/contact-chat/use-voice-tidy";
 
 /*
  * The contact page as a short conversation: I ask one thing at a time, the
@@ -39,27 +43,55 @@ import {
 
 const useConversation = () => {
   const [answers, setAnswers] = useState<Answers>(EMPTY_ANSWERS);
-  const [step, setStep] = useState<Step>("name");
+  const [step, setStep] = useState<Step>("topic");
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<SentNote[]>([]);
+  // My one-line reply to their message, said before I ask their name.
+  const [ack, setAck] = useState("");
+  // A voice note is being transcribed and read before it shows as text.
+  const [voicePending, setVoicePending] = useState(false);
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
   // Focus moves to the composer only after the visitor has started, so the
   // page doesn't scroll to the chat on load.
   const started = useRef(false);
+  // The draft as of the last render, for the voice tidy's "unchanged?" check.
+  const draftRef = useRef("");
+  const stepRef = useRef<Step>("topic");
+
+  useEffect(() => {
+    draftRef.current = draft;
+    stepRef.current = step;
+  }, [draft, step]);
+
+  const voice = useVoiceTidy({
+    getDraft: () => draftRef.current,
+    setDraft,
+  });
 
   const dictation = useDictation({
-    onTranscript: (spoken) => {
-      setDraft((current) => {
-        const typed = current.trim();
+    onTranscript: (said) => {
+      if (stepRef.current === "message") {
+        sendVoiceNote(said);
 
-        return (typed ? `${typed} ${spoken}` : spoken).slice(0, MAX_MESSAGE);
-      });
+        return;
+      }
+
+      const typed = draftRef.current.trim();
+
+      const combined = (typed ? `${typed} ${said}` : said).slice(
+        0,
+        MAX_MESSAGE
+      );
+
+      draftRef.current = combined;
+      setDraft(combined);
       setError(null);
       requestAnimationFrame(() => inputRef.current?.focus());
+      voice.tidy(combined);
     },
   });
 
@@ -75,6 +107,7 @@ const useConversation = () => {
   const goTo = (next: Step, instant = false) => {
     setStep(next);
     setError(null);
+    voice.forget();
 
     const afterTyping = () => {
       if (started.current && isAnswering(next)) {
@@ -95,6 +128,32 @@ const useConversation = () => {
     }, TYPING_MS);
   };
 
+  /**
+   * After their message: my typing dots while my reply is fetched (at least
+   * the usual typing time), then my reply and the next question.
+   */
+  const replyThenAsk = async (updated: Answers, reply: Promise<string>) => {
+    const next = nextStep(updated);
+    const startedAt = Date.now();
+    setStep(next);
+    setTyping(true);
+    const said = await reply;
+
+    const finish = () => {
+      setAck(said);
+      setTyping(false);
+
+      if (isAnswering(next)) {
+        focusComposer();
+      }
+    };
+
+    window.setTimeout(
+      finish,
+      Math.max(0, TYPING_MS - (Date.now() - startedAt))
+    );
+  };
+
   const answer = (field: Field, raw: string) => {
     const problem = validate(field, raw);
 
@@ -108,8 +167,58 @@ const useConversation = () => {
     const updated = { ...answers, [field]: raw.trim() };
     setAnswers(updated);
     setDraft("");
+    setError(null);
     dictation.cancel();
-    goTo(nextStep(updated));
+
+    if (field !== "message") {
+      goTo(nextStep(updated));
+
+      return;
+    }
+
+    replyThenAsk(
+      updated,
+      requestAssist({
+        text: updated.message,
+        tidy: false,
+        topic: answers.topic,
+      }).then((assist) => assist.reply)
+    );
+  };
+
+  /**
+   * A voice note at the message step goes straight into the thread: a moving
+   * waveform while it's transcribed and tidied, then their message as text,
+   * then my reply and the next question.
+   */
+  const sendVoiceNote = async (said: string) => {
+    const typed = draftRef.current.trim();
+    const text = (typed ? `${typed} ${said}` : said).slice(0, MAX_MESSAGE);
+
+    if (validate("message", text)) {
+      setDraft(text);
+      setError(
+        "I only caught a few words. Add a little more, or record again."
+      );
+
+      return;
+    }
+
+    started.current = true;
+    setDraft("");
+    setError(null);
+    setVoicePending(true);
+
+    const assist = await requestAssist({
+      text,
+      tidy: true,
+      topic: answers.topic,
+    });
+
+    setVoicePending(false);
+    const updated = { ...answers, message: assist.message || text };
+    setAnswers(updated);
+    replyThenAsk(updated, Promise.resolve(assist.reply));
   };
 
   const handleEdit = (field: Field) => {
@@ -200,6 +309,7 @@ const useConversation = () => {
   const handleDraftChange = (value: string) => {
     setDraft(value);
     setError(null);
+    voice.forget();
   };
 
   return {
@@ -219,6 +329,9 @@ const useConversation = () => {
     handleSubmitDraft,
     typing,
     handleDraftChange,
+    voice,
+    ack,
+    voicePending,
   };
 };
 
@@ -304,6 +417,11 @@ const ContactForm = () => {
   const { dictation, error, pending, step, typing } = chat;
   const finished = step === "sent" || step === "followup";
 
+  // From the moment a voice note stops recording until it shows as text.
+  const voiceBusy =
+    chat.voicePending ||
+    (step === "message" && dictation.transcribing && !chat.draft.trim());
+
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     chat.handleSubmitDraft();
@@ -324,6 +442,8 @@ const ContactForm = () => {
     error,
     listening: dictation.listening,
     step,
+    tidied: chat.voice.spoken !== null,
+    tidying: chat.voice.tidying,
     transcribing: dictation.transcribing,
     voiceError: dictation.error,
   });
@@ -339,12 +459,14 @@ const ContactForm = () => {
         ref={threadRef}
       >
         <AskedSoFar
+          ack={chat.ack}
           answers={chat.answers}
-          editable={!(finished || pending)}
+          editable={!(finished || pending || typing || voiceBusy)}
           onEdit={chat.handleEdit}
           onPickTopic={chat.handlePickTopic}
           step={step}
           typing={typing}
+          voicePending={voiceBusy}
         />
         {step === "review" && (
           <ReviewStep
@@ -371,13 +493,21 @@ const ContactForm = () => {
           <Composer
             error={Boolean(error || dictation.error)}
             hint={hint}
+            hintAction={
+              chat.voice.spoken === null
+                ? undefined
+                : {
+                    label: "Use my exact words",
+                    onClick: chat.voice.restoreSpoken,
+                  }
+            }
             id={id}
             inputRef={chat.inputRef}
             listening={dictation.listening}
             onChange={chat.handleDraftChange}
             onKeyDown={handleKeyDown}
             onToggleVoice={() => dictation.toggle()}
-            pending={pending}
+            pending={pending || chat.voice.tidying || voiceBusy || typing}
             step={step}
             transcribing={dictation.transcribing}
             value={chat.draft}
