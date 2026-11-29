@@ -9,5 +9,11 @@
   "compatibility_flags": ["nodejs_compat"],
   // Match Astro's trailingSlash: "never" (Vercel serves /about, not /about/).
   "assets": { "html_handling": "drop-trailing-slash" },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Production domains. The apex redirects to www with a zone Redirect Rule.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "www.andersonjoseph.com", "custom_domain": true },
+    { "pattern": "andersonjoseph.com", "custom_domain": true }
+  ]
 }
