@@ -8,8 +8,42 @@ import { defineConfig } from "astro/config";
 
 import { codeThemeDark, codeThemeLight } from "./src/lib/code-themes.ts";
 
-export default defineConfig({
-  adapter: vercel(),
+// Deploy target. Vercel is the default and stays untouched; set
+// DEPLOY_TARGET=cloudflare (Cloudflare Workers Builds) to swap in the
+// Cloudflare adapter. See CLOUDFLARE.md.
+const isCloudflare = process.env.DEPLOY_TARGET === "cloudflare";
+
+const loadCloudflareAdapter = async () => {
+  const { default: cloudflare } = await import("@astrojs/cloudflare");
+
+  return cloudflare({
+    // Images are optimised with sharp at build time and served as static
+    // files; no Cloudflare Images binding needed.
+    imageService: "compile",
+    // Prerendered pages read the compiled Graft SQLite index from disk
+    // (node:fs), so prerender in Node rather than workerd.
+    prerenderEnvironment: "node",
+  });
+};
+
+const adapter = isCloudflare ? await loadCloudflareAdapter() : vercel();
+
+/** @type {NonNullable<import("astro").AstroUserConfig["vite"]>} */
+const viteConfig = { plugins: [tailwindcss()] };
+
+if (isCloudflare) {
+  // Lets app-shell skip Vercel Analytics / Speed Insights off Vercel.
+  viteConfig.define = {
+    "import.meta.env.PUBLIC_DEPLOY_TARGET": JSON.stringify("cloudflare"),
+  };
+  // @vercel/og's edge build fetches its bundled font at module scope, which
+  // workerd forbids; workers-og is the API-compatible Workers port.
+  viteConfig.resolve = { alias: { "@vercel/og": "workers-og" } };
+}
+
+/** @type {import("astro").AstroUserConfig} */
+const config = {
+  adapter,
   image: {
     remotePatterns: [
       { hostname: "mosaic.scdn.co", protocol: "https" },
@@ -38,7 +72,13 @@ export default defineConfig({
   },
   site: "https://www.andersonjoseph.com",
   trailingSlash: "never",
-  vite: {
-    plugins: [tailwindcss()],
-  },
-});
+  vite: viteConfig,
+};
+
+// Astro sessions aren't used; stop the Cloudflare adapter provisioning a
+// SESSION KV namespace. Vercel keeps Astro's default.
+if (isCloudflare) {
+  config.session = false;
+}
+
+export default defineConfig(config);

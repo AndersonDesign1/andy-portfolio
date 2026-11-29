@@ -1,0 +1,76 @@
+# Deploying apps/web to Cloudflare
+
+Vercel stays the default. Nothing here changes the Vercel build: the Cloudflare adapter is only loaded when `DEPLOY_TARGET=cloudflare` is set at build time (see `astro.config.mjs`). `wrangler.jsonc` is ignored by Vercel.
+
+## What gets deployed
+
+A **Cloudflare Worker with Static Assets** (not Pages). Prerendered pages and `/_astro/*` are served as static assets; the on-demand routes (`/api/*`, `/callback`, `/ai/s/[id]`, Astro actions) run in the Worker.
+
+## Dashboard setup (Workers & Pages > Create > Import a repository)
+
+| Setting | Value |
+| --- | --- |
+| Repository | `AndersonDesign1/andy-portfolio` |
+| Production branch | `master` (or `cloudflare-migration` until merged) |
+| Root directory | `apps/web` |
+| Build command | `cd ../.. && bun install --frozen-lockfile && cd apps/web && DEPLOY_TARGET=cloudflare bun run build` |
+| Deploy command | `npx wrangler deploy` |
+| Non-production branch deploy command | `npx wrangler versions upload` |
+| Worker name | `andy-portfolio` (must match `name` in `wrangler.jsonc`) |
+
+**Build variables** (Settings > Build > Variables and secrets):
+
+- `BUN_VERSION` = `1.4.0`
+- `NODE_VERSION` = `22`
+- `DEPLOY_TARGET` = `cloudflare` (already in the build command; harmless to set too)
+
+**Runtime variables / secrets** (Worker > Settings > Variables and Secrets; add as _Secret_ for anything sensitive). Copy the values from the Vercel project, names only listed here:
+
+- `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`
+- `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `CONTACT_EMAIL`
+- `DATABASE_URL` (Neon Postgres: shared /ai chats + tutor budget)
+- `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN`, `OPENROUTER_API_KEY`
+
+`nodejs_compat` (set in `wrangler.jsonc`) makes these readable via `process.env`, which is what `src/lib/env.ts` uses.
+
+**KV:** none. `@astrojs/cloudflare` would normally provision a `SESSION` KV namespace for Astro sessions; `session: false` (Cloudflare build only) turns that off because the site doesn't use sessions. The generated worker config has no KV bindings. Don't add KV here without checking the account's KV quota.
+
+## Custom domain
+
+Worker > Settings > Domains & Routes > Add > Custom domain: `www.andersonjoseph.com` and `andersonjoseph.com`. This needs the domain's DNS on Cloudflare (or move the nameservers there). Add a redirect rule apex -> `www` if you want to keep the current canonical host.
+
+After moving the domain, update any callback URLs that point at the old host (Spotify redirect URI `/api/spotify/callback`, the Resend inbound webhook `/api/webhook/email`) only if the host changes; same host = no change.
+
+## Local check
+
+```sh
+DEPLOY_TARGET=cloudflare bun run build
+bunx wrangler dev          # serves dist/ on workerd at http://localhost:8787
+bunx wrangler deploy --dry-run   # bundle size (~1.8 MB gzip)
+```
+
+## Differences from Vercel
+
+- **OG images (`/api/og`)**: `@vercel/og` can't load in workerd (it fetches its bundled font at module scope), so the Cloudflare build aliases it to `workers-og`, which has the same `ImageResponse` API. Layout is identical; the default font differs (Bitter instead of Geist).
+- **Vercel Analytics / Speed Insights**: not rendered on the Cloudflare build. Turn on Cloudflare Web Analytics in the dashboard instead if wanted.
+- **BotID / Vercel bot protection**: the `vercel.json` rewrites to `api.vercel.com/bot-protection` don't apply. The BotID client is already disabled in this repo, so the contact form relies on its honeypot on both hosts.
+- **Plan**: Workers Paid. OG image rendering and the AI tutor routes use more than the free plan's 10 ms CPU per request; Paid has no such cap and a 10 MB Worker limit (this one is ~1.8 MB gzipped).
+- **OG image caching**: on Vercel the `s-maxage` header let the CDN keep each `/api/og` image. On Workers the Worker runs in front of the cache, so every request renders the image again. That is fine on Paid; add a Cache API lookup in `src/pages/api/og.ts` later if it ever shows up in CPU time.
+- **Images**: optimised with sharp at build time (`imageService: "compile"`), no Cloudflare Images binding needed.
+- **Trailing slashes**: `assets.html_handling = "drop-trailing-slash"` keeps `/about` (not `/about/`) as on Vercel.
+
+## File storage (Tigris)
+
+Nothing on this site writes files at runtime, so there is nothing to move to Tigris (or R2) for the migration:
+
+- `/api/transcribe` keeps the recorded clip in memory and sends it, base64, straight to the speech-to-text provider. Nothing is saved.
+- Shared /ai chats (`/api/tutor/share`, `/ai/s/[id]`) are JSON rows in Neon Postgres (`DATABASE_URL`), not files.
+- `/api/og` renders each image on request; nothing is stored.
+- `/api/webhook/email` forwards mail through Resend; no attachments are kept.
+- Images, the resume PDF and fonts are static files from `public/` and the build, served as Worker static assets.
+
+Where Tigris would plug in, if a feature ever needs storage (for example keeping voice clips, caching generated OG images, or serving large media outside the build): use an S3 client that runs on Workers (`aws4fetch` is the small one) pointed at Tigris, with these env vars as Worker secrets: `TIGRIS_ENDPOINT` (`https://t3.storage.dev`), `TIGRIS_BUCKET`, `TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`. Add them to `src/lib/env.ts` the same way the other groups are read. None of this is wired up yet because no code needs it.
+
+## Moving back to Vercel
+
+Nothing to undo: the Vercel project keeps building with `vercel()` because it never sets `DEPLOY_TARGET`.

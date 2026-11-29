@@ -38,8 +38,13 @@ const AppShell = ({
             <main>{children}</main>
             {!focus && <Footer />}
             {!focus && <SpotifyLazy />}
-            <Analytics />
-            <SpeedInsights />
+            {/* Vercel-only beacons; skipped on the Cloudflare build (see CLOUDFLARE.md). */}
+            {import.meta.env.PUBLIC_DEPLOY_TARGET !== "cloudflare" && (
+              <>
+                <Analytics />
+                <SpeedInsights />
+              </>
+            )}
           </ScrollProvider>
         </MotionConfig>
       </LazyMotion>
