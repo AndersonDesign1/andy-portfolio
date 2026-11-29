@@ -1,0 +1,353 @@
+import {
+  ArrowUp02Icon,
+  Mic01Icon,
+  StopIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
+
+import {
+  EDIT_LABELS,
+  FIELDS,
+  MAX_MESSAGE,
+  PLACEHOLDERS,
+  QUESTIONS,
+  TOPICS,
+  firstName,
+  isField,
+  isLongAnswer,
+  stepIndex,
+} from "@/components/contact-chat/model";
+import type {
+  Answers,
+  Field,
+  SentNote,
+  Step,
+} from "@/components/contact-chat/model";
+import { cn } from "@/lib/utils";
+
+const PRESS =
+  "active:scale-[0.96] transition-[background-color,color,transform,opacity] duration-150 ease-[var(--ease-out)]";
+
+const CHIP = cn(
+  "contact-chip rounded-full bg-[var(--surface)] px-3.5 py-2 text-[14px] font-medium text-[var(--fg-2)] hover:text-[var(--fg)]",
+  PRESS
+);
+
+const THEIR_BUBBLE =
+  "rounded-2xl rounded-br-[5px] bg-[var(--fg)] px-4 py-3 text-[15.5px] leading-relaxed whitespace-pre-wrap text-[var(--bg)] [overflow-wrap:anywhere]";
+
+export const TypingDots = () => (
+  <li
+    aria-label="Anderson is typing"
+    className="contact-typing self-start rounded-2xl rounded-bl-[5px] bg-[var(--surface)] px-4 py-3.5"
+  >
+    <i />
+    <i />
+    <i />
+  </li>
+);
+
+export const MyBubble = ({ children }: { children: ReactNode }) => (
+  <li className="ai-rise max-w-[86%] self-start rounded-2xl rounded-bl-[5px] bg-[var(--surface)] px-4 py-3 text-[15.5px] leading-relaxed [overflow-wrap:anywhere] text-[var(--fg)]">
+    {children}
+  </li>
+);
+
+const TheirBubble = ({
+  editable,
+  field,
+  onEdit,
+  value,
+}: {
+  editable: boolean;
+  field: Field;
+  onEdit: (field: Field) => void;
+  value: string;
+}) => (
+  <li className="ai-rise flex max-w-[86%] flex-col items-end self-end">
+    <button
+      aria-label={`${EDIT_LABELS[field]}: ${value}`}
+      className={cn(
+        "contact-their text-left disabled:cursor-default",
+        THEIR_BUBBLE
+      )}
+      disabled={!editable}
+      onClick={() => onEdit(field)}
+      type="button"
+    >
+      {value}
+    </button>
+  </li>
+);
+
+const QuickReplies = ({ onPick }: { onPick: (topic: string) => void }) => (
+  <li className="flex flex-wrap justify-end gap-2 self-end">
+    {TOPICS.map((topic, index) => (
+      <button
+        className={CHIP}
+        key={topic}
+        onClick={() => onPick(topic)}
+        style={{ animationDelay: `${index * 40}ms` }}
+        type="button"
+      >
+        {topic}
+      </button>
+    ))}
+  </li>
+);
+
+/** Each question I've asked so far, with the visitor's answer under it. */
+export const AskedSoFar = ({
+  answers,
+  editable,
+  onEdit,
+  onPickTopic,
+  step,
+  typing,
+}: {
+  answers: Answers;
+  editable: boolean;
+  onEdit: (field: Field) => void;
+  onPickTopic: (topic: string) => void;
+  step: Step;
+  typing: boolean;
+}) => {
+  const current = stepIndex(step);
+  const asking = isField(step);
+
+  return FIELDS.map((field, index) => {
+    const isCurrent = asking && index === current;
+
+    if (index > current || (index === current && !asking)) {
+      return null;
+    }
+
+    // The question being asked waits for my typing dots.
+    if (isCurrent && typing) {
+      return <TypingDots key={field} />;
+    }
+
+    return (
+      <li className="contents" key={field}>
+        <ol className="contents">
+          <MyBubble>{QUESTIONS[field](answers)}</MyBubble>
+          {answers[field] && (
+            <TheirBubble
+              editable={editable}
+              field={field}
+              onEdit={onEdit}
+              value={answers[field]}
+            />
+          )}
+          {isCurrent && field === "topic" && (
+            <QuickReplies onPick={onPickTopic} />
+          )}
+        </ol>
+      </li>
+    );
+  });
+};
+
+export const ReviewStep = ({
+  onSend,
+  pending,
+  typing,
+}: {
+  onSend: () => void;
+  pending: boolean;
+  typing: boolean;
+}) => {
+  if (typing) {
+    return <TypingDots />;
+  }
+
+  return (
+    <>
+      <MyBubble>
+        That&apos;s everything. Send it to my inbox? Tap any of your answers to
+        change it first.
+      </MyBubble>
+      <li className="ai-rise self-end">
+        <button
+          className={cn(
+            "inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-4 py-2.5 text-[14.5px] font-medium text-[var(--bg)] disabled:opacity-50",
+            PRESS
+          )}
+          disabled={pending}
+          onClick={onSend}
+          type="button"
+        >
+          {pending ? "Sending…" : "Send to Anderson"}
+          <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={1.8} />
+        </button>
+      </li>
+    </>
+  );
+};
+
+export const SentStep = ({
+  answers,
+  canFollowUp,
+  notes,
+  onFollowUp,
+  typing,
+}: {
+  answers: Answers;
+  canFollowUp: boolean;
+  notes: SentNote[];
+  onFollowUp: () => void;
+  typing: boolean;
+}) => (
+  <>
+    {notes.map((note) => (
+      <li
+        className={cn("ai-rise max-w-[86%] self-end", THEIR_BUBBLE)}
+        key={note.id}
+      >
+        {note.text}
+      </li>
+    ))}
+    {typing ? (
+      <TypingDots />
+    ) : (
+      <>
+        <li className="ai-rise inline-flex items-center gap-1.5 self-end text-[13px] text-[var(--mute)]">
+          <HugeiconsIcon icon={Tick02Icon} size={14} />
+          Delivered to my inbox
+        </li>
+        <MyBubble>
+          {`Got it, ${firstName(answers.name)}. I'll reply to ${answers.email}.`}
+        </MyBubble>
+        {canFollowUp && (
+          <li className="ai-rise self-end">
+            <button className={CHIP} onClick={onFollowUp} type="button">
+              Add a follow-up note
+            </button>
+          </li>
+        )}
+      </>
+    )}
+  </>
+);
+
+const VoiceButton = ({
+  disabled,
+  listening,
+  onToggle,
+}: {
+  disabled: boolean;
+  listening: boolean;
+  onToggle: () => void;
+}) => (
+  <button
+    aria-label={listening ? "Stop recording" : "Record a voice message"}
+    aria-pressed={listening}
+    className={cn(
+      "inline-grid size-10 place-items-center rounded-full",
+      PRESS,
+      listening
+        ? "bg-[var(--fg)] text-[var(--bg)]"
+        : "text-[var(--fg-2)] hover:bg-[var(--raised)] hover:text-[var(--fg)]"
+    )}
+    disabled={disabled}
+    onClick={onToggle}
+    title={listening ? "Stop recording" : "Dictate your message"}
+    type="button"
+  >
+    <HugeiconsIcon
+      icon={listening ? StopIcon : Mic01Icon}
+      size={18}
+      strokeWidth={1.7}
+    />
+  </button>
+);
+
+const autoCompleteFor = (step: Step) =>
+  step === "name" || step === "email" ? step : "off";
+
+const labelFor = (step: Step) =>
+  step === "followup" ? "Your follow-up note" : `Your ${step}`;
+
+export interface ComposerProps {
+  error: boolean;
+  hint: string | null;
+  id: string;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  listening: boolean;
+  onChange: (value: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+  onToggleVoice: () => void;
+  pending: boolean;
+  step: Step;
+  transcribing: boolean;
+  value: string;
+  voiceSupported: boolean;
+}
+
+export const Composer = (props: ComposerProps) => {
+  const { error, hint, id, inputRef, listening, step, value } = props;
+  const long = isLongAnswer(step);
+  const busy = props.pending || props.transcribing;
+
+  return (
+    <div className="grid gap-2">
+      <div className="flex items-end gap-2 rounded-2xl bg-[var(--surface)] p-2 pl-3.5 transition-shadow duration-150 focus-within:ring-[1.5px] focus-within:ring-[var(--fg)]">
+        <label className="sr-only" htmlFor={`${id}-composer`}>
+          {labelFor(step)}
+        </label>
+        <textarea
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          aria-invalid={error || undefined}
+          autoCapitalize={step === "email" ? "none" : "sentences"}
+          autoComplete={autoCompleteFor(step)}
+          className="[field-sizing:content] max-h-40 min-h-[44px] w-full resize-none bg-transparent py-2 text-[16px] leading-relaxed text-[var(--fg)] outline-none placeholder:text-[var(--mute)]"
+          enterKeyHint={long ? "enter" : "send"}
+          id={`${id}-composer`}
+          inputMode={step === "email" ? "email" : "text"}
+          maxLength={long ? MAX_MESSAGE : 254}
+          onChange={(event) => props.onChange(event.target.value)}
+          onKeyDown={props.onKeyDown}
+          placeholder={listening ? "Listening…" : PLACEHOLDERS[step]}
+          ref={inputRef}
+          rows={long ? 2 : 1}
+          spellCheck={step !== "email"}
+          value={value}
+        />
+        <div className="flex shrink-0 items-center gap-1.5">
+          {long && props.voiceSupported && (
+            <VoiceButton
+              disabled={busy}
+              listening={listening}
+              onToggle={props.onToggleVoice}
+            />
+          )}
+          <button
+            aria-label={step === "followup" ? "Send note" : "Next"}
+            className={cn(
+              "inline-grid size-10 place-items-center rounded-full bg-[var(--fg)] text-[var(--bg)] disabled:opacity-35",
+              PRESS
+            )}
+            disabled={busy}
+            type="submit"
+          >
+            <HugeiconsIcon icon={ArrowUp02Icon} size={18} strokeWidth={1.8} />
+          </button>
+        </div>
+      </div>
+      {hint && (
+        <p
+          className={cn(
+            "px-1 text-[13.5px]",
+            error ? "text-[var(--fg)]" : "text-[var(--mute)]"
+          )}
+          id={`${id}-hint`}
+          role={error ? "alert" : undefined}
+        >
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+};

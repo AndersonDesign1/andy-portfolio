@@ -116,8 +116,10 @@
     align-items: center;
     width: max-content;
   }
-  .go:hover .arr {
-    transform: translateX(3px);
+  @media (hover: hover) {
+    .go:hover .arr {
+      transform: translateX(3px);
+    }
   }
   .u {
     background-image: linear-gradient(currentColor, currentColor);
@@ -126,9 +128,11 @@
     background-position: 0 100%;
     transition: background-size 300ms var(--ease);
   }
-  a:hover .u,
-  .u:hover {
-    background-size: 100% 1px;
+  @media (hover: hover) {
+    a:hover .u,
+    .u:hover {
+      background-size: 100% 1px;
+    }
   }
   .actions {
     display: flex;
@@ -158,8 +162,10 @@
     color: var(--bg);
     padding-left: 15px;
   }
-  .btn.solid:hover .arr {
-    transform: translateX(3px);
+  @media (hover: hover) {
+    .btn.solid:hover .arr {
+      transform: translateX(3px);
+    }
   }
   .btn.soft {
     background: var(--surface);
@@ -243,9 +249,13 @@
     transition: color 160ms var(--ease);
     white-space: nowrap;
   }
-  .site-nav a:hover,
   .site-nav a[aria-current="page"] {
     color: var(--fg);
+  }
+  @media (hover: hover) {
+    .site-nav a:hover {
+      color: var(--fg);
+    }
   }
   .top-tools {
     display: flex;
@@ -265,9 +275,11 @@
       background 160ms var(--ease),
       transform 160ms var(--ease);
   }
-  .theme:hover {
-    color: var(--fg);
-    background: var(--surface);
+  @media (hover: hover) {
+    .theme:hover {
+      color: var(--fg);
+      background: var(--surface);
+    }
   }
   .theme:active {
     transform: scale(0.94);
@@ -345,9 +357,13 @@
     opacity: 1;
     transform: none;
   }
-  .m-menu-links a:hover,
   .m-menu-links a[aria-current="page"] {
     color: var(--fg);
+  }
+  @media (hover: hover) {
+    .m-menu-links a:hover {
+      color: var(--fg);
+    }
   }
   @media (max-width: 767px) {
     .site-nav {
@@ -511,9 +527,13 @@
       filter 500ms var(--ease),
       transform 500ms var(--ease);
   }
-  .np[data-playing] .sleeve .art,
-  .np-record:hover .sleeve .art {
+  .np[data-playing] .sleeve .art {
     filter: none;
+  }
+  @media (hover: hover) {
+    .np-record:hover .sleeve .art {
+      filter: none;
+    }
   }
   .disc-slide {
     position: absolute;
@@ -525,14 +545,18 @@
     transform: translateX(0);
     transition: transform 500ms var(--ease);
   }
-  .np-record:hover .disc-slide {
-    transform: translateX(6px);
+  @media (hover: hover) {
+    .np-record:hover .disc-slide {
+      transform: translateX(6px);
+    }
   }
   .np[data-playing] .disc-slide {
     transform: translateX(12px);
   }
-  .np[data-playing] .np-record:hover .disc-slide {
-    transform: translateX(15px);
+  @media (hover: hover) {
+    .np[data-playing] .np-record:hover .disc-slide {
+      transform: translateX(15px);
+    }
   }
   .disc {
     position: relative;
@@ -598,9 +622,11 @@
     color: var(--fg);
     font-weight: 500;
   }
-  .np a:hover b {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  @media (hover: hover) {
+    .np a:hover b {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
   .fig {
     position: relative;
@@ -857,10 +883,12 @@
       background 160ms var(--ease),
       transform 160ms var(--ease);
   }
-  .soc-link:hover {
-    color: var(--fg);
-    background: var(--surface);
-    transform: translateY(-1px);
+  @media (hover: hover) {
+    .soc-link:hover {
+      color: var(--fg);
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
   }
   .soc-link svg {
     display: block;
@@ -877,8 +905,10 @@
     opacity: 0.85;
     transition: opacity 160ms var(--ease);
   }
-  .graft-badge:hover {
-    opacity: 1;
+  @media (hover: hover) {
+    .graft-badge:hover {
+      opacity: 1;
+    }
   }
   .graft-badge img {
     height: 22px;
@@ -955,8 +985,10 @@
   .proj-media .fig > img {
     transition: transform 280ms var(--ease);
   }
-  .proj-card:hover .proj-media .fig > img {
-    transform: scale(1.02);
+  @media (hover: hover) {
+    .proj-card:hover .proj-media .fig > img {
+      transform: scale(1.02);
+    }
   }
   .proj-info {
     display: grid;
@@ -981,11 +1013,15 @@
   .proj-info .go {
     margin-top: 6px;
   }
-  .proj-card:hover .go .arr {
-    transform: translateX(4px);
+  @media (hover: hover) {
+    .proj-card:hover .go .arr {
+      transform: translateX(4px);
+    }
   }
-  .proj-card:hover .go .u {
-    background-size: 100% 1px;
+  @media (hover: hover) {
+    .proj-card:hover .go .u {
+      background-size: 100% 1px;
+    }
   }
   /* Phones stack too, once the screen is tall enough to hold a whole card. */
   @media (max-width: 899px) and (min-height: 640px) {
@@ -1056,12 +1092,16 @@
     color: var(--mute);
     justify-self: end;
   }
-  .arow:hover {
-    background: var(--surface);
+  @media (hover: hover) {
+    .arow:hover {
+      background: var(--surface);
+    }
   }
-  .arow:hover .arr {
-    color: var(--fg);
-    transform: translateX(3px);
+  @media (hover: hover) {
+    .arow:hover .arr {
+      color: var(--fg);
+      transform: translateX(3px);
+    }
   }
   @media (max-width: 720px) {
     .arow {
@@ -1134,8 +1174,10 @@
     flex: none;
     transition: width 300ms var(--ease);
   }
-  .rail-btn:hover {
-    color: var(--fg-2);
+  @media (hover: hover) {
+    .rail-btn:hover {
+      color: var(--fg-2);
+    }
   }
   .rail-btn.on {
     color: var(--fg);
@@ -1240,11 +1282,15 @@
     color: var(--mute);
     margin-top: 40px;
   }
-  .cs-back:hover {
-    color: var(--fg);
+  @media (hover: hover) {
+    .cs-back:hover {
+      color: var(--fg);
+    }
   }
-  .cs-back:hover .arr {
-    transform: translateX(-3px);
+  @media (hover: hover) {
+    .cs-back:hover .arr {
+      transform: translateX(-3px);
+    }
   }
   .cs-head {
     padding-block: 28px 40px;
@@ -1532,9 +1578,11 @@
       color 160ms var(--ease),
       transform 140ms var(--ease);
   }
-  .gal-nav button:hover {
-    color: var(--fg);
-    background: var(--raised);
+  @media (hover: hover) {
+    .gal-nav button:hover {
+      color: var(--fg);
+      background: var(--raised);
+    }
   }
   .gal-nav button:active {
     transform: scale(0.94);
@@ -1567,9 +1615,11 @@
   .gal-arrow.next {
     right: 14px;
   }
-  .gal-arrow:hover {
-    background: rgb(16 16 16 / 0.92);
-    transform: translateY(-50%) scale(1.06);
+  @media (hover: hover) {
+    .gal-arrow:hover {
+      background: rgb(16 16 16 / 0.92);
+      transform: translateY(-50%) scale(1.06);
+    }
   }
   .gal-arrow:active {
     transform: translateY(-50%) scale(0.95);
@@ -1652,8 +1702,10 @@
     object-position: top center;
     display: block;
   }
-  .gal-thumb:hover {
-    opacity: 0.85;
+  @media (hover: hover) {
+    .gal-thumb:hover {
+      opacity: 0.85;
+    }
   }
   .gal-thumb.on {
     opacity: 1;
@@ -1689,8 +1741,10 @@
     border-radius: 16px;
     transition: background 300ms var(--ease);
   }
-  .cs-next:hover {
-    background: var(--surface);
+  @media (hover: hover) {
+    .cs-next:hover {
+      background: var(--surface);
+    }
   }
   @media (max-width: 767px) {
     /* the page gutter is 20px here, so a wider bleed would scroll sideways */
@@ -1713,8 +1767,10 @@
     align-items: center;
     flex-wrap: wrap;
   }
-  .cs-next:hover .arr {
-    transform: translateX(6px);
+  @media (hover: hover) {
+    .cs-next:hover .arr {
+      transform: translateX(6px);
+    }
   }
 
   /*
@@ -1848,8 +1904,10 @@
     font-size: 14px;
     color: var(--mute);
   }
-  .prow:hover {
-    background: var(--surface);
+  @media (hover: hover) {
+    .prow:hover {
+      background: var(--surface);
+    }
   }
   @media (max-width: 600px) {
     .prow {
@@ -1909,8 +1967,10 @@
     text-underline-offset: 3px;
     transition: text-decoration-color 200ms var(--ease);
   }
-  .prose a:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .prose a:hover {
+      text-decoration-color: currentColor;
+    }
   }
   .prose strong {
     color: var(--fg);
@@ -2114,9 +2174,11 @@
       border-radius 420ms var(--ease),
       transform 200ms var(--ease);
   }
-  .ask:not(.open):hover {
-    transform: translateY(-2px);
-    width: 236px;
+  @media (hover: hover) {
+    .ask:not(.open):hover {
+      transform: translateY(-2px);
+      width: 236px;
+    }
   }
   .ask.open {
     width: min(372px, calc(100vw - 40px));
@@ -2165,8 +2227,10 @@
       rgb(255 255 255 / 0%) 60%
     );
   }
-  .ask:hover .mini-orb {
-    animation-duration: 2.4s;
+  @media (hover: hover) {
+    .ask:hover .mini-orb {
+      animation-duration: 2.4s;
+    }
   }
   @keyframes mini-orb-spin {
     to {
@@ -2196,13 +2260,17 @@
     font-weight: 400;
     color: color-mix(in oklab, var(--bg) 70%, transparent);
   }
-  .ask:not(.open):hover .ask-label .base {
-    transform: translateY(-100%);
-    opacity: 0;
+  @media (hover: hover) {
+    .ask:not(.open):hover .ask-label .base {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
   }
-  .ask:not(.open):hover .ask-label .hint {
-    transform: none;
-    opacity: 1;
+  @media (hover: hover) {
+    .ask:not(.open):hover .ask-label .hint {
+      transform: none;
+      opacity: 1;
+    }
   }
   .kbd {
     flex: none;
@@ -2258,9 +2326,11 @@
     place-items: center;
     color: color-mix(in oklab, var(--bg) 70%, transparent);
   }
-  .ask-top .x:hover {
-    background: color-mix(in oklab, var(--bg) 12%, transparent);
-    color: var(--bg);
+  @media (hover: hover) {
+    .ask-top .x:hover {
+      background: color-mix(in oklab, var(--bg) 12%, transparent);
+      color: var(--bg);
+    }
   }
   .ask-open textarea {
     width: 100%;
@@ -2296,8 +2366,10 @@
     background: color-mix(in oklab, var(--bg) 12%, transparent);
     color: color-mix(in oklab, var(--bg) 82%, transparent);
   }
-  .ask-foot .sugg button:hover {
-    color: var(--bg);
+  @media (hover: hover) {
+    .ask-foot .sugg button:hover {
+      color: var(--bg);
+    }
   }
   .ask-send {
     flex: none;
@@ -2391,5 +2463,68 @@
   .ask * {
     animation: none !important;
     transition-duration: 1ms !important;
+  }
+}
+
+/* Contact chat: my typing dots, tappable answers and quick replies. */
+@layer components {
+  .contact-typing {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .contact-typing i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mute);
+    opacity: 0.4;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-typing {
+      animation: ai-rise 180ms var(--ease-out) both;
+    }
+    .contact-typing i {
+      animation: contact-dot 900ms var(--ease-out) infinite;
+    }
+    .contact-typing i:nth-child(2) {
+      animation-delay: 150ms;
+    }
+    .contact-typing i:nth-child(3) {
+      animation-delay: 300ms;
+    }
+    .contact-chip {
+      animation: ai-rise 220ms var(--ease-out) both;
+    }
+  }
+  .contact-their {
+    transition:
+      transform 150ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+  }
+  .contact-their:not(:disabled):active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) {
+    .contact-their:not(:disabled):hover {
+      opacity: 0.88;
+    }
+  }
+  .contact-their:focus-visible,
+  .contact-chip:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes contact-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
   }
 }
