@@ -61,21 +61,15 @@ bunx wrangler deploy --dry-run   # bundle size (~1.8 MB gzip)
 
 ## File storage (R2)
 
-Case study clips are the one thing stored outside the build: they live in the
-R2 bucket `andy-portfolio-media` and load from `PUBLIC_MEDIA_URL` (a custom
-domain on the bucket). That's a build-time variable, not a Worker binding, so
-the site still builds unchanged for Vercel. MEDIA.md covers uploading.
+Case study clips are the one thing stored outside the build: they live in the R2 bucket `andy-portfolio-media` and load from `PUBLIC_MEDIA_URL` (a custom domain on the bucket). That's a build-time variable, not a Worker binding, so the site still builds unchanged for Vercel. MEDIA.md covers uploading.
 
 Nothing else writes files at runtime:
 
-- `/api/transcribe` keeps the recorded clip in memory and sends it, base64,
-  straight to the speech-to-text provider. Nothing is saved.
-- Shared /ai chats (`/api/tutor/share`, `/ai/s/[id]`) are JSON rows in Neon
-  Postgres (`DATABASE_URL`), not files.
+- `/api/transcribe` keeps the recorded clip in memory and sends it, base64, straight to the speech-to-text provider. Nothing is saved.
+- Shared /ai chats (`/api/tutor/share`, `/ai/s/[id]`) are JSON rows in Neon Postgres (`DATABASE_URL`), not files.
 - `/api/og` renders each image on request; nothing is stored.
 - `/api/webhook/email` forwards mail through Resend; no attachments are kept.
-- Images, the resume PDF and fonts are static files from `public/` and the
-  build, served as Worker static assets.
+- Images, the resume PDF and fonts are static files from `public/` and the build, served as Worker static assets.
 
 ## Moving back to Vercel
 

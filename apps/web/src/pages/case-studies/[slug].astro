@@ -53,10 +53,13 @@ const whyRest = whyBreak === -1 ? "" : story.why.slice(whyBreak + 1);
 
 const heroMedia = story.media?.find((entry) => entry.slot === "hero");
 const stepsMedia = story.media?.find((entry) => entry.slot === "steps");
+
 // The hero film sits above the fold: warm up the media host and fetch its
 // poster first, so the frame never shows empty while the clip loads.
 const heroClip = mediaUrl(heroMedia?.src);
+
 const heroPoster = heroClip ? mediaUrl(heroMedia?.poster) : undefined;
+
 const mediaOrigin =
   heroClip && MEDIA_ORIGIN && heroClip.startsWith(MEDIA_ORIGIN)
     ? MEDIA_ORIGIN

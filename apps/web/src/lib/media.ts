@@ -6,15 +6,21 @@
  * Cloudflare Workers and on Vercel, with no Worker binding. See MEDIA.md.
  */
 
-const rawBase = import.meta.env.PUBLIC_MEDIA_URL as string | undefined;
+const readBase = (value: unknown): string | undefined => {
+  if (typeof value !== "string") {
+    return;
+  }
+
+  const trimmed = value.trim().replace(/\/+$/u, "");
+
+  return trimmed.length > 0 ? trimmed : undefined;
+};
 
 /** Public base URL of the media bucket, without a trailing slash. */
-export const MEDIA_BASE = rawBase?.trim().replace(/\/+$/u, "") || undefined;
+export const MEDIA_BASE = readBase(import.meta.env.PUBLIC_MEDIA_URL);
 
 /** Origin of the media bucket, for a preconnect hint. */
-export const MEDIA_ORIGIN = MEDIA_BASE
-  ? new URL(MEDIA_BASE).origin
-  : undefined;
+export const MEDIA_ORIGIN = MEDIA_BASE ? new URL(MEDIA_BASE).origin : undefined;
 
 /**
  * Turns a media path from the content into a loadable URL.
