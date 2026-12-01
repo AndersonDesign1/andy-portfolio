@@ -2086,7 +2086,8 @@
     animation: vp-spin 800ms linear infinite;
     pointer-events: none;
   }
-  .vp[data-loading] .vp-spin {
+  /* Only mid-play: before the first frame the still covers the wait. */
+  .vp[data-loading][data-started]:not([data-error]) .vp-spin {
     opacity: 1;
   }
 
@@ -2113,7 +2114,7 @@
   .vp-big svg {
     margin-left: 2px;
   }
-  .vp[data-held][data-state="paused"]:not([data-error]) .vp-big {
+  .vp[data-held][data-ready][data-state="paused"]:not([data-error]) .vp-big {
     opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, -50%) scale(1);
@@ -2143,7 +2144,7 @@
       opacity 220ms var(--vp-ease),
       transform 220ms var(--vp-ease);
   }
-  .vp:not([data-error]):is(
+  .vp[data-ready]:not([data-error]):is(
       :hover,
       :focus-within,
       [data-state="paused"][data-started],
