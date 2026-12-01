@@ -1043,6 +1043,15 @@
       gap: 64px;
     }
   }
+  /*
+   * A long gap between stacked tiles: each one rests whole, name and line
+   * included, for a stretch of scrolling before the next slides over it.
+   */
+  @media (min-width: 900px) and (min-height: 640px) {
+    .proj-grid.proj-stack {
+      gap: 45svh;
+    }
+  }
   @media (min-width: 900px) and (min-height: 640px) {
     .proj-stack > li {
       position: sticky;
@@ -2614,17 +2623,22 @@
   }
 
   /* ---------- Ask pill ---------- */
-  .ask {
+  .ask-dock {
     position: fixed;
     z-index: 40;
     right: calc(20px + env(safe-area-inset-right, 0px));
     bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    width: 158px;
+  }
+  .ask {
+    position: relative;
+    width: 142px;
     height: 44px;
     border-radius: 22px;
-    background: var(--fg);
-    color: var(--bg);
-    box-shadow: 0 16px 40px -18px var(--shadow);
+    background: var(--raised);
+    color: var(--fg);
+    box-shadow:
+      0 16px 40px -18px var(--shadow),
+      inset 0 0 0 1px rgb(128 128 128 / 0.2);
     overflow: hidden;
     transition:
       width 420ms var(--ease),
@@ -2635,7 +2649,6 @@
   @media (hover: hover) {
     .ask:not(.open):hover {
       transform: translateY(-2px);
-      width: 236px;
     }
   }
   .ask.open {
@@ -2696,38 +2709,82 @@
     }
   }
   .ask-label {
-    position: relative;
     flex: 1;
-    height: 20px;
-    overflow: hidden;
     font-size: 14px;
     font-weight: 500;
     white-space: nowrap;
   }
-  .ask-label span {
+  /* Questions lifted above the pill on hover or focus, each in full. */
+  .ask-peek {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: max-content;
+    max-width: min(300px, calc(100vw - 40px));
+    padding: 6px;
+    display: grid;
+    gap: 2px;
+    list-style: none;
+    border-radius: 16px;
+    background: var(--raised);
+    box-shadow:
+      0 16px 40px -18px var(--shadow),
+      inset 0 0 0 1px rgb(128 128 128 / 0.2);
+    transform-origin: bottom right;
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 200ms var(--ease),
+      transform 200ms var(--ease),
+      visibility 0s linear 200ms;
+  }
+  /* Keeps the hover alive across the gap between the list and the pill. */
+  .ask-peek::after {
+    content: "";
     position: absolute;
     left: 0;
-    top: 0;
-    transition:
-      transform 360ms var(--ease),
-      opacity 260ms var(--ease);
+    right: 0;
+    top: 100%;
+    height: 10px;
   }
-  .ask-label .hint {
-    transform: translateY(100%);
-    opacity: 0;
-    font-weight: 400;
-    color: color-mix(in oklab, var(--bg) 70%, transparent);
+  .ask-peek button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.35;
+    color: var(--fg-2);
+    transition:
+      background 160ms var(--ease),
+      color 160ms var(--ease);
   }
   @media (hover: hover) {
-    .ask:not(.open):hover .ask-label .base {
-      transform: translateY(-100%);
-      opacity: 0;
+    .ask-peek button:hover {
+      background: var(--surface);
+      color: var(--fg);
+    }
+    .ask-dock:not(:has(.ask.open)):hover .ask-peek {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0s;
     }
   }
-  @media (hover: hover) {
-    .ask:not(.open):hover .ask-label .hint {
+  .ask-dock:not(:has(.ask.open)):has(.ask-closed:focus-visible) .ask-peek {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ask-peek {
       transform: none;
-      opacity: 1;
     }
   }
   .kbd {
@@ -2736,15 +2793,15 @@
     line-height: 1;
     padding: 4px 6px;
     border-radius: 5px;
-    background: color-mix(in oklab, var(--bg) 14%, transparent);
-    color: color-mix(in oklab, var(--bg) 65%, transparent);
+    background: color-mix(in oklab, var(--fg) 14%, transparent);
+    color: color-mix(in oklab, var(--fg) 65%, transparent);
   }
   @media (hover: none) {
     .kbd {
       display: none;
     }
     .ask {
-      width: 136px;
+      width: 126px;
     }
   }
   .ask-open {
@@ -2782,12 +2839,12 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    color: color-mix(in oklab, var(--bg) 70%, transparent);
+    color: color-mix(in oklab, var(--fg) 70%, transparent);
   }
   @media (hover: hover) {
     .ask-top .x:hover {
-      background: color-mix(in oklab, var(--bg) 12%, transparent);
-      color: var(--bg);
+      background: color-mix(in oklab, var(--fg) 12%, transparent);
+      color: var(--fg);
     }
   }
   .ask-open textarea {
@@ -2796,12 +2853,12 @@
     border: 0;
     outline: none;
     background: transparent;
-    color: var(--bg);
+    color: var(--fg);
     font-size: 16px;
     line-height: 1.45;
   }
   .ask-open textarea::placeholder {
-    color: color-mix(in oklab, var(--bg) 50%, transparent);
+    color: color-mix(in oklab, var(--fg) 50%, transparent);
   }
   .ask-foot {
     display: flex;
@@ -2821,12 +2878,12 @@
     font-size: 12.5px;
     padding: 6px 10px;
     border-radius: 999px;
-    background: color-mix(in oklab, var(--bg) 12%, transparent);
-    color: color-mix(in oklab, var(--bg) 82%, transparent);
+    background: color-mix(in oklab, var(--fg) 12%, transparent);
+    color: color-mix(in oklab, var(--fg) 82%, transparent);
   }
   @media (hover: hover) {
     .ask-foot .sugg button:hover {
-      color: var(--bg);
+      color: var(--fg);
     }
   }
   .ask-send {
@@ -2834,8 +2891,8 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
     display: grid;
     place-items: center;
     transition:

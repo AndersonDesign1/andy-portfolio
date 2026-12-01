@@ -19,7 +19,6 @@ const reduceMotion = () =>
 
 const COPIED_MS = 1800;
 const CLOCK_MS = 20_000;
-const HINT_MS = 2600;
 const SWAP_MS = 600;
 const ASK_SEND_MS = 220;
 
@@ -839,7 +838,6 @@ const initAsk = () => {
   const form = $<HTMLFormElement>("[data-ask-form]", ask);
   const field = $<HTMLTextAreaElement>("textarea", ask);
   const send = $<HTMLButtonElement>(".ask-send", ask);
-  const hint = $("[data-ask-hint]", ask);
   const suggestions = $$<HTMLButtonElement>(".sugg button", ask);
 
   if (!(opener && form && field && send)) {
@@ -953,17 +951,17 @@ const initAsk = () => {
     { signal }
   );
 
-  if (hint) {
-    let index = 1;
-
-    const timer = window.setInterval(() => {
-      if (!ask.matches(":hover")) {
-        index = (index + 1) % suggestions.length;
-        hint.textContent = suggestions[index]?.textContent ?? "";
-      }
-    }, HINT_MS);
-
-    signal.addEventListener("abort", () => window.clearInterval(timer));
+  // The questions lifted above the pill ask straight away.
+  for (const pick of $$<HTMLButtonElement>("[data-ask-pick]")) {
+    pick.addEventListener(
+      "click",
+      () => {
+        field.value = pick.textContent?.trim() ?? "";
+        sync();
+        form.requestSubmit();
+      },
+      { signal }
+    );
   }
 };
 
