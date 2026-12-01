@@ -98,7 +98,6 @@ const outcomeNumber = pad(story.steps.length + 2);
   <article class="wrap cs" data-zoom-group>
     <a class="cs-back" href="/projects"><span class="arr"><Icon icon={ArrowLeft01Icon} /></span> All my work</a>
     <header class="cs-head">
-      <p class="cs-kicker small tnum">Case study · {pad(index + 1)} / {pad(studies.length)}</p>
       <h1>{story.title}</h1>
       <p class="ov">{story.overview}</p>
       <dl class="cs-facts">
@@ -146,7 +145,7 @@ const outcomeNumber = pad(story.steps.length + 2);
           <div class="cs-body">
             <h2 id="brief-h">Brief</h2>
             <p class="cs-lead"><b>{whyLead}</b>{whyRest}</p>
-            {heroMedia && <MediaSlot media={heroMedia} />}
+            {heroMedia && <MediaSlot fallback={galleryImages[0] ?? opener} media={heroMedia} />}
           </div>
         </section>
 

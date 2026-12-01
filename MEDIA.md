@@ -29,7 +29,9 @@ production shows the study's hero image instead.
 - Keep each MP4 under about 2 MB.
 
 The clips play when they scroll into view and pause when they leave. With
-reduced motion turned on they stay paused and show their controls.
+reduced motion turned on they stay paused behind a play button. The poster
+(or the study's still) shows until the first frame is ready, so a slow or
+missing clip never leaves an empty box.
 
 ## Where clips live
 

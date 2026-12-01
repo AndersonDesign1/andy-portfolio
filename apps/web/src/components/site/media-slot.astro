@@ -1,15 +1,26 @@
 ---
 /**
- * A slot for a short looping clip in a plain browser window, a phone, or no
- * frame at all (`plain`, for films that carry their own stage). With no clip
- * yet it shows the fallback still, and with neither it renders nothing, so
- * visitors never see an empty frame. See MEDIA.md.
+ * A slot for a case study clip in a plain browser window, a phone, or no
+ * frame at all (`plain`, for films that carry their own stage).
+ *
+ * With a clip it renders my own player (scripts/video-player.ts): the still
+ * sits underneath and the video fades in over it only once a frame is ready,
+ * so the slot is never an empty box while the clip loads, and a clip that
+ * fails just leaves the still. With no clip it shows the still alone, and
+ * with neither it renders nothing. See MEDIA.md.
  */
+import {
+  FullScreenIcon,
+  MinimizeScreenIcon,
+  PauseIcon,
+  PlayIcon,
+} from "@hugeicons/core-free-icons";
 import { mediaUrl } from "../../lib/media";
 import type { CaseStoryMedia } from "../../types/case-study";
+import Icon from "./icon.astro";
 
 interface Props {
-  /** Still shown while the clip doesn't exist yet. */
+  /** Still shown under the clip while it loads, or instead of it. */
   fallback?: { alt: string; src: string };
   media: CaseStoryMedia;
   /** Above the fold: start loading the clip straight away. */
@@ -20,37 +31,83 @@ const { fallback, media, priority = false } = Astro.props;
 const src = mediaUrl(media.src);
 const webm = mediaUrl(media.webm);
 const poster = mediaUrl(media.poster);
-const still = src ? undefined : fallback;
-
-
+const under = poster ?? fallback?.src;
 ---
 
 {
-  still ? (
-    <div class="fig media-still">
-      <img alt={still.alt} decoding="async" loading="lazy" src={still.src} />
-    </div>
-  ) : (
-    src && (
-      <figure class:list={["media", media.frame]}>
-        <div class="frame">
-          <div class="screen">
-            <video
-              aria-label={media.label}
-              autoplay
-              data-autoplay
-              loop
-              muted
-              playsinline
-              poster={poster}
-              preload={priority ? "auto" : "metadata"}
+  src ? (
+    <figure class:list={["media", media.frame]}>
+      <div class="frame">
+        <div
+          aria-label={`Video: ${media.label}`}
+          class="screen vp"
+          data-player
+          data-state="paused"
+          role="group"
+          tabindex="0"
+        >
+          {under && (
+            <img
+              alt=""
+              aria-hidden="true"
+              class="vp-still"
+              decoding="async"
+              loading={priority ? "eager" : "lazy"}
+              src={under}
+            />
+          )}
+          <video
+            aria-label={media.label}
+            data-vp-video
+            loop
+            muted
+            playsinline
+            poster={poster}
+            preload={priority ? "auto" : "metadata"}
+          >
+            {webm && <source src={webm} type="video/webm" />}
+            <source src={src} type="video/mp4" />
+          </video>
+          <span aria-hidden="true" class="vp-spin" />
+          <button aria-label="Play video" class="vp-big" data-vp-toggle tabindex="-1" type="button">
+            <Icon icon={PlayIcon} size={22} strokeWidth={1.8} />
+          </button>
+          <div class="vp-bar">
+            <button aria-label="Play" class="vp-btn vp-play" data-vp-toggle type="button">
+              <span class="vp-ico vp-ico-play"><Icon icon={PlayIcon} size={16} strokeWidth={1.8} /></span>
+              <span class="vp-ico vp-ico-pause"><Icon icon={PauseIcon} size={16} strokeWidth={1.8} /></span>
+            </button>
+            <div
+              aria-label="Seek"
+              aria-valuemax="0"
+              aria-valuemin="0"
+              aria-valuenow="0"
+              aria-valuetext="0:00"
+              class="vp-track"
+              data-vp-track
+              role="slider"
+              tabindex="0"
             >
-              {webm && <source src={webm} type="video/webm" />}
-              <source src={src} type="video/mp4" />
-            </video>
+              <span class="vp-rail">
+                <span class="vp-buf" />
+                <span class="vp-fill" />
+              </span>
+              <span class="vp-knob" />
+            </div>
+            <span class="vp-time tnum" data-vp-time>0:00</span>
+            <button aria-label="Full screen" class="vp-btn vp-fs" data-vp-fs type="button">
+              <span class="vp-ico vp-ico-in"><Icon icon={FullScreenIcon} size={16} strokeWidth={1.8} /></span>
+              <span class="vp-ico vp-ico-out"><Icon icon={MinimizeScreenIcon} size={16} strokeWidth={1.8} /></span>
+            </button>
           </div>
         </div>
-      </figure>
+      </div>
+    </figure>
+  ) : (
+    fallback && (
+      <div class="fig media-still">
+        <img alt={fallback.alt} decoding="async" loading="lazy" src={fallback.src} />
+      </div>
     )
   )
 }

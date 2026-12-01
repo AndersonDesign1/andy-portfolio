@@ -12,6 +12,7 @@ import {
   SPOTIFY_POLLING_INTERVAL_PAUSED,
   SPOTIFY_POLLING_INTERVAL_PLAYING,
 } from "../lib/constants";
+import { initPlayers } from "./video-player";
 
 const reduceMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1139,6 +1140,7 @@ const init = () => {
   initGalleries();
   initZoom();
   initClips();
+  initPlayers(page.signal);
   initAsk();
 };
 

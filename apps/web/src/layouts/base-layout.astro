@@ -26,9 +26,16 @@ const {
   title,
   description,
   keyboardResizes = false,
-  noindex = false,
+  noindex: pageNoindex = false,
   og,
 } = Astro.props;
+
+// Branch previews (built by Workers Builds off any branch but master) are for
+// sharing feedback, not for search: keep them out of the index.
+const previewBranch = process.env.WORKERS_CI_BRANCH;
+
+const noindex =
+  pageNoindex || (Boolean(previewBranch) && previewBranch !== "master");
 
 const viewport = `width=device-width, initial-scale=1, viewport-fit=cover${
   keyboardResizes ? ", interactive-widget=resizes-content" : ""

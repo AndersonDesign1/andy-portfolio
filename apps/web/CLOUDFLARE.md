@@ -82,3 +82,9 @@ Nothing else writes files at runtime:
 ## Moving back to Vercel
 
 Nothing to undo: the Vercel project keeps building with `vercel()` because it never sets `DEPLOY_TARGET`.
+
+## A shareable preview address
+
+Branch previews can also live on your own domain, at `<branch>.preview.andersonjoseph.com` (this branch: `redesign-round-three.preview.andersonjoseph.com`). `wrangler.jsonc` lists `preview.andersonjoseph.com` as a preview-only custom domain (`enabled: false` keeps production traffic off it), so it's applied on the next production deploy. To turn it on now without deploying: Worker > Domains > Custom Domains and Routes > Add Domain, enter `preview.andersonjoseph.com`, and set **Enable for** to **Preview**. Cloudflare adds the wildcard DNS record and certificate; the certificate can take a little while after the first preview.
+
+Preview builds add `noindex` to every page (the build sees `WORKERS_CI_BRANCH`), so shared links don't end up in search. Previews are public; put Cloudflare Access in front if they need a sign-in.
