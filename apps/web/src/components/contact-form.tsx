@@ -393,9 +393,60 @@ const useConversation = () => {
   };
 };
 
-/** Keeps the newest bubble in view inside the thread, without moving the page. */
-const useStickToBottom = () => {
+/** How close to the end of the thread still counts as "at the newest bubble". */
+const NEAR_END_PX = 80;
+
+const distanceToEnd = (thread: HTMLElement) =>
+  thread.scrollHeight - thread.scrollTop - thread.clientHeight;
+
+const glide = () => (prefersReducedMotion() ? "auto" : "smooth");
+
+/**
+ * Keeps the newest bubble in view inside the thread, without moving the page,
+ * but never pulls the visitor away from what they're doing:
+ *
+ * - While an earlier answer is being edited, the thread holds that bubble in
+ *   view, whatever arrives below it.
+ * - If they've scrolled up to read, new bubbles wait until they come back down.
+ * - When an edit is saved or cancelled, the thread returns to the newest bubble.
+ */
+const useStickToBottom = (editing: Field | null) => {
   const ref = useRef<HTMLOListElement>(null);
+  const editingRef = useRef(editing);
+  // Set only by the visitor's own scrolling, never by ours.
+  const readingAbove = useRef(false);
+
+  useEffect(() => {
+    editingRef.current = editing;
+    const thread = ref.current;
+
+    if (!thread) {
+      return;
+    }
+
+    if (!editing) {
+      readingAbove.current = false;
+      thread.scrollTo({ behavior: glide(), top: thread.scrollHeight });
+
+      return;
+    }
+
+    const bubble = thread.querySelector<HTMLElement>(".contact-editing");
+
+    if (!bubble) {
+      return;
+    }
+
+    const box = bubble.getBoundingClientRect();
+    const frame = thread.getBoundingClientRect();
+
+    const top =
+      thread.scrollTop +
+      (box.top - frame.top) -
+      (thread.clientHeight - box.height) / 2;
+
+    thread.scrollTo({ behavior: glide(), top: Math.max(0, top) });
+  }, [editing]);
 
   useEffect(() => {
     const thread = ref.current;
@@ -404,16 +455,39 @@ const useStickToBottom = () => {
       return;
     }
 
-    const observer = new MutationObserver(() => {
-      thread.scrollTo({
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-        top: thread.scrollHeight,
+    const options = { passive: true };
+
+    const noteUserScroll = () =>
+      requestAnimationFrame(() => {
+        readingAbove.current = distanceToEnd(thread) > NEAR_END_PX;
       });
+
+    const noteReturn = () => {
+      if (distanceToEnd(thread) <= NEAR_END_PX) {
+        readingAbove.current = false;
+      }
+    };
+
+    thread.addEventListener("wheel", noteUserScroll, options);
+    thread.addEventListener("touchmove", noteUserScroll, options);
+    thread.addEventListener("scroll", noteReturn, options);
+
+    const observer = new MutationObserver(() => {
+      if (editingRef.current || readingAbove.current) {
+        return;
+      }
+
+      thread.scrollTo({ behavior: glide(), top: thread.scrollHeight });
     });
 
     observer.observe(thread, { childList: true, subtree: true });
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      thread.removeEventListener("wheel", noteUserScroll);
+      thread.removeEventListener("touchmove", noteUserScroll);
+      thread.removeEventListener("scroll", noteReturn);
+    };
   }, []);
 
   return ref;
@@ -504,10 +578,9 @@ const composerExtras = (chat: Conversation, composerStep: Step) => {
 const ContactForm = () => {
   const id = useId();
   const chat = useConversation();
-  const threadRef = useStickToBottom();
-  const { dictation, error, pending, step, typing } = chat;
+  const { dictation, editing, error, pending, step, typing } = chat;
+  const threadRef = useStickToBottom(editing);
   const finished = step === "sent" || step === "followup";
-  const { editing } = chat;
   // The composer answers the current question, or an earlier one being edited.
   const composerStep: Step = editing ?? step;
 
