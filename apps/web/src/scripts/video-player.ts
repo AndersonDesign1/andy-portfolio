@@ -243,9 +243,12 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     .querySelector("source:last-of-type")
     ?.addEventListener("error", fail, on);
 
-  // Every source may already have failed before this script ran.
+  // Every source may already have failed before this script ran, and this
+  // state also shows while the browser is still choosing a source. Either
+  // way, start the choice again now that the listeners are on: a clip that
+  // works loads, one that doesn't fires the errors above.
   if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
-    fail();
+    video.load();
   }
 
   // Controls.
