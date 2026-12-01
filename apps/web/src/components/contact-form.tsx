@@ -468,6 +468,19 @@ const useStickToBottom = (editing: Field | null) => {
       }
     };
 
+    // At the top or bottom of the thread, hand the wheel back to the page so
+    // scrolling carries on past the chat instead of stopping dead.
+    const passToPage = (event: WheelEvent) => {
+      const atTop = thread.scrollTop <= 0;
+      const atEnd = distanceToEnd(thread) <= 1;
+
+      const leaving =
+        (event.deltaY < 0 && atTop) || (event.deltaY > 0 && atEnd);
+
+      thread.toggleAttribute("data-lenis-prevent", !leaving);
+    };
+
+    thread.addEventListener("wheel", passToPage, options);
     thread.addEventListener("wheel", noteUserScroll, options);
     thread.addEventListener("touchmove", noteUserScroll, options);
     thread.addEventListener("scroll", noteReturn, options);
@@ -484,6 +497,7 @@ const useStickToBottom = (editing: Field | null) => {
 
     return () => {
       observer.disconnect();
+      thread.removeEventListener("wheel", passToPage);
       thread.removeEventListener("wheel", noteUserScroll);
       thread.removeEventListener("touchmove", noteUserScroll);
       thread.removeEventListener("scroll", noteReturn);
@@ -609,8 +623,9 @@ const ContactForm = () => {
       <ol
         aria-label="Conversation with Anderson"
         aria-live="polite"
-        className="flex max-h-[min(440px,60dvh)] min-h-[220px] flex-col gap-3 overflow-y-auto overscroll-contain px-5 py-5"
+        className="flex max-h-[min(440px,60dvh)] min-h-[220px] flex-col gap-3 overflow-y-auto px-5 py-5"
         // Lenis smooth-scrolls the page; this lets the thread scroll itself.
+        // It is lifted at the thread's edges so the page keeps scrolling.
         data-lenis-prevent
         ref={threadRef}
       >
