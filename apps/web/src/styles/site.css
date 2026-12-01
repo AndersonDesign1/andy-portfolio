@@ -1029,43 +1029,6 @@
       font-size: 22px;
     }
   }
-  /*
-   * Home: one project to a row. On screens wide and tall enough to hold a
-   * whole tile, each sticks under the header and the next slides up over it;
-   * the one underneath dims (--stack-dim from site.ts). Nothing scales.
-   */
-  .proj-stack .proj-cap h2 {
-    font-size: 22px;
-  }
-  @media (min-width: 760px) {
-    .proj-grid.proj-stack {
-      grid-template-columns: 1fr;
-      gap: 64px;
-    }
-  }
-  /*
-   * A long gap between stacked tiles: each one rests whole, name and line
-   * included, for a stretch of scrolling before the next slides over it.
-   */
-  @media (min-width: 900px) and (min-height: 640px) {
-    .proj-grid.proj-stack {
-      gap: 45svh;
-    }
-  }
-  @media (min-width: 900px) and (min-height: 640px) {
-    .proj-stack > li {
-      position: sticky;
-      top: calc(var(--header) + 20px + var(--i, 0) * 12px);
-      z-index: calc(var(--i, 0) + 1);
-      background: var(--bg);
-      padding-bottom: 8px;
-    }
-    /* Keep a whole tile, picture and caption, inside the screen. */
-    .proj-stack .proj-tile {
-      width: min(100%, calc((100svh - var(--header) - 190px) * 1.6));
-      opacity: var(--stack-dim, 1);
-    }
-  }
   .rest {
     padding-block: 72px 40px;
   }
@@ -2924,6 +2887,7 @@
     .cs-next,
     .prow,
     .post-fig,
+    .proj-grid > li,
     .site-foot .cta > *
   ):not(.in) {
   opacity: 0;
@@ -2946,6 +2910,7 @@
     .cs-next,
     .prow,
     .post-fig,
+    .proj-grid > li,
     .site-foot .cta > *
   ).in {
   animation: rise 560ms cubic-bezier(0.25, 0.25, 0, 1) backwards;

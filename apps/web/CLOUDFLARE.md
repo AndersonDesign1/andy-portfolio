@@ -94,6 +94,6 @@ Preview builds add `noindex` to every page (the build sees `WORKERS_CI_BRANCH`),
 The live site already runs on this Worker from `master`, so going live is a merge. Before merging:
 
 1. **Media:** the case study clips are in `andy-portfolio-media` as `<study>/hero-v1.webm`, served from `https://media.andersonjoseph.com`. `PUBLIC_MEDIA_URL` is set for production builds as well as previews. The dashboard upload sets no cache header, so a Cache Rule on `media.andersonjoseph.com` caches the clips at the edge for 30 days (errors aren't cached) and tells browsers to keep them for 4 hours. Done.
-2. **Contact email:** the form now sends two emails per first message (mine, and a short "I've seen your message" note to the sender), both from `contact@andersonjoseph.com` through Resend. Production already has `RESEND_API_KEY` and `CONTACT_EMAIL`; check the Resend plan's daily limit covers twice the usual number of messages.
+2. **Contact email:** the form sends two emails per first message (mine, and a short "I've seen your message" note to the sender), both from `contact@andersonjoseph.com` through the Resend keys production already has.
 3. **Merge:** mark PR #63 ready for review and merge it into `master`. Workers Builds deploys `master` to `andersonjoseph.com`; the preview's `noindex` drops off by itself on `master`.
 4. **After:** open the live site on a phone and a laptop, play one case study clip, and send one real message through the contact chat to check both emails arrive.

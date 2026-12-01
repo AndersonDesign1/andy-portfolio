@@ -4,14 +4,10 @@ import type { FeaturedWork } from "../../data/work";
 import Icon from "./icon.astro";
 
 /*
- * The featured projects: each live site on a display, filling its tile edge
- * to edge, with the name and one line under it.
- *
- * - "grid" (default): two to a row; with an odd number the first project
- *   takes the whole row.
- * - "stack": one to a row. On wide screens each tile sticks under the header
- *   and the next one slides up over it, while the one underneath dims
- *   (scripts/site.ts). Nothing changes size.
+ * The featured projects as a grid of pictures: each live site on a display,
+ * filling its tile edge to edge, with the name and one line under it. With
+ * an odd number the first project takes the whole row. Each tile rises in
+ * softly as it scrolls into view (the site's scroll reveal).
  */
 
 interface Props {
@@ -19,18 +15,16 @@ interface Props {
   detail?: "full" | "short";
   eagerCount?: number;
   items: FeaturedWork[];
-  layout?: "grid" | "stack";
 }
 
-const { detail = "short", eagerCount = 1, items, layout = "grid" } = Astro.props;
-const stack = layout === "stack";
+const { detail = "short", eagerCount = 1, items } = Astro.props;
 const external = (href: string) => href.startsWith("http");
 ---
 
-<ul class:list={["proj-grid", { "proj-stack": stack }]} data-proj-stack={stack ? "" : undefined} role="list">
+<ul class="proj-grid" role="list">
   {
     items.map((work, index) => (
-      <li style={stack ? `--i: ${index}` : undefined}>
+      <li>
         <a
           class="proj-tile"
           href={work.href}
