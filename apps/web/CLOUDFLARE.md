@@ -88,3 +88,13 @@ Nothing to undo: the Vercel project keeps building with `vercel()` because it ne
 Branch previews can also live on your own domain, at `<branch>.preview.andersonjoseph.com` (this branch: `redesign-round-three.preview.andersonjoseph.com`). `wrangler.jsonc` lists `preview.andersonjoseph.com` as a preview-only custom domain (`enabled: false` keeps production traffic off it), so it's applied on the next production deploy. To turn it on now without deploying: Worker > Domains > Custom Domains and Routes > Add Domain, enter `preview.andersonjoseph.com`, and set **Enable for** to **Preview**. Cloudflare adds the wildcard DNS record and certificate; the certificate can take a little while after the first preview.
 
 Preview builds add `noindex` to every page (the build sees `WORKERS_CI_BRANCH`), so shared links don't end up in search. Previews are public; put Cloudflare Access in front if they need a sign-in.
+
+## Before the redesign goes live
+
+The live site already runs on this Worker from `master`, so going live is a merge. Before merging:
+
+1. **Media:** the case study clips are in `andy-portfolio-media` as `<study>/hero-v1.webm`, served from `https://media.andersonjoseph.com`. Make sure the build variable `PUBLIC_MEDIA_URL` is set for production builds, not only previews. The dashboard upload sets no cache header, so add a Cache Rule on `media.andersonjoseph.com` (cache everything, edge TTL a month) or the clips are fetched from R2 on every visit.
+2. **Contact email:** the form now sends two emails per first message (mine, and a short "I've seen your message" note to the sender), both from `contact@andersonjoseph.com` through Resend. Production already has `RESEND_API_KEY` and `CONTACT_EMAIL`; check the Resend plan's daily limit covers twice the usual number of messages.
+3. **Vercel:** the repo still has the Vercel GitHub app, which marks every commit failed ("Account is blocked"). It doesn't block the merge, but removing the project from Vercel (or the app from the repo) clears the red cross.
+4. **Merge:** mark PR #63 ready for review and merge it into `master`. Workers Builds deploys `master` to `andersonjoseph.com`; the preview's `noindex` drops off by itself on `master`.
+5. **After:** open the live site on a phone and a laptop, play one case study clip, and send one real message through the contact chat to check both emails arrive.
