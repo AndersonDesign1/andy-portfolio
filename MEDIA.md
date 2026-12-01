@@ -57,7 +57,7 @@ showing its still, so a missing setting never shows a broken player.
 
 ## Adding a clip
 
-1. Name it with a version: `case-studies/<study>/hero-v1.mp4`, plus
+1. Name it with a version: `<study>/hero-v1.mp4` (the bucket keeps one folder per study), plus
    `hero-v1.webm` and a `hero-v1.webp` poster. To change a clip later, upload
    `hero-v2` and point the MDX at it. Don't overwrite a key: the files are
    cached for a year.
@@ -65,7 +65,7 @@ showing its still, so a missing setting never shows a broken player.
 
    ```bash
    bunx wrangler login                    # once
-   bash scripts/upload-media.sh ./media   # folder holding case-studies/...
+   bash scripts/upload-media.sh ./media   # folder holding one folder per study
    ```
 
    The script sets `Content-Type` (Safari won't play a video sent as
@@ -80,9 +80,9 @@ showing its still, so a missing setting never shows a broken player.
      - slot: hero
        frame: plain
        label: A walk through Welup Digital
-       src: case-studies/welup-digital/hero-v1.mp4
-       webm: case-studies/welup-digital/hero-v1.webm
-       poster: case-studies/welup-digital/hero-v1.webp
+       src: welup-digital/hero-v1.mp4
+       webm: welup-digital/hero-v1.webm
+       poster: welup-digital/hero-v1.webp
    ```
 
 4. Push. The build compiles Graft and picks it up.

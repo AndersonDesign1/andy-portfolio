@@ -327,7 +327,7 @@ export const caseStudies = defineCollection({
                 options: ["hero", "steps"],
               }),
               src: optionalPath(
-                "MP4 key in the media bucket (case-studies/welup-digital/hero-v1.mp4) or a path under public/ (/media/welup-hero.mp4)."
+                "MP4 key in the media bucket (welup-digital/hero-v1.mp4) or a path under public/ (/media/welup-hero.mp4)."
               ),
               webm: optionalPath("Optional WebM version of the same clip."),
             },

@@ -378,6 +378,51 @@ const initNowPlaying = () => {
   page.signal.addEventListener("abort", () => window.clearTimeout(timer));
 };
 
+/* ---------- home: sticky project tiles that slide over each other ---------- */
+
+// The same screens on which site.css makes the tiles sticky.
+const STACK_SCREENS = "(min-width: 900px) and (min-height: 640px)";
+const STACK_MIN_DIM = 0.35;
+
+/** How far the next tile has slid over this one, from 0 to 1. */
+const covered = (tile: HTMLElement, next: HTMLElement | undefined) => {
+  if (!next) {
+    return 0;
+  }
+
+  const box = tile.getBoundingClientRect();
+  const gap = next.getBoundingClientRect().top - box.top;
+
+  return Math.min(1, Math.max(0, 1 - gap / Math.max(1, box.height)));
+};
+
+const initProjectStack = () => {
+  const stack = $("[data-proj-stack]");
+  const tiles = stack ? $$<HTMLElement>(":scope > li", stack) : [];
+
+  if (tiles.length <= 1) {
+    return;
+  }
+
+  const wide = window.matchMedia(STACK_SCREENS);
+
+  const update = () => {
+    const still = !wide.matches || reduceMotion();
+
+    for (const [i, tile] of tiles.entries()) {
+      if (still) {
+        tile.style.removeProperty("--stack-dim");
+      } else {
+        const dim = 1 - covered(tile, tiles[i + 1]) * (1 - STACK_MIN_DIM);
+        tile.style.setProperty("--stack-dim", dim.toFixed(3));
+      }
+    }
+  };
+
+  wide.addEventListener("change", update, { signal: page.signal });
+  onScroll(update);
+};
+
 /* ---------- a rail of buttons that follows the scroll (About, case studies) ---------- */
 
 const initRails = () => {
@@ -1136,6 +1181,7 @@ const init = () => {
   initCopy();
   initClock();
   initNowPlaying();
+  initProjectStack();
   initRails();
   initGalleries();
   initZoom();

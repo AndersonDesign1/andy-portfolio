@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Upload case study clips to the R2 media bucket with the right Content-Type
 # and a long immutable cache. Keys come from the paths under the folder you
-# pass, so case-studies/tare-gems/hero-v1.mp4 lands at that key.
+# pass, so tare-gems/hero-v1.mp4 lands at that key.
 #
 #   bunx wrangler login                      # once, in a browser
-#   bash scripts/upload-media.sh ./media     # folder holding case-studies/...
+#   bash scripts/upload-media.sh ./media     # folder holding one folder per study
 #
 # Keys are versioned (hero-v1, hero-v2): to replace a clip, upload a new
 # version and point the MDX at it. Never overwrite a key, since browsers and
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 BUCKET="${MEDIA_BUCKET:-andy-portfolio-media}"
-ROOT="${1:?Pass the folder that holds case-studies/...}"
+ROOT="${1:?Pass the folder that holds one folder per study}"
 ROOT="${ROOT%/}"
 CACHE="public, max-age=31536000, immutable"
 

@@ -24,7 +24,7 @@ export const MEDIA_ORIGIN = MEDIA_BASE ? new URL(MEDIA_BASE).origin : undefined;
  *
  * - `https://…` is used as is.
  * - `/media/…` (leading slash) is a file in apps/web/public.
- * - `case-studies/…` (no leading slash) is a key in the media bucket. It needs
+ * - `welup-digital/…` (no leading slash) is a key in the media bucket. It needs
  *   PUBLIC_MEDIA_URL; without it the key resolves to nothing, so the page
  *   keeps showing the still instead of a broken player.
  */
