@@ -2631,7 +2631,7 @@
   }
   .ask {
     position: relative;
-    width: 142px;
+    width: 150px;
     height: 44px;
     border-radius: 22px;
     background: var(--raised);
@@ -2653,7 +2653,7 @@
   }
   .ask.open {
     width: min(372px, calc(100vw - 40px));
-    height: 236px;
+    height: 304px;
     border-radius: 20px;
   }
   .ask-closed {
@@ -2862,14 +2862,14 @@
   }
   .ask-foot {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 8px;
   }
+  /* Every suggestion shows in full, wrapping onto a second line if needed. */
   .ask-foot .sugg {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
-    scrollbar-width: none;
     flex: 1;
     min-width: 0;
   }
