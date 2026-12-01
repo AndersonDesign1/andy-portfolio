@@ -103,7 +103,9 @@ const hideCta = /^\/contact\/?$/u.test(pathname);
     <meta content={meta.description} name="description">
     {noindex && <meta content="noindex" name="robots">}
     {!noindex && <link href={canonical} rel="canonical">}
-    <link href="/favicon.ico" rel="icon" sizes="any" type="image/x-icon">
+    <!-- The old ANDY icon is white, so light browser tabs get a black copy. -->
+    <link href="/favicon-light.png" media="(prefers-color-scheme: light)" rel="icon" type="image/png">
+    <link href="/favicon.ico" media="(prefers-color-scheme: dark)" rel="icon" sizes="any" type="image/x-icon">
     <link href="/favicon.ico" rel="shortcut icon" type="image/x-icon">
     <meta content={meta.title} property="og:title">
     <meta content={meta.description} property="og:description">

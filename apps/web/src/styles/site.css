@@ -229,11 +229,28 @@
     height: var(--header);
   }
   .mark {
-    font-weight: 600;
-    font-size: 15px;
-    letter-spacing: -0.015em;
-    white-space: nowrap;
+    display: block;
     color: var(--fg);
+  }
+  .mark img {
+    display: block;
+    height: 20px;
+    width: auto;
+  }
+  .mark .mark-for-dark,
+  .dark .mark .mark-for-light {
+    display: none;
+  }
+  .dark .mark .mark-for-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .mark .mark-for-light {
+      display: none;
+    }
+    :root:not(.light) .mark .mark-for-dark {
+      display: block;
+    }
   }
   .site-nav {
     display: flex;
@@ -374,8 +391,8 @@
     }
   }
   @media (max-width: 420px) {
-    .mark {
-      font-size: 14px;
+    .mark img {
+      height: 18px;
     }
   }
 
