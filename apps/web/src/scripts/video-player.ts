@@ -124,9 +124,10 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     }
   };
 
-  const play = () => {
-    // A blocked autoplay just leaves the play button showing.
-    video.play().catch((error: unknown) => {
+  const play = async () => {
+    try {
+      await video.play();
+    } catch (error) {
       root.dataset.state = "paused";
 
       // Only a blocked autoplay waits for a press; a clip that can't load
@@ -134,13 +135,13 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
       if (error instanceof DOMException && error.name === "NotAllowedError") {
         flag(root, "held", true);
       }
-    });
+    }
   };
 
   const toggle = () => {
     if (video.paused) {
       pausedByVisitor = false;
-      play();
+      void play();
     } else {
       pausedByVisitor = true;
       flag(root, "held", true);
@@ -326,7 +327,7 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
       flag(root, "scrubbing", false);
 
       if (resume) {
-        play();
+        void play();
       }
     };
 
@@ -342,7 +343,7 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
       if (!inView) {
         video.pause();
       } else if (!(pausedByVisitor || reduceMotion())) {
-        play();
+        void play();
       }
     },
     { threshold: IN_VIEW }
