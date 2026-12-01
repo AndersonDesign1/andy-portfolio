@@ -126,9 +126,14 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
 
   const play = () => {
     // A blocked autoplay just leaves the play button showing.
-    video.play().catch(() => {
+    video.play().catch((error: unknown) => {
       root.dataset.state = "paused";
-      flag(root, "held", true);
+
+      // Only a blocked autoplay waits for a press; a clip that can't load
+      // just keeps its still (see `fail`).
+      if (error instanceof DOMException && error.name === "NotAllowedError") {
+        flag(root, "held", true);
+      }
     });
   };
 

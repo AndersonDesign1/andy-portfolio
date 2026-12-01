@@ -31,7 +31,10 @@ const { fallback, media, priority = false } = Astro.props;
 const src = mediaUrl(media.src);
 const webm = mediaUrl(media.webm);
 const poster = mediaUrl(media.poster);
-const under = poster ?? fallback?.src;
+
+// The still underneath comes from this site, so it shows even when the
+// media bucket is slow or the clip isn't uploaded yet.
+const under = fallback?.src ?? poster;
 ---
 
 {
