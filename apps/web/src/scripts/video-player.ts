@@ -51,7 +51,6 @@ interface Parts {
   fs: HTMLButtonElement | null;
   playButtons: HTMLButtonElement[];
   root: HTMLElement;
-  time: HTMLElement | null;
   track: HTMLElement | null;
   video: HTMLVideoElement;
 }
@@ -69,14 +68,13 @@ const findParts = (root: HTMLElement): Parts | null => {
       ...root.querySelectorAll<HTMLButtonElement>("[data-vp-toggle]"),
     ],
     root,
-    time: root.querySelector<HTMLElement>("[data-vp-time]"),
     track: root.querySelector<HTMLElement>("[data-vp-track]"),
     video,
   };
 };
 
-/** Paints progress, buffer and time. Cheap enough to run every frame. */
-const paint = ({ root, time, track, video }: Parts) => {
+/** Paints progress and buffer. Cheap enough to run every frame. */
+const paint = ({ root, track, video }: Parts) => {
   const duration = Number.isFinite(video.duration) ? video.duration : 0;
   const at = video.currentTime;
   const progress = duration > 0 ? at / duration : 0;
@@ -88,11 +86,6 @@ const paint = ({ root, time, track, video }: Parts) => {
 
   root.style.setProperty("--vp-p", progress.toFixed(4));
   root.style.setProperty("--vp-b", Math.min(1, buffered).toFixed(4));
-
-  if (time) {
-    time.textContent =
-      duration > 0 ? `${clock(at)} / ${clock(duration)}` : clock(at);
-  }
 
   if (track) {
     track.setAttribute("aria-valuemax", String(Math.round(duration)));

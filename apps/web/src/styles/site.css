@@ -2299,14 +2299,6 @@
     opacity: 1;
     transform: none;
   }
-  .vp-time {
-    flex: none;
-    min-width: 5.5em;
-    text-align: right;
-    font-size: 12.5px;
-    font-variant-numeric: tabular-nums;
-    color: rgb(255 255 255 / 0.85);
-  }
   @media (hover: hover) {
     .vp-btn:hover {
       background: rgb(255 255 255 / 0.14);
@@ -2321,10 +2313,6 @@
   .media .vp[data-fs] > .vp-still {
     object-fit: contain;
     object-position: center;
-  }
-  /* Small screens: the phone frame is narrow, so the time goes. */
-  .media.phone .vp-time {
-    display: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .vp *,
