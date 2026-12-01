@@ -192,7 +192,6 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     "play",
     () => {
       root.dataset.state = "playing";
-      flag(root, "started", true);
       flag(root, "held", false);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(loop);
@@ -230,6 +229,9 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     video.addEventListener(done, settle, on);
   }
 
+  // "play" fires on request; "playing" only once frames actually move.
+  video.addEventListener("playing", () => flag(root, "started", true), on);
+
   // A clip that can't load leaves the still and drops the controls.
   const fail = () => {
     flag(root, "error", true);
@@ -240,6 +242,11 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
   video
     .querySelector("source:last-of-type")
     ?.addEventListener("error", fail, on);
+
+  // Every source may already have failed before this script ran.
+  if (video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+    fail();
+  }
 
   // Controls.
   for (const button of playButtons) {
