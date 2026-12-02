@@ -2,7 +2,9 @@ export interface CaseStoryMedia {
   frame: "browser" | "phone" | "plain";
   label: string;
   poster?: string;
-  slot: "hero" | "steps";
+  slot: "hero" | "steps" | "step";
+  /** With slot `step`: the step the clip sits in, counting from 1. */
+  step?: number;
   src?: string;
   webm?: string;
 }

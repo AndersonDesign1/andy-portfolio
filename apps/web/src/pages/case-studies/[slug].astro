@@ -154,6 +154,9 @@ const outcomeNumber = pad(story.steps.length + 2);
             const figure = stepFigures[stepIndex];
             const id = `step-${stepIndex + 1}`;
             const last = stepIndex === story.steps.length - 1;
+            const clip = story.media?.find(
+              (entry) => entry.slot === "step" && entry.step === stepIndex + 1
+            );
 
             return (
               <section aria-labelledby={`${id}-h`} class="cs-sec" id={id}>
@@ -170,6 +173,7 @@ const outcomeNumber = pad(story.steps.length + 2);
                       <figcaption>{figure.title}</figcaption>
                     </figure>
                   )}
+                  {clip && <MediaSlot media={clip} />}
                   {last && stepsMedia && <MediaSlot media={stepsMedia} />}
                 </div>
               </section>

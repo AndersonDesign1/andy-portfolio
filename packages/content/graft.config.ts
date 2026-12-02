@@ -305,8 +305,8 @@ export const caseStudies = defineCollection({
         }),
         media: field.array({
           description:
-            "Short looping videos for the page. Slot `hero` sits under the title; `steps` sits beside the timeline. Leave src empty for a placeholder frame.",
-          maxItems: 4,
+            "Short looping videos for the page. Slot `hero` sits under the title; `steps` sits beside the timeline; `step` sits inside the step its `step` number names. Leave src empty for a placeholder frame.",
+          maxItems: 8,
           of: field.object({
             fields: {
               frame: field.select({
@@ -323,8 +323,16 @@ export const caseStudies = defineCollection({
               ),
               slot: field.select({
                 description:
-                  "Where the clip sits: under the title, or beside the timeline.",
-                options: ["hero", "steps"],
+                  "Where the clip sits: under the title, beside the timeline, or in one step.",
+                options: ["hero", "steps", "step"],
+              }),
+              step: field.number({
+                description:
+                  "With slot `step`: which step the clip sits in, counting from 1.",
+                int: true,
+                max: 8,
+                min: 1,
+                optional: true,
               }),
               src: optionalPath(
                 "MP4 key in the media bucket (welup-digital/hero-v1.mp4) or a path under public/ (/media/welup-hero.mp4)."
