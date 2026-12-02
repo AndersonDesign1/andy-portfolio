@@ -343,6 +343,28 @@ export const caseStudies = defineCollection({
           optional: true,
         }),
         overview: prose("Opening paragraph under the title."),
+        problems: field.array({
+          description:
+            "What went wrong along the way and how it was solved, shown after the steps.",
+          maxItems: 6,
+          of: field.object({
+            fields: {
+              heading: field.string({
+                description: "The problem in a few words.",
+                maxLength: MAX_HEADING_LENGTH,
+              }),
+              problem: field.string({
+                description: "What was wrong and why it mattered.",
+                maxLength: MAX_LINE_LENGTH * 2,
+              }),
+              solution: field.string({
+                description: "What I did about it and what came of it.",
+                maxLength: MAX_LINE_LENGTH * 2,
+              }),
+            },
+          }),
+          optional: true,
+        }),
         stats: field.array({
           description:
             "Before and after numbers. Values that start with a number count up when the switch flips.",

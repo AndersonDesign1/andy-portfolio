@@ -79,15 +79,18 @@ const shown = new Set(stepFigures.filter(Boolean).map((image) => image?.src));
 const morePictures = galleryImages.filter((image) => !shown.has(image.src));
 
 const pad = (value: number) => String(value).padStart(2, "0");
+const problems = story.problems ?? [];
 
 const sections = [
   { id: "brief", name: "Brief" },
   ...story.steps.map((step, stepIndex) => ({ id: `step-${stepIndex + 1}`, name: step.name })),
+  ...(problems.length > 0 ? [{ id: "problems", name: "Problems" }] : []),
   { id: "outcome", name: "Outcome" },
   ...(morePictures.length > 0 ? [{ id: "more", name: "More" }] : []),
 ];
 
-const outcomeNumber = pad(story.steps.length + 2);
+const problemsNumber = pad(story.steps.length + 2);
+const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
 ---
 
 <BaseLayout
@@ -179,6 +182,26 @@ const outcomeNumber = pad(story.steps.length + 2);
               </section>
             );
           })
+        }
+
+        {
+          problems.length > 0 && (
+            <section aria-labelledby="problems-h" class="cs-sec" id="problems">
+              <p aria-hidden="true" class="cs-num tnum">{problemsNumber}</p>
+              <div class="cs-body">
+                <h2 id="problems-h">What went wrong, and how I fixed it</h2>
+                <ol class="cs-probs">
+                  {problems.map((item) => (
+                    <li>
+                      <h3>{item.heading}</h3>
+                      <p><b>The problem.</b> {item.problem}</p>
+                      <p><b>What I did.</b> {item.solution}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+          )
         }
 
         <section aria-labelledby="outcome-h" class="cs-sec" id="outcome">

@@ -24,20 +24,6 @@ export interface FeaturedWork {
 export const FEATURED_WORK: FeaturedWork[] = [
   {
     go: "Read the case study",
-    href: "/case-studies/welup-digital",
-    image: {
-      alt: "The Welup Digital homepage on a display, on a pale desk",
-      src: "/desk/welup-digital.webp",
-    },
-    line: "Traffic up 300% and pages 50% faster after the rebuild.",
-    name: "Welup Digital",
-    outcome:
-      "I built Welup Digital's first site from scratch, watched it get DDoSed, then rebuilt it with a CMS the team could edit. Traffic went up <b>300%</b> and pages loaded <b>50% faster</b>.",
-    title: "Rebuilding Welup Digital",
-    year: "2021 – now",
-  },
-  {
-    go: "Read the case study",
     href: "/case-studies/graft",
     image: {
       alt: "The Graft homepage on a display, on a pale desk",
@@ -49,6 +35,20 @@ export const FEATURED_WORK: FeaturedWork[] = [
       "Other CMS tools bolt AI on later, while non-technical teams still need a dashboard. Graft keeps content in code for agents, gives editors a dashboard, and <b>this site runs on it</b>.",
     title: "Graft, my open source CMS",
     year: "2026",
+  },
+  {
+    go: "Read the case study",
+    href: "/case-studies/welup-digital",
+    image: {
+      alt: "The Welup Digital homepage on a display, on a pale desk",
+      src: "/desk/welup-digital.webp",
+    },
+    line: "Traffic up 300% and pages 50% faster after the rebuild.",
+    name: "Welup Digital",
+    outcome:
+      "I built Welup Digital's first site from scratch, watched it get DDoSed, then rebuilt it with a CMS the team could edit. Traffic went up <b>300%</b> and pages loaded <b>50% faster</b>.",
+    title: "Rebuilding Welup Digital",
+    year: "2021 – now",
   },
   {
     go: "Read the case study",
