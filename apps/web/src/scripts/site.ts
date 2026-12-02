@@ -1146,3 +1146,16 @@ const init = () => {
 document.addEventListener("astro:page-load", init);
 
 document.addEventListener("astro:before-swap", () => page.abort());
+
+// The switch captures the new page right after the swap, before init runs.
+// Show what's already on screen then, so the page fades in whole instead of
+// arriving empty and filling in afterwards. It came in with the switch, so
+// it doesn't rise a second time.
+document.addEventListener("astro:after-swap", () => {
+  for (const item of $$(REVEAL)) {
+    if (item.getBoundingClientRect().top < window.innerHeight) {
+      item.style.animation = "none";
+      item.classList.add("in");
+    }
+  }
+});

@@ -91,10 +91,31 @@ if (article) {
 }
 
 const hideCta = /^\/contact\/?$/u.test(pathname);
+
+// One soft crossfade for the whole view on page switches. Old and new run
+// with the same timing so their opacities always add up to one: the
+// background never dips, and only what changed visibly blends. The new page
+// settles a few pixels. The header has its own name and stays still.
+const settle = {
+  duration: "280ms",
+  easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+  fillMode: "both",
+};
+
+const pageSwap = {
+  forwards: {
+    old: { ...settle, name: "page-out" },
+    new: { ...settle, name: "page-in" },
+  },
+  backwards: {
+    old: { ...settle, name: "page-out" },
+    new: { ...settle, name: "page-in-back" },
+  },
+};
 ---
 
 <!doctype html>
-<html lang="en" transition:name="root" transition:animate="fade">
+<html lang="en" transition:name="root" transition:animate={pageSwap}>
   <head>
     <meta charset="UTF-8">
     <meta content={viewport} name="viewport">
@@ -164,7 +185,7 @@ const hideCta = /^\/contact\/?$/u.test(pathname);
       Skip to content
     </a>
     <SiteHeader pathname={pathname} />
-    <main id="content" tabindex="-1" transition:animate="fade">
+    <main id="content" tabindex="-1">
       <slot />
     </main>
     {!focus && <SiteFooter hideCta={hideCta} />}

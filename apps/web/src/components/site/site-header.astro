@@ -25,7 +25,7 @@ const links = [
 const menuLinks = [{ href: "/", label: "Home", match: /^\/$/u }, ...links];
 ---
 
-<header class="site-top">
+<header class="site-top" transition:animate="none" transition:name="site-header">
   <div class="wrap">
     <a aria-current={pathname === "/" ? "page" : undefined} class="mark" href="/">
       <img alt="Anderson Joseph" class="mark-for-light" height="87" src="/logo-mark-black.png" width="365">
