@@ -32,7 +32,7 @@ const adapter = isCloudflare ? await loadCloudflareAdapter() : vercel();
 const viteConfig = { plugins: [tailwindcss()] };
 
 if (isCloudflare) {
-  // Lets app-shell skip Vercel Analytics / Speed Insights off Vercel.
+  // Lets the base layout skip Vercel Analytics / Speed Insights off Vercel.
   viteConfig.define = {
     "import.meta.env.PUBLIC_DEPLOY_TARGET": JSON.stringify("cloudflare"),
   };
@@ -53,7 +53,11 @@ const config = {
       { hostname: "wrapped-images.spotifycdn.com", protocol: "https" },
     ],
   },
-  integrations: [react(), mdx(), sitemap()],
+  integrations: [
+    react(),
+    mdx(),
+    sitemap({ filter: (page) => !page.includes("/giveaway") }),
+  ],
   // Blog code blocks: the same WCAG AA grayscale pair as /ai answers. No
   // default colour: tokens carry --shiki-light / --shiki-dark and global.css
   // picks one per theme (the blog's <pre> supplies its own background).

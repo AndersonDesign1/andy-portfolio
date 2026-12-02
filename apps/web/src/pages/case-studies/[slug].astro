@@ -1,8 +1,11 @@
 ---
-import CaseStudyPage from "../../components/case-study-page.tsx";
+import { ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import Icon from "../../components/site/icon.astro";
+import MediaSlot from "../../components/site/media-slot.astro";
+import { FEATURED_WORK } from "../../data/work";
 import BaseLayout from "../../layouts/base-layout.astro";
 import { getGraft } from "../../lib/graft";
-import { toCaseStudy } from "../../lib/portfolio";
+import { storyOf, toCaseStudy } from "../../lib/portfolio";
 
 export const prerender = true;
 
@@ -24,35 +27,266 @@ if (!(document && slug)) {
   );
 }
 
-const caseStudy = toCaseStudy(document);
-const studies = await graft.listContent("case-studies");
+const study = toCaseStudy(document);
+const story = storyOf(study);
 
-const ordered = studies.toSorted(
+
+const allStudies = await graft.listContent("case-studies");
+
+const studies = allStudies.toSorted(
   (left, right) => left.data.order - right.data.order
 );
 
-const currentIndex = ordered.findIndex((entry) => entry.slug === slug);
-const prev = currentIndex > 0 ? ordered[currentIndex - 1] : undefined;
+// The next study, wrapping round to the first.
+const index = studies.findIndex((entry) => entry.slug === slug);
+const nextEntry = studies.length > 1 ? studies[(index + 1) % studies.length] : null;
 
-const next =
-  currentIndex !== -1 && currentIndex < ordered.length - 1
-    ? ordered[currentIndex + 1]
-    : undefined;
+const next = nextEntry
+  ? {
+      name:
+        FEATURED_WORK.find((work) => work.href === `/case-studies/${nextEntry.slug}`)?.name ??
+        storyOf(toCaseStudy(nextEntry)).title,
+      slug: nextEntry.slug,
+      title: storyOf(toCaseStudy(nextEntry)).title,
+    }
+  : null;
 
-const navigation = {
-  next: next
-    ? { slug: next.slug, title: next.data.hero.title }
-    : undefined,
-  prev: prev
-    ? { slug: prev.slug, title: prev.data.hero.title }
-    : undefined,
-};
+// The first sentence of "why" is set in bold.
+const whyBreak = story.why.search(/[.!?]\s/u);
+const whyLead = whyBreak === -1 ? story.why : story.why.slice(0, whyBreak + 1);
+const whyRest = whyBreak === -1 ? "" : story.why.slice(whyBreak + 1);
+
+const heroMedia = story.media?.find((entry) => entry.slot === "hero");
+const stepsMedia = story.media?.find((entry) => entry.slot === "steps");
+
+const cardImage = FEATURED_WORK.find((work) => work.href === `/case-studies/${slug}`)?.image;
+
+const heroFallback = study.hero.heroImage
+  ? { alt: study.gallery.images[0]?.alt ?? story.title, src: study.hero.heroImage }
+  : cardImage;
+
+const galleryImages = study.gallery.images.filter((image) => Boolean(image.src));
+const textual = (value: string) => !/^\d/u.test(value.trim());
+const live = study.hero.liveUrl ? new URL(study.hero.liveUrl) : null;
+const liveHost = live?.hostname.replace(/^www\./u, "");
+
+// The desk mockup opens the page; the gallery's first picture (the old
+// browser-and-phone frame) moves down to "More from the build". Each step
+// then gets the next picture, and whatever is left joins the end.
+const opener = cardImage ?? heroFallback;
+const stepFigures = story.steps.map((_, stepIndex) => galleryImages[stepIndex + 1]);
+const shown = new Set(stepFigures.filter(Boolean).map((image) => image?.src));
+const morePictures = galleryImages.filter((image) => !shown.has(image.src));
+
+const pad = (value: number) => String(value).padStart(2, "0");
+const problems = story.problems ?? [];
+
+const sections = [
+  { id: "brief", name: "Brief" },
+  ...story.steps.map((step, stepIndex) => ({ id: `step-${stepIndex + 1}`, name: step.name })),
+  ...(problems.length > 0 ? [{ id: "problems", name: "Problems" }] : []),
+  { id: "outcome", name: "Outcome" },
+  ...(morePictures.length > 0 ? [{ id: "more", name: "More" }] : []),
+];
+
+const problemsNumber = pad(story.steps.length + 2);
+const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
 ---
 
 <BaseLayout
-  description={caseStudy.hero.overview || "Anderson Joseph Case Study"}
-  og={{ client: caseStudy.hero.client, kind: "case-study", title: caseStudy.hero.title }}
-  title={`${caseStudy.hero.title} - Case Study`}
+  description={story.overview}
+  og={{ client: study.hero.client, kind: "case-study", title: story.title }}
+  title={`${story.title}: a case study`}
 >
-  <CaseStudyPage caseStudy={caseStudy} client:visible navigation={navigation} />
+  <article class="wrap cs" data-zoom-group>
+    <a class="cs-back" href="/projects"><span class="arr"><Icon icon={ArrowLeft01Icon} /></span> All my work</a>
+    <header class="cs-head">
+      <h1>{story.title}</h1>
+      <p class="ov">{story.overview}</p>
+      <dl class="cs-facts">
+        <div><dt>Client</dt><dd>{study.hero.client}</dd></div>
+        <div><dt>When</dt><dd>{story.when}</dd></div>
+        <div><dt>Built with</dt><dd>{story.tools.replace(/\.$/u, "")}</dd></div>
+        {
+          live && (
+            <div>
+              <dt>Website</dt>
+              <dd>
+                <a class="u" href={live.href} rel="noopener" target="_blank">
+                  {liveHost} <span class="arr"><Icon icon={ArrowUpRight01Icon} /></span>
+                </a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    {
+      opener && (
+        <div class="cs-opener">
+          <img alt={opener.alt} decoding="async" fetchpriority="high" height="1500" src={opener.src} width="2400" />
+        </div>
+      )
+    }
+
+    <div class="cs-layout">
+      <nav aria-label="Case study sections" class="rail cs-rail" data-line="0.55" data-rail=".cs-sec">
+        {
+          sections.map((section, sectionIndex) => (
+            <button class:list={["rail-btn", { on: sectionIndex === 0 }]} type="button">
+              <i />
+              {section.name}
+            </button>
+          ))
+        }
+      </nav>
+
+      <div class="cs-flow">
+        <section aria-labelledby="brief-h" class="cs-sec" id="brief">
+          <p aria-hidden="true" class="cs-num tnum">01</p>
+          <div class="cs-body">
+            <h2 id="brief-h">Brief</h2>
+            <p class="cs-lead"><b>{whyLead}</b>{whyRest}</p>
+            {heroMedia && <MediaSlot fallback={galleryImages[0] ?? opener} media={heroMedia} />}
+          </div>
+        </section>
+
+        {
+          story.steps.map((step, stepIndex) => {
+            const figure = stepFigures[stepIndex];
+            const id = `step-${stepIndex + 1}`;
+            const last = stepIndex === story.steps.length - 1;
+            const clip = story.media?.find(
+              (entry) => entry.slot === "step" && entry.step === stepIndex + 1
+            );
+
+            return (
+              <section aria-labelledby={`${id}-h`} class="cs-sec" id={id}>
+                <p aria-hidden="true" class="cs-num tnum">{pad(stepIndex + 2)}</p>
+                <div class="cs-body">
+                  {step.when && <span class="cs-when">{step.when}</span>}
+                  <h2 id={`${id}-h`}>{step.heading}</h2>
+                  <p>{step.body}</p>
+                  {figure && (
+                    <figure class="cs-fig">
+                      <div class="fig" style="--ar: 16 / 10">
+                        <img alt={figure.alt} decoding="async" loading="lazy" src={figure.src} />
+                      </div>
+                      <figcaption>{figure.title}</figcaption>
+                    </figure>
+                  )}
+                  {clip && <MediaSlot media={clip} />}
+                  {last && stepsMedia && <MediaSlot media={stepsMedia} />}
+                </div>
+              </section>
+            );
+          })
+        }
+
+        {
+          problems.length > 0 && (
+            <section aria-labelledby="problems-h" class="cs-sec" id="problems">
+              <p aria-hidden="true" class="cs-num tnum">{problemsNumber}</p>
+              <div class="cs-body">
+                <h2 id="problems-h">What went wrong, and how I fixed it</h2>
+                <ol class="cs-probs">
+                  {problems.map((item) => (
+                    <li>
+                      <h3>{item.heading}</h3>
+                      <p><b>The problem.</b> {item.problem}</p>
+                      <p><b>What I did.</b> {item.solution}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </section>
+          )
+        }
+
+        <section aria-labelledby="outcome-h" class="cs-sec" id="outcome">
+          <p aria-hidden="true" class="cs-num tnum">{outcomeNumber}</p>
+          <div class="cs-body">
+            <h2 id="outcome-h">Outcome</h2>
+            <div class="stats cs-stats">
+              {
+                story.stats.map((stat) => (
+                  <div class="stat">
+                    <span class="k">{stat.label}</span>
+                    <div class:list={["v", { txt: textual(stat.after) }]}>
+                      <span>{stat.after}</span>
+                    </div>
+                    <span class="d">{stat.note}</span>
+                  </div>
+                ))
+              }
+            </div>
+            {story.extra && <p>{story.extra}</p>}
+          </div>
+        </section>
+
+        {
+          morePictures.length > 0 && (
+            <section aria-labelledby="more-h" class="cs-sec cs-more" id="more">
+              <div class="cs-body">
+                <h2 id="more-h">More from the build</h2>
+                <p class="small">{morePictures.length === 1 ? "One more picture" : `${morePictures.length} more pictures`}. Select one to enlarge it.</p>
+                <div class="cs-grid">
+                  {morePictures.map((image) => (
+                    <figure class="cs-fig">
+                      <div class="fig" style="--ar: 16 / 10">
+                        <img alt={image.alt} decoding="async" loading="lazy" src={image.src} />
+                      </div>
+                      <figcaption>{image.title}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      live && (
+        <a class="cs-live" href={live.href} rel="noopener" target="_blank">
+          <span class="small">See it live</span>
+          <b>
+            {liveHost} <span class="arr"><Icon icon={ArrowUpRight01Icon} /></span>
+          </b>
+          <span class="cs-live-ov">{story.overview}</span>
+        </a>
+      )
+    }
+
+    {
+      next && (
+        <a class="cs-next" href={`/case-studies/${next.slug}`}>
+          <span class="small">Next project</span>
+          <b>
+            {next.title} <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+          </b>
+        </a>
+      )
+    }
+
+    <nav aria-label="Case study shortcuts" class="cs-bar">
+      <a href="/projects"><Icon icon={ArrowLeft01Icon} size={16} /> Index</a>
+      {
+        live && (
+          <a href={live.href} rel="noopener" target="_blank">
+            Live site <Icon icon={ArrowUpRight01Icon} size={16} />
+          </a>
+        )
+      }
+      {
+        next && (
+          <a href={`/case-studies/${next.slug}`}>
+            {next.name} <Icon icon={ArrowRight01Icon} size={16} />
+          </a>
+        )
+      }
+    </nav>
+  </article>
 </BaseLayout>
