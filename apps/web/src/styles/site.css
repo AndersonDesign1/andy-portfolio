@@ -367,8 +367,8 @@
     transform: translateY(20px);
     transition:
       color 200ms var(--ease),
-      opacity 200ms ease-out calc(var(--i) * 50ms),
-      transform 200ms ease-out calc(var(--i) * 50ms);
+      opacity 240ms var(--ease) calc(var(--i) * 40ms),
+      transform 240ms var(--ease) calc(var(--i) * 40ms);
   }
   .m-menu.open .m-menu-links a {
     opacity: 1;
@@ -932,18 +932,18 @@
     width: auto;
     display: block;
   }
-  .graft-for-dark,
-  .dark .graft-for-light {
+  .graft-badge .graft-for-dark,
+  .dark .graft-badge .graft-for-light {
     display: none;
   }
-  .dark .graft-for-dark {
+  .dark .graft-badge .graft-for-dark {
     display: block;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not(.light) .graft-for-light {
+    :root:not(.light) .graft-badge .graft-for-light {
       display: none;
     }
-    :root:not(.light) .graft-for-dark {
+    :root:not(.light) .graft-badge .graft-for-dark {
       display: block;
     }
   }
@@ -1524,6 +1524,14 @@
         0 12px 32px -16px var(--shadow),
         inset 0 0 0 1px rgb(128 128 128 / 0.16);
       transform: translateX(-50%);
+      transition:
+        opacity 200ms var(--ease),
+        transform 200ms var(--ease);
+    }
+    .cs-bar[data-hidden] {
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      pointer-events: none;
     }
     .cs-bar a {
       display: inline-flex;
@@ -1537,7 +1545,8 @@
       color: var(--fg-2);
       transition:
         background 200ms var(--ease),
-        color 200ms var(--ease);
+        color 200ms var(--ease),
+        transform 160ms var(--ease);
     }
     .cs-bar a:active {
       transform: scale(0.96);
@@ -2956,8 +2965,8 @@
     .proj-grid > li,
     .site-foot .cta > *
   ).in {
-  animation: rise 560ms cubic-bezier(0.25, 0.25, 0, 1) backwards;
-  animation-delay: calc(var(--rv, 0) * 60ms);
+  animation: rise 420ms var(--ease) backwards;
+  animation-delay: calc(var(--rv, 0) * 40ms);
 }
 /* Page switches: see pageSwap in layouts/base-layout.astro. */
 @keyframes page-out {
@@ -2988,7 +2997,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 24px, 0);
+    transform: translate3d(0, 12px, 0);
   }
 }
 

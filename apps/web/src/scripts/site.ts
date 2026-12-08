@@ -1050,6 +1050,37 @@ const keepFocusIn = (box: HTMLElement, event: KeyboardEvent) => {
   }
 };
 
+/* ---------- case study bar: steps aside at the page's own end links ---------- */
+
+const initCaseBar = () => {
+  const bar = $(".cs-bar");
+  const ends = $$(".cs-live, .cs-next, .site-foot");
+
+  if (!(bar && ends.length > 0)) {
+    return;
+  }
+
+  const showing = new Set<Element>();
+
+  const watcher = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        showing.add(entry.target);
+      } else {
+        showing.delete(entry.target);
+      }
+    }
+
+    bar.toggleAttribute("data-hidden", showing.size > 0);
+  });
+
+  for (const end of ends) {
+    watcher.observe(end);
+  }
+
+  page.signal.addEventListener("abort", () => watcher.disconnect());
+};
+
 const initMenu = () => {
   const menu = $("[data-menu]");
   const opener = $<HTMLButtonElement>("[data-menu-open]");
@@ -1131,6 +1162,7 @@ const init = () => {
   initSmoothScroll();
   initReveal();
   initMenu();
+  initCaseBar();
   initTheme();
   initCopy();
   initClock();
