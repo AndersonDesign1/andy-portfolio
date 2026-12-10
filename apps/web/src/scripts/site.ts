@@ -87,6 +87,11 @@ const swapText = (box: HTMLElement, text: string, direction: 1 | -1) => {
     return;
   }
 
+  for (const stale of box.querySelectorAll("span.out")) {
+    stale.remove();
+  }
+
+  old.classList.add("out");
   const next = document.createElement("span");
   next.textContent = text;
   next.style.transform = `translateY(${direction * 100}%)`;
@@ -799,13 +804,19 @@ const initAsk = () => {
     return;
   }
 
+  let focusTimer = 0;
+  let sendTimer = 0;
+
   const open = () => {
+    window.clearTimeout(focusTimer);
     ask.classList.add("open");
     opener.setAttribute("aria-expanded", "true");
-    window.setTimeout(() => field.focus(), 180);
+    focusTimer = window.setTimeout(() => field.focus(), 180);
   };
 
   const close = (refocus = false) => {
+    window.clearTimeout(focusTimer);
+    window.clearTimeout(sendTimer);
     ask.classList.remove("open", "sending");
     opener.setAttribute("aria-expanded", "false");
 
@@ -861,7 +872,8 @@ const initAsk = () => {
       }
 
       ask.classList.add("sending");
-      window.setTimeout(
+      window.clearTimeout(sendTimer);
+      sendTimer = window.setTimeout(
         () => {
           window.location.assign(`/ai?q=${encodeURIComponent(question)}`);
         },
@@ -1099,7 +1111,11 @@ const initMenu = () => {
     opener.setAttribute("aria-expanded", "true");
     document.body.style.overflow = "hidden";
     lenis?.stop();
-    nextFrame(() => menu.classList.add("open"));
+    nextFrame(() => {
+      if (opener.getAttribute("aria-expanded") === "true") {
+        menu.classList.add("open");
+      }
+    });
     closer.focus();
   };
 

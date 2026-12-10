@@ -224,7 +224,7 @@ export const AiTutorial = ({
           <div className="flex gap-2">
             {current > 0 && (
               <button
-                className="min-h-10 rounded-full bg-[var(--surface)] px-4 text-sm font-medium text-[var(--fg)] transition-opacity hover:opacity-85 active:scale-[0.97]"
+                className="min-h-10 rounded-full bg-[var(--surface)] px-4 text-sm font-medium text-[var(--fg)] transition-[opacity,transform] duration-150 ease-out hover:opacity-85 active:scale-[0.97]"
                 onClick={() => setIndex(current - 1)}
                 type="button"
               >
@@ -232,7 +232,7 @@ export const AiTutorial = ({
               </button>
             )}
             <button
-              className="min-h-10 rounded-full bg-[var(--fg)] px-5 text-sm font-medium text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.97]"
+              className="min-h-10 rounded-full bg-[var(--fg)] px-5 text-sm font-medium text-[var(--bg)] transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.97]"
               onClick={last ? close : () => setIndex(current + 1)}
               ref={nextRef}
               type="button"
