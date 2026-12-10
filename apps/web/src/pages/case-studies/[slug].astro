@@ -272,7 +272,7 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
     }
 
     <nav aria-label="Case study shortcuts" class="cs-bar">
-      <a href="/projects"><Icon icon={ArrowLeft01Icon} size={16} /> Index</a>
+      <a aria-label="Back to all my work" href="/projects"><Icon icon={ArrowLeft01Icon} size={16} /> Back</a>
       {
         live && (
           <a href={live.href} rel="noopener" target="_blank">
@@ -282,8 +282,8 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
       }
       {
         next && (
-          <a href={`/case-studies/${next.slug}`}>
-            {next.name} <Icon icon={ArrowRight01Icon} size={16} />
+          <a aria-label={`Next: ${next.name}`} href={`/case-studies/${next.slug}`}>
+            Next <Icon icon={ArrowRight01Icon} size={16} />
           </a>
         )
       }

@@ -115,8 +115,12 @@
     gap: 6px;
     align-items: center;
     width: max-content;
+    transition: color 200ms var(--ease);
   }
   @media (hover: hover) {
+    .go:hover {
+      color: var(--fg-2);
+    }
     .go:hover .arr {
       transform: translateX(3px);
     }
@@ -151,7 +155,10 @@
     border-radius: 999px;
     font-size: 14.5px;
     font-weight: 500;
-    transition: transform 160ms var(--ease);
+    transition:
+      transform 160ms var(--ease),
+      background-color 200ms var(--ease),
+      color 200ms var(--ease);
     white-space: nowrap;
   }
   .btn:active {
@@ -163,6 +170,9 @@
     padding-left: 15px;
   }
   @media (hover: hover) {
+    .btn.solid:hover {
+      background: color-mix(in oklab, var(--fg) 82%, var(--bg));
+    }
     .btn.solid:hover .arr {
       transform: translateX(3px);
     }
@@ -170,6 +180,11 @@
   .btn.soft {
     background: var(--surface);
     color: var(--fg);
+  }
+  @media (hover: hover) {
+    .btn.soft:hover {
+      background: color-mix(in oklab, var(--fg) 10%, var(--surface));
+    }
   }
   .btn:disabled {
     opacity: 0.6;
@@ -1127,6 +1142,13 @@
     height: 76px;
     overflow: hidden;
     position: relative;
+    display: flex;
+  }
+  .year .num .dg {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    transition: none;
   }
   .year .num span {
     display: block;

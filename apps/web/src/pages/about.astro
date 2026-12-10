@@ -66,7 +66,11 @@ const chapters = [
     </div>
     <div class="story">
       <aside aria-label="Chapters" class="year" data-line="0.45" data-rail=".chapter">
-        <div aria-hidden="true" class="num" data-year-num><span>{chapters[0]?.year}</span></div>
+        <div aria-hidden="true" class="num" data-year-num>
+          {[...String(chapters[0]?.year ?? "")].map((char) => (
+            <span class="dg"><span>{char}</span></span>
+          ))}
+        </div>
         <div class="track">
           {
             chapters.map((chapter, index) => (

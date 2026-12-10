@@ -76,7 +76,12 @@ const passed = (elements: HTMLElement[], line: number) => {
 };
 
 /** Swaps the text in a clipped box: the old value slides out, the new one in. */
-const swapText = (box: HTMLElement, text: string, direction: 1 | -1) => {
+const swapText = (
+  box: HTMLElement,
+  text: string,
+  direction: 1 | -1,
+  delay = 0
+) => {
   const old = box.querySelector<HTMLElement>("span:last-child");
 
   if (!old || reduceMotion()) {
@@ -96,6 +101,8 @@ const swapText = (box: HTMLElement, text: string, direction: 1 | -1) => {
   next.textContent = text;
   next.style.transform = `translateY(${direction * 100}%)`;
   next.style.opacity = "0";
+  next.style.transitionDelay = `${delay}ms`;
+  old.style.transitionDelay = `${delay}ms`;
   box.append(next);
   nextFrame(() => {
     next.style.transform = "none";
@@ -103,7 +110,32 @@ const swapText = (box: HTMLElement, text: string, direction: 1 | -1) => {
     old.style.transform = `translateY(${-direction * 100}%)`;
     old.style.opacity = "0";
   });
-  window.setTimeout(() => old.remove(), SWAP_MS);
+  window.setTimeout(() => old.remove(), SWAP_MS + delay);
+};
+
+/** Rolls a year one character at a time, left to right, each in its own slot. */
+const DIGIT_STAGGER_MS = 40;
+
+const rollDigits = (box: HTMLElement, text: string, direction: 1 | -1) => {
+  const chars = [...text];
+  const slots = [...box.querySelectorAll<HTMLElement>(":scope > .dg")];
+
+  while (slots.length < chars.length) {
+    const slot = document.createElement("span");
+    slot.className = "dg";
+    slot.append(document.createElement("span"));
+    box.append(slot);
+    slots.push(slot);
+  }
+
+  for (const [i, slot] of slots.entries()) {
+    const char = chars[i] ?? "";
+    const shown = slot.querySelector("span:last-child")?.textContent ?? "";
+
+    if (shown !== char) {
+      swapText(slot, char, direction, i * DIGIT_STAGGER_MS);
+    }
+  }
 };
 
 /* ---------- theme: system -> light -> dark ---------- */
@@ -427,8 +459,8 @@ const initRails = () => {
 
       const label = targets[index]?.dataset.year;
 
-      if (year && label && year.textContent?.trim() !== label) {
-        swapText(year, label, direction);
+      if (year && label) {
+        rollDigits(year, label, direction);
       }
     };
 
