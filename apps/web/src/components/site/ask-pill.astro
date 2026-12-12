@@ -13,7 +13,7 @@ import Icon from "./icon.astro";
 
 <div class="ask-dock">
   <div class="ask" data-ask data-ask-lines={JSON.stringify(ASK_TYPED)}>
-    <button aria-controls="ask-panel" aria-expanded="false" class="ask-closed" data-ask-open type="button">
+    <button aria-controls="ask-panel" aria-expanded="false" aria-label="Ask my AI" class="ask-closed" data-ask-open type="button">
       <span aria-hidden="true" class="mini-orb"></span>
       <span class="ask-label">Ask my AI</span>
       <span aria-hidden="true" class="ask-type"><span data-ask-typed></span><i></i></span>
