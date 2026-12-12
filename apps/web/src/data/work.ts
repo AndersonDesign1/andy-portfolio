@@ -38,6 +38,20 @@ export const FEATURED_WORK: FeaturedWork[] = [
   },
   {
     go: "Read the case study",
+    href: "/case-studies/pdfoctopus",
+    image: {
+      alt: "The PDFoctopus editor with a contract open, on a display, on a pale desk",
+      src: "/desk/pdfoctopus.webp",
+    },
+    line: "My open source PDF editor. Files stay on your device.",
+    name: "PDFoctopus",
+    outcome:
+      "Most free PDF editors upload your file first. PDFoctopus keeps it on your device and <b>changes the real text</b> on the page, in the browser and on the desktop.",
+    title: "PDFoctopus, my open source PDF editor",
+    year: "2026",
+  },
+  {
+    go: "Read the case study",
     href: "/case-studies/welup-digital",
     image: {
       alt: "The Welup Digital homepage on a display, on a pale desk",
@@ -91,6 +105,20 @@ export const FEATURED_WORK: FeaturedWork[] = [
       "I built MykroGrid's frontend from their in-house designer's Figma files. MykroGrid runs solar grids for <b>hospitals</b>, <b>universities</b>, homes and markets across Nigeria.",
     title: "MykroGrid",
     year: "2026",
+  },
+  {
+    go: "Read the case study",
+    href: "/case-studies/simph-tech",
+    image: {
+      alt: "The Simph Tech homepage, We build brands that communicate clearly, on a display",
+      src: "/desk/simph-tech.webp",
+    },
+    line: "An agency site I build and run on Cloudflare Workers.",
+    name: "Simph Tech",
+    outcome:
+      "I built Simph Tech's first site from Figma, then moved it to <b>Cloudflare Workers</b>. When the team redesigned it, I ported their design onto my stack.",
+    title: "Simph Tech",
+    year: "2025 – now",
   },
 ];
 

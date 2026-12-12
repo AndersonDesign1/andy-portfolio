@@ -1,0 +1,108 @@
+---
+hero:
+  title: "Building and Running the Simph Tech Site"
+  client: "Simph Tech"
+  duration: "Nov 2025 – now"
+  overview: "I build and run the website for Simph Tech, a creative agency. Today's design is the team's, and I moved it onto my stack on Cloudflare Workers."
+  heroImage: ""
+  technologies:
+    - "Next.js"
+    - "vinext"
+    - "Cloudflare Workers"
+    - "R2"
+    - "Motion"
+  liveUrl: "https://www.simphtech.com"
+challenge:
+  problem: "Simph Tech needed its Figma designs built, then its redesign ported, without losing speed or the contact form."
+  constraints:
+    - "Workers can't serve a file over 25 MiB"
+    - "Keep the contact form and the share images working"
+  context: "Simph Tech is a creative agency for visual identities and digital solutions."
+  metrics:
+    - "First design built from Figma"
+goals:
+  primary:
+    - "Build the site from Figma"
+    - "Host it on Cloudflare Workers"
+  stakeholder:
+    - "Enquiries reach the team by email"
+  success:
+    - "Live at simphtech.com"
+approach:
+  methodology: "Built the first design from Figma, then moved the site to Cloudflare and ported the team's redesign."
+  phases:
+    - name: "First build"
+      duration: "Dec 2025 – Aug 2026"
+      activities:
+        - "Pages, contact form, share images and six case studies"
+    - name: "Cloudflare"
+      duration: "Nov 2026"
+      activities:
+        - "Moved to Cloudflare Workers with vinext"
+    - name: "Redesign"
+      duration: "Dec 2026"
+      activities:
+        - "Ported the team's redesign onto my stack"
+  keyDecisions:
+    - decision: "Port the redesign instead of starting over"
+      rationale: "The hosting, contact form and share images kept working."
+  research:
+    - "Worked from the team's Figma files and redesign"
+  collaboration: "Worked with the Simph Tech team, who designed the current site."
+  iterations:
+    - "Reduced motion, no-JavaScript fallback and structured data"
+  userFeedback: "The site is live at simphtech.com."
+results:
+  beforeAfter: []
+  metrics: []
+  deliverables:
+    - "The live site at simphtech.com"
+  achievements: []
+gallery:
+  images: []
+story:
+  title: "Building and Running the Simph Tech Site"
+  overview: "Simph Tech is a creative agency, and I build and run its website. The design you see today is the team's, and I moved it onto my own stack on Cloudflare."
+  when: "Nov 2025 – now"
+  why: "Simph Tech needed a developer to build its Figma designs and keep the site running as its work grew. When the team redesigned the site, they needed it ported without losing speed or the contact form."
+  outcome: "The site is live at simphtech.com on Cloudflare Workers, with the team's redesign and its eight case studies. Enquiries from the form reach the team by email."
+  steps:
+    - name: "First build"
+      heading: "Building the first design from Figma"
+      body: "I built Simph Tech's first site from its Figma files, with a contact form that sends email and share images for its main pages. The six project case studies came straight from the Figma boards."
+    - name: "Cloudflare"
+      heading: "Moving it onto Cloudflare Workers"
+      body: "In November 2026 I moved the site onto Cloudflare Workers with vinext, so the Next.js app runs at the edge. Pages that don't change are built ahead and served as static files."
+    - name: "Redesign"
+      heading: "Porting the team's redesign"
+      body: "When the team redesigned the site, I ported their design onto my stack instead of starting over. I added reduced motion, a version that works without JavaScript, and structured data for search."
+    - name: "Contact"
+      heading: "Enquiries that reach the team"
+      body: "The contact form sends each enquiry by email through Nodemailer and React Email. It asks before it stores anyone's details."
+  problems:
+    - heading: "Videos too big for Workers"
+      problem: "The Urabus case study videos came to about 53 MiB each, and Workers can't serve a file over 25 MiB."
+      solution: "I compressed each one to about 1.5 MiB and serve them from R2 on Simph Tech's own media domain."
+    - heading: "Phone numbers sent cut short"
+      problem: "The country picker cut some dialling codes short, so a number from Saint Helena went out starting +2 instead of +290."
+      solution: "I set the full code for all nine countries that have more than one, so every number sent can be dialled."
+    - heading: "The year in the footer broke the build"
+      problem: "The footer read today's year while pages were being built, which stopped them prerendering under Next.js Cache Components."
+      solution: "I cached the year, so the pages prerender again."
+  tools: "Next.js with vinext, Cloudflare Workers and R2, Motion, Radix, Nodemailer and React Email."
+  media:
+    - slot: "hero"
+      frame: "plain"
+      label: "Simph Tech's home page, then the work shelf and the Urabus case study"
+      src: "simph-tech/site-and-work.mp4"
+      webm: "simph-tech/site-and-work.webm"
+      poster: "/media/simph-tech/site-and-work.webp"
+    - slot: "step"
+      step: 4
+      frame: "plain"
+      label: "The contact form, then the site on a tablet and a phone, ending on simphtech.com"
+      src: "simph-tech/contact-and-devices.mp4"
+      webm: "simph-tech/contact-and-devices.webm"
+      poster: "/media/simph-tech/contact-and-devices.webp"
+order: 8
+---
