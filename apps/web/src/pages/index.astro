@@ -9,6 +9,8 @@ import BaseLayout from "../layouts/base-layout.astro";
 import { RESUME_URL } from "../lib/site";
 
 export const prerender = true;
+
+const HOME_FEATURED = 3;
 ---
 
 <BaseLayout og={{ kind: "home" }}>
@@ -32,7 +34,7 @@ export const prerender = true;
 
   <section aria-label="Selected work" class="sec">
     <div class="wrap">
-      <ProjectStack items={FEATURED_WORK} />
+      <ProjectStack items={FEATURED_WORK.slice(0, HOME_FEATURED)} />
       <div class="stack-after">
         <a class="go" href="/projects"
           ><span class="u">Everything I've worked on</span> <span class="arr"><Icon icon={ArrowRight01Icon} /></span></a

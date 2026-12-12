@@ -26,7 +26,7 @@ type ShareState =
   | { type: "error"; message: string };
 
 const ROW_BUTTON =
-  "text-muted hover:text-primary hover:bg-secondary/60 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2.5 text-xs transition-colors disabled:opacity-40 sm:min-h-8";
+  "text-muted hover:text-primary hover:bg-secondary/60 inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-xs transition-colors disabled:opacity-40 sm:min-h-8";
 
 const linkSchema = object({
   expiresInHours: optional(number()),
@@ -216,7 +216,7 @@ export const ShareButton = ({
               </p>
               <input
                 aria-label="Share link"
-                className="border-subtle bg-secondary text-primary w-full rounded-sm border px-3 py-2.5 text-base sm:text-sm"
+                className="border-subtle bg-secondary text-primary w-full rounded-sm border px-3 py-3 text-base sm:text-sm"
                 onFocus={(event) => event.currentTarget.select()}
                 readOnly
                 value={state.url}

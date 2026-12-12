@@ -101,14 +101,14 @@ export const Composer = ({
 
   return (
     <form
-      className="sticky bottom-4 rounded-[22px] bg-[var(--raised)] p-2.5 shadow-[0_24px_60px_-30px_var(--shadow),inset_0_0_0_1px_rgb(128_128_128/0.14)] backdrop-blur-md transition-shadow focus-within:shadow-[0_24px_60px_-28px_var(--shadow),inset_0_0_0_1.5px_var(--fg)]"
+      className="sticky bottom-4 rounded-[22px] bg-[var(--raised)] p-3 shadow-[0_24px_60px_-30px_var(--shadow),inset_0_0_0_1px_rgb(128_128_128/0.14)] backdrop-blur-md transition-shadow focus-within:shadow-[0_24px_60px_-28px_var(--shadow),inset_0_0_0_1.5px_var(--fg)]"
       onSubmit={onSubmit}
     >
       <label className="sr-only" htmlFor="ai-question">
         Your question
       </label>
       <textarea
-        className="[field-sizing:content] max-h-48 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-relaxed text-[var(--fg)] outline-none placeholder:text-[var(--mute)]"
+        className="[field-sizing:content] max-h-48 min-h-11 w-full resize-none bg-transparent px-3 py-3 text-base leading-relaxed text-[var(--fg)] outline-none placeholder:text-[var(--mute)]"
         id="ai-question"
         maxLength={MAX_CHARS}
         onChange={(event) => onChange(event.target.value)}
@@ -122,7 +122,7 @@ export const Composer = ({
         rows={1}
         value={value}
       />
-      <div className="flex items-center justify-between gap-3 px-1.5 pt-1">
+      <div className="flex items-center justify-between gap-3 px-2 pt-1">
         <p
           aria-live="polite"
           className={cn(
@@ -138,7 +138,7 @@ export const Composer = ({
             voiceError,
           })}
         </p>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           {!voiceSupported && (
             <button
               aria-label="How it works"

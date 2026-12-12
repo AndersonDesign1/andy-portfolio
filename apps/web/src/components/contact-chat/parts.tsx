@@ -31,7 +31,7 @@ const PRESS =
   "active:scale-[0.96] transition-[background-color,color,transform,opacity] duration-150 ease-[var(--ease-out)]";
 
 const CHIP = cn(
-  "contact-chip rounded-full bg-[var(--surface)] px-3.5 py-2 text-[14px] font-medium text-[var(--fg-2)] hover:text-[var(--fg)]",
+  "contact-chip rounded-full bg-[var(--surface)] px-4 py-2 text-[14px] font-medium text-[var(--fg-2)] hover:text-[var(--fg)]",
   PRESS
 );
 
@@ -41,7 +41,7 @@ const THEIR_BUBBLE =
 export const TypingDots = () => (
   <li
     aria-label="Anderson is typing"
-    className="contact-typing self-start rounded-2xl rounded-bl-[5px] bg-[var(--surface)] px-4 py-3.5"
+    className="contact-typing self-start rounded-2xl rounded-bl-[5px] bg-[var(--surface)] px-4 py-4"
   >
     <i />
     <i />
@@ -113,7 +113,7 @@ const VoiceNoteBubble = () => (
     className={cn(
       "ai-rise flex items-center gap-3 self-end",
       THEIR_BUBBLE,
-      "py-3.5"
+      "py-4"
     )}
   >
     <span aria-hidden="true" className="contact-wave">
@@ -223,7 +223,7 @@ export const ReviewStep = ({
       <li className="ai-rise self-end">
         <button
           className={cn(
-            "inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-4 py-2.5 text-[14.5px] font-medium text-[var(--bg)] disabled:opacity-50",
+            "inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-4 py-3 text-[14.5px] font-medium text-[var(--bg)] disabled:opacity-50",
             PRESS
           )}
           disabled={pending || disabled}
@@ -264,7 +264,7 @@ export const SentStep = ({
       <TypingDots />
     ) : (
       <>
-        <li className="ai-rise inline-flex items-center gap-1.5 self-end text-[13px] text-[var(--mute)]">
+        <li className="ai-rise inline-flex items-center gap-2 self-end text-[13px] text-[var(--mute)]">
           <HugeiconsIcon icon={Tick02Icon} size={14} />
           Delivered to my inbox
         </li>
@@ -349,7 +349,7 @@ export const Composer = (props: ComposerProps) => {
 
   return (
     <div className="grid gap-2">
-      <div className="flex items-end gap-2 rounded-2xl bg-[var(--surface)] p-2 pl-3.5 transition-shadow duration-150 focus-within:ring-[1.5px] focus-within:ring-[var(--fg)]">
+      <div className="flex items-end gap-2 rounded-2xl bg-[var(--surface)] p-2 pl-4 transition-shadow duration-150 focus-within:ring-[1.5px] focus-within:ring-[var(--fg)]">
         <label className="sr-only" htmlFor={`${id}-composer`}>
           {labelFor(step)}
         </label>
@@ -371,7 +371,7 @@ export const Composer = (props: ComposerProps) => {
           spellCheck={step !== "email"}
           value={value}
         />
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           {long && props.voiceSupported && (
             <VoiceButton
               disabled={busy}

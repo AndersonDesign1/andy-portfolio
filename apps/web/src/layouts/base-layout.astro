@@ -3,6 +3,7 @@ import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
 import { ClientRouter } from "astro:transitions";
 import "@fontsource-variable/inter/wght.css";
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import AskPill from "../components/site/ask-pill.astro";
 import SiteFooter from "../components/site/site-footer.astro";
 import SiteHeader from "../components/site/site-header.astro";
@@ -121,10 +122,11 @@ const pageSwap = {
     <meta content={viewport} name="viewport">
     <meta content={Astro.generator} name="generator">
     <title>{meta.title}</title>
+    <link as="font" crossorigin href={interLatin} rel="preload" type="font/woff2">
     <meta content={meta.description} name="description">
     {noindex && <meta content="noindex" name="robots">}
     {!noindex && <link href={canonical} rel="canonical">}
-    <!-- The old ANDY icon is white, so light browser tabs get a black copy. -->
+    <!-- The A from the logo: white for dark tabs, black for light ones. -->
     <link href="/favicon-light.png" media="(prefers-color-scheme: light)" rel="icon" type="image/png">
     <link href="/favicon.ico" media="(prefers-color-scheme: dark)" rel="icon" sizes="any" type="image/x-icon">
     <link href="/favicon.ico" rel="shortcut icon" type="image/x-icon">

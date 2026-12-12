@@ -67,7 +67,7 @@ const TextAction = ({
   onClick: () => void;
 }) => (
   <button
-    className="text-muted hover:text-primary rounded-sm px-1.5 py-1 text-xs underline-offset-4 transition-colors hover:underline"
+    className="text-muted hover:text-primary rounded-sm px-2 py-1 text-xs underline-offset-4 transition-colors hover:underline"
     onClick={onClick}
     type="button"
   >
@@ -131,7 +131,7 @@ const Recording = ({
 const LockHint = () => (
   <span
     aria-hidden="true"
-    className="border-subtle bg-background/90 text-primary absolute bottom-[calc(100%+1.25rem)] left-1/2 flex -translate-x-1/2 flex-col items-center gap-1.5 rounded-full border px-3 pt-2.5 pb-3 shadow-md backdrop-blur-md"
+    className="border-subtle bg-background/90 text-primary absolute bottom-[calc(100%+1.25rem)] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 rounded-full border px-3 pt-3 pb-3 shadow-md backdrop-blur-md"
   >
     <HugeiconsIcon className="ai-lock-nudge" icon={ArrowUp01Icon} size={18} />
     <HugeiconsIcon icon={SquareLock02Icon} size={22} />
@@ -259,7 +259,7 @@ export const VoiceStatus = ({
       {showHint && <HoldHint onPhones={hintOnPhones} />}
       {phase === "recording" && lockable && !cancelArmed && <LockHint />}
       {content !== null && (
-        <span className="border-subtle bg-background/85 pointer-events-auto absolute bottom-0 left-1/2 flex w-max max-w-[min(88vw,26rem)] -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-2xl border px-3.5 py-1.5 text-center shadow-sm backdrop-blur-md">
+        <span className="border-subtle bg-background/85 pointer-events-auto absolute bottom-0 left-1/2 flex w-max max-w-[min(88vw,26rem)] -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-2xl border px-4 py-2 text-center shadow-sm backdrop-blur-md">
           {content}
         </span>
       )}

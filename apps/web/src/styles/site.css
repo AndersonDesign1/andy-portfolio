@@ -63,6 +63,7 @@
 
   html {
     scroll-padding-top: calc(var(--header) + 16px);
+    scrollbar-gutter: stable;
   }
 }
 
@@ -121,7 +122,7 @@
     font-weight: 500;
     color: var(--fg);
     display: inline-flex;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
     width: max-content;
     transition: color 200ms var(--ease);
@@ -151,16 +152,16 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 20px;
+    gap: 12px 20px;
   }
 
   /* buttons */
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     height: 44px;
-    padding: 0 18px;
+    padding: 0 20px;
     border-radius: 999px;
     font-size: 14.5px;
     font-weight: 500;
@@ -176,7 +177,7 @@
   .btn.solid {
     background: var(--fg);
     color: var(--bg);
-    padding-left: 15px;
+    padding-left: 16px;
   }
   @media (hover: hover) {
     .btn.solid:hover {
@@ -285,7 +286,7 @@
   .site-nav a {
     font-size: 14px;
     color: var(--mute);
-    padding: 6px 10px;
+    padding: 8px 12px;
     border-radius: 999px;
     transition: color 160ms var(--ease);
     white-space: nowrap;
@@ -465,7 +466,7 @@
   .np-state {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     font-size: 12.5px;
     font-weight: 500;
     color: var(--mute);
@@ -704,7 +705,7 @@
     box-shadow: 0 24px 50px -28px var(--shadow);
   }
   .frag.term {
-    padding: 14px 16px;
+    padding: 16px 16px;
     width: min(84%, 320px);
     font:
       12.5px/1.8 ui-monospace,
@@ -715,7 +716,7 @@
   }
   .frag.term .bar {
     display: flex;
-    gap: 5px;
+    gap: 4px;
     margin-bottom: 8px;
   }
   .frag.term .bar i {
@@ -789,7 +790,7 @@
   }
   .pr {
     display: grid;
-    gap: 6px;
+    gap: 8px;
     align-content: start;
   }
   .pr h3 {
@@ -828,14 +829,14 @@
   .list .lead {
     font-size: 14px;
     color: var(--mute);
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
   .list ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 18px;
+    gap: 20px;
   }
   .list li {
     display: grid;
@@ -858,7 +859,7 @@
     grid-column: 1 / -1;
   }
   .list .after {
-    margin-top: 26px;
+    margin-top: 28px;
   }
   @media (min-width: 900px) {
     .lists .exp {
@@ -871,7 +872,7 @@
     padding-block: 72px 120px;
   }
   .cta {
-    row-gap: 22px;
+    row-gap: 24px;
   }
   .cta h2 {
     font-size: clamp(36px, 6vw, 64px);
@@ -972,7 +973,7 @@
   /* ---------- page heads ---------- */
   .head {
     padding-block: 72px 56px;
-    row-gap: 18px;
+    row-gap: 20px;
   }
   .head h1 {
     font-size: clamp(38px, 6.6vw, 64px);
@@ -1002,7 +1003,7 @@
   }
   .proj-tile {
     display: grid;
-    gap: 6px;
+    gap: 8px;
   }
   .proj-shot {
     view-transition-class: shot;
@@ -1027,7 +1028,7 @@
   .proj-cap h2 {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     font-size: 19px;
     font-weight: 560;
     letter-spacing: -0.02em;
@@ -1083,7 +1084,7 @@
       20px;
     gap: 4px 24px;
     align-items: baseline;
-    padding: 14px 12px;
+    padding: 16px 12px;
     margin-inline: -12px;
     border-radius: 12px;
     color: var(--fg-2);
@@ -1138,7 +1139,7 @@
     position: sticky;
     top: calc(env(safe-area-inset-top, 0px) + 104px);
     display: grid;
-    gap: 18px;
+    gap: 20px;
   }
   .year .num {
     font-size: 72px;
@@ -1169,11 +1170,11 @@
   }
   .year .track {
     display: grid;
-    gap: 9px;
+    gap: 8px;
   }
   .rail-btn {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     align-items: center;
     color: var(--mute);
     font-size: 13.5px;
@@ -1210,7 +1211,7 @@
     min-height: 56vh;
     display: grid;
     align-content: start;
-    gap: 14px;
+    gap: 16px;
   }
   .chapter:first-child {
     padding-top: 8px;
@@ -1246,7 +1247,7 @@
       top: calc(env(safe-area-inset-top, 0px) + var(--header));
       z-index: 5;
       background: var(--bg);
-      padding-block: 10px;
+      padding-block: 12px;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
       gap: 16px;
@@ -1292,7 +1293,7 @@
   /* ---------- case study ---------- */
   .cs-back {
     display: inline-flex;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
     font-size: 14px;
     color: var(--mute);
@@ -1327,7 +1328,7 @@
   }
   .cs-facts {
     display: grid;
-    margin-top: 6px;
+    margin-top: 8px;
   }
   .cs-facts > div {
     display: grid;
@@ -1422,7 +1423,7 @@
   }
   .cs-fig {
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
   .cs-fig figcaption {
     font-size: 14px;
@@ -1460,11 +1461,11 @@
   .cs-grid {
     display: grid;
     gap: 28px;
-    margin-top: 6px;
+    margin-top: 8px;
   }
   .cs-live {
     display: grid;
-    gap: 6px;
+    gap: 8px;
     margin-block: 48px 24px;
     padding: 24px;
     border-radius: 18px;
@@ -1543,7 +1544,7 @@
       z-index: 30;
       display: flex;
       gap: 2px;
-      padding: 5px;
+      padding: 4px;
       border-radius: 999px;
       background: color-mix(in oklab, var(--raised) 86%, transparent);
       backdrop-filter: blur(14px);
@@ -1563,9 +1564,9 @@
     .cs-bar a {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       height: 36px;
-      padding-inline: 14px;
+      padding-inline: 16px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: 500;
@@ -1624,13 +1625,13 @@
     position: sticky;
     top: calc(env(safe-area-inset-top, 0px) + 104px);
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
   .step {
     padding-block: 28px;
     display: grid;
     align-content: start;
-    gap: 10px;
+    gap: 12px;
     max-width: 600px;
   }
   .step:first-child {
@@ -1666,14 +1667,14 @@
       display: none;
     }
     .step {
-      padding-block: 22px;
+      padding-block: 24px;
     }
   }
 
   /* pictures: interactive single-stage gallery with instant switching and thumbnails */
   .gal-viewer {
     display: grid;
-    gap: 14px;
+    gap: 16px;
     outline: none;
   }
   .gal-bar {
@@ -1816,7 +1817,7 @@
   .gal-thumbs {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-    gap: 10px;
+    gap: 12px;
   }
   .gal-thumb {
     position: relative;
@@ -1871,7 +1872,7 @@
   .cs-next {
     display: grid;
     gap: 4px;
-    padding: 18px 20px;
+    padding: 20px 20px;
     margin-inline: -20px;
     margin-bottom: 24px;
     border-radius: 16px;
@@ -1916,7 +1917,7 @@
   .media {
     margin: 0;
     display: grid;
-    gap: 10px;
+    gap: 12px;
   }
   .media .frame {
     position: relative;
@@ -1958,7 +1959,7 @@
   .media.phone .frame {
     width: min(100%, 300px);
     border-radius: 40px;
-    padding: 10px;
+    padding: 12px;
   }
   .media.phone .screen {
     aspect-ratio: 9 / 19.5;
@@ -1993,7 +1994,7 @@
     color: var(--mute);
     background: var(--bg);
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 12px 12px;
   }
   .media .spec b {
     display: block;
@@ -2102,8 +2103,8 @@
     bottom: 10px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px 5px 5px;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
     border-radius: 999px;
     color: #fff;
     background: var(--vp-glass);
@@ -2271,7 +2272,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 32px;
     align-items: baseline;
-    padding: 22px 16px;
+    padding: 24px 16px;
     margin-inline: -16px;
     border-radius: 16px;
     transition: background 200ms var(--ease);
@@ -2402,7 +2403,7 @@
   .prose pre {
     background: var(--surface);
     border-radius: 16px;
-    padding: 18px 20px;
+    padding: 20px 20px;
     overflow-x: auto;
     font-size: 14px;
     line-height: 1.65;
@@ -2583,8 +2584,8 @@
     inset: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 16px 0 10px;
+    gap: 12px;
+    padding: 0 16px 0 12px;
     width: 100%;
     text-align: left;
     transition: opacity 180ms var(--ease);
@@ -2687,7 +2688,7 @@
     flex: none;
     font-size: 11px;
     line-height: 1;
-    padding: 4px 6px;
+    padding: 4px 8px;
     border-radius: 5px;
     background: color-mix(in oklab, var(--fg) 14%, transparent);
     color: color-mix(in oklab, var(--fg) 65%, transparent);
@@ -2703,10 +2704,10 @@
   .ask-open {
     position: absolute;
     inset: 0;
-    padding: 14px;
+    padding: 16px;
     display: grid;
     grid-template-rows: auto 1fr auto;
-    gap: 10px;
+    gap: 12px;
     opacity: 0;
     pointer-events: none;
     visibility: hidden;
@@ -2724,7 +2725,7 @@
   .ask-top {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     font-size: 13.5px;
     font-weight: 500;
   }
@@ -2765,14 +2766,14 @@
   .ask-foot .sugg {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     flex: 1;
     min-width: 0;
   }
   .ask-foot .sugg button {
     flex: none;
     font-size: 12.5px;
-    padding: 6px 10px;
+    padding: 8px 12px;
     border-radius: 999px;
     background: color-mix(in oklab, var(--fg) 12%, transparent);
     color: color-mix(in oklab, var(--fg) 82%, transparent);
@@ -2857,7 +2858,6 @@
     .site-foot .cta > *
   ).in {
   animation: rise 420ms var(--ease) backwards;
-  animation-delay: calc(var(--rv, 0) * 40ms);
 }
 /* Page switches: see pageSwap in layouts/base-layout.astro. */
 @keyframes page-out {

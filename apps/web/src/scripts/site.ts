@@ -1180,8 +1180,6 @@ const REVEAL = [
   ".site-foot .cta > *",
 ].join(",");
 
-const REVEAL_STAGGER = 6;
-
 const initReveal = () => {
   const items = $$(REVEAL);
 
@@ -1197,18 +1195,9 @@ const initReveal = () => {
     (entries) => {
       const arriving = entries.filter((entry) => entry.isIntersecting);
 
-      for (const [order, entry] of arriving.entries()) {
-        const item = entry.target;
-
-        if (item instanceof HTMLElement) {
-          item.style.setProperty(
-            "--rv",
-            String(Math.min(order, REVEAL_STAGGER))
-          );
-          item.classList.add("in");
-        }
-
-        watcher.unobserve(item);
+      for (const entry of arriving) {
+        entry.target.classList.add("in");
+        watcher.unobserve(entry.target);
       }
     },
     { rootMargin: "0px 0px -8% 0px", threshold: 0.1 }

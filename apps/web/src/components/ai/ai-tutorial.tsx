@@ -45,7 +45,7 @@ const voiceSteps: Step[] = [
   {
     art: (
       <ArtFrame>
-        <div className="flex w-full max-w-[260px] items-center gap-2 rounded-2xl bg-[var(--raised)] p-2 pl-3.5 text-left text-xs shadow-[0_12px_30px_-18px_var(--shadow)]">
+        <div className="flex w-full max-w-[260px] items-center gap-2 rounded-2xl bg-[var(--raised)] p-2 pl-4 text-left text-xs shadow-[0_12px_30px_-18px_var(--shadow)]">
           <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--fg)]">
             Tell me about Graft
           </span>
@@ -63,13 +63,13 @@ const voiceSteps: Step[] = [
     art: (
       <ArtFrame>
         <div className="flex items-center gap-5">
-          <div className="flex flex-col items-center gap-1.5">
+          <div className="flex flex-col items-center gap-2">
             <span className="inline-grid size-12 place-items-center rounded-full bg-[var(--raised)] text-[var(--fg)] shadow-sm">
               <HugeiconsIcon icon={KeyboardIcon} size={20} />
             </span>
             <span className="text-xs font-medium text-[var(--mute)]">Type</span>
           </div>
-          <div className="flex flex-col items-center gap-1.5">
+          <div className="flex flex-col items-center gap-2">
             <span className="inline-grid size-12 place-items-center rounded-full bg-[var(--raised)] text-[var(--fg)] shadow-sm">
               <HugeiconsIcon icon={Share08Icon} size={20} />
             </span>
@@ -167,7 +167,7 @@ export const AiTutorial = ({
                 <button
                   aria-current={active ? "step" : undefined}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150",
+                    "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150",
                     active
                       ? "bg-[var(--fg)] text-[var(--bg)]"
                       : "text-[var(--mute)] hover:text-[var(--fg)]"
@@ -201,7 +201,7 @@ export const AiTutorial = ({
         <div
           aria-atomic="true"
           aria-live="polite"
-          className="flex flex-col gap-1.5 px-0.5"
+          className="flex flex-col gap-2 px-0.5"
         >
           <h2
             className="text-[21px] leading-snug font-[560] tracking-[-0.03em] text-[var(--fg)]"

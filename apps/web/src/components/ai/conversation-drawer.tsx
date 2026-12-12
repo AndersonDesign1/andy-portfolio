@@ -46,7 +46,7 @@ export const ConversationDrawer = ({
       ref={dialogRef}
     >
       <div className="flex h-full flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-[rgb(128_128_128/0.14)] px-5 py-3.5">
+        <header className="flex items-center justify-between gap-3 border-b border-[rgb(128_128_128/0.14)] px-5 py-4">
           <h2 className="text-sm font-medium" id="ai-conversation-title">
             Conversation
           </h2>

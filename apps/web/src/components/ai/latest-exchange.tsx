@@ -113,7 +113,7 @@ export const LatestExchange = ({
 
       <div className="flex shrink-0 items-center justify-between gap-2">
         <button
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] sm:min-h-8"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] sm:min-h-8"
           onClick={onOpenConversation}
           type="button"
         >
@@ -123,7 +123,7 @@ export const LatestExchange = ({
         <div className="flex items-center gap-1">
           <ShareButton busy={busy} messages={messages} />
           <button
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] disabled:opacity-40 sm:min-h-8"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] disabled:opacity-40 sm:min-h-8"
             disabled={busy}
             onClick={onReset}
             type="button"
