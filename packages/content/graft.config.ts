@@ -294,15 +294,6 @@ export const caseStudies = defineCollection({
       description:
         "The case study as told on the page, in Anderson's own voice. Optional: studies without it fall back to hero, challenge and results.",
       fields: {
-        compare: field.string({
-          description: "One line above the before/after switch.",
-          maxLength: MAX_LINE_LENGTH,
-        }),
-        extra: field.string({
-          description: "Optional line under the numbers.",
-          maxLength: MAX_LINE_LENGTH,
-          optional: true,
-        }),
         media: field.array({
           description:
             "Short looping videos for the page. Slot `hero` sits under the title; `steps` sits beside the timeline; `step` sits inside the step its `step` number names. Leave src empty for a placeholder frame.",
@@ -365,30 +356,11 @@ export const caseStudies = defineCollection({
           }),
           optional: true,
         }),
-        stats: field.array({
+        outcome: field.string({
           description:
-            "Before and after numbers. Values that start with a number count up when the switch flips.",
-          maxItems: 4,
-          of: field.object({
-            fields: {
-              after: field.string({
-                description: "Value after the work, e.g. 35k or Top 5.",
-                maxLength: MAX_LABEL_LENGTH,
-              }),
-              before: field.string({
-                description: "Value before the work, e.g. 10k or Unranked.",
-                maxLength: MAX_LABEL_LENGTH,
-              }),
-              label: field.string({
-                description: "What was measured.",
-                maxLength: MAX_LABEL_LENGTH,
-              }),
-              note: field.string({
-                description: "Shown under the after value.",
-                maxLength: MAX_LABEL_LENGTH,
-              }),
-            },
-          }),
+            "Where it landed, as a short plain paragraph of two sentences at most.",
+          maxLength: MAX_LINE_LENGTH * 2,
+          optional: true,
         }),
         steps: field.array({
           description:

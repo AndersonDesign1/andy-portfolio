@@ -1021,7 +1021,6 @@ const REVEAL = [
   ".cs-head > *",
   ".cs-why",
   ".step",
-  ".ba",
   ".gal-viewer",
   ".cs-next",
   ".prow",

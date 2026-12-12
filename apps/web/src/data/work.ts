@@ -88,7 +88,7 @@ export const FEATURED_WORK: FeaturedWork[] = [
     line: "The frontend for solar grids powering hospitals and universities.",
     name: "MykroGrid",
     outcome:
-      "I joined MykroGrid to build the frontend with their in-house designer, bringing the custom brand system online for solar grids powering <b>hospitals</b>, <b>universities</b>, homes, and markets across Nigeria.",
+      "I built MykroGrid's frontend from their in-house designer's Figma files. MykroGrid runs solar grids for <b>hospitals</b>, <b>universities</b>, homes and markets across Nigeria.",
     title: "MykroGrid",
     year: "2026",
   },
@@ -116,11 +116,6 @@ export const ARCHIVE_LINES = {
     kind: "Site and SEO foundation",
     name: "Dubiss Forex Academy",
     result: "A school with 52,000+ traders",
-  },
-  "kyrus-recycling": {
-    kind: "Recycling app, led a small team",
-    name: "Kyrus Recycling",
-    result: "MVP in 3 months",
   },
   "new-hampshire-capital": {
     kind: "Finance website",

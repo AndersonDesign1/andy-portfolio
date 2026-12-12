@@ -11,13 +11,12 @@ export interface CaseStoryMedia {
 
 /** The case study as told on the page, in Anderson's own voice. */
 export interface CaseStory {
-  compare: string;
-  extra?: string;
   media?: CaseStoryMedia[];
+  /** Where it landed, in a short paragraph. */
+  outcome?: string;
   overview: string;
   /** What went wrong along the way, and how it was solved. */
   problems?: { heading: string; problem: string; solution: string }[];
-  stats: { after: string; before: string; label: string; note: string }[];
   steps: {
     body: string;
     heading: string;

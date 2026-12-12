@@ -1420,9 +1420,6 @@
     font-size: 14px;
     color: var(--mute);
   }
-  .cs-stats {
-    margin-top: 8px;
-  }
   .cs-probs {
     display: grid;
     gap: 28px;
@@ -1448,19 +1445,6 @@
   .cs-probs p b {
     color: var(--fg);
     font-weight: 540;
-  }
-  /* No before/after switch here, so every value sits in the flow at one size. */
-  .cs-stats .stat .v,
-  .cs-stats .stat .v.txt {
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    font-size: clamp(24px, 2.8vw, 32px);
-    letter-spacing: -0.035em;
-  }
-  .cs-stats .stat .v span {
-    position: static;
-    white-space: normal;
   }
   .cs-more > .cs-body {
     grid-column: 1 / -1;
@@ -1579,114 +1563,6 @@
       background: var(--surface);
       color: var(--fg);
     }
-  }
-
-  /* before and after: one switch flips every number */
-  .ba {
-    display: grid;
-    gap: 32px;
-  }
-  .ba-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .ba-top p {
-    font-size: 17px;
-    color: var(--fg-2);
-    max-width: 28em;
-  }
-  .seg {
-    position: relative;
-    display: inline-grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 4px;
-    border-radius: 999px;
-    background: var(--surface);
-  }
-  .seg button {
-    position: relative;
-    z-index: 1;
-    height: 36px;
-    padding: 0 18px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--mute);
-    transition: color 260ms var(--ease);
-  }
-  .seg button[aria-pressed="true"] {
-    color: var(--bg);
-  }
-  .seg .thumb {
-    position: absolute;
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc(50% - 4px);
-    border-radius: 999px;
-    background: var(--fg);
-    transition: transform 420ms var(--ease);
-  }
-  .ba[data-v="after"] .seg .thumb {
-    transform: translateX(100%);
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 28px 24px;
-  }
-  @media (min-width: 900px) {
-    .stats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  .stat {
-    display: grid;
-    gap: 6px;
-    align-content: start;
-  }
-  .stat .k {
-    font-size: 14px;
-    color: var(--mute);
-  }
-  .stat .v {
-    position: relative;
-    overflow: hidden;
-    height: 1.15em;
-    font-size: clamp(26px, 3.6vw, 40px);
-    font-weight: 560;
-    letter-spacing: -0.04em;
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-  }
-  .stat .v span {
-    position: absolute;
-    left: 0;
-    top: 0;
-    white-space: nowrap;
-    transition:
-      transform 520ms var(--ease),
-      opacity 380ms var(--ease);
-  }
-  .stat .v.txt {
-    font-size: clamp(19px, 2.2vw, 24px);
-    letter-spacing: -0.025em;
-    height: auto;
-    min-height: 2.5em;
-  }
-  .stat .v.txt span {
-    white-space: normal;
-  }
-  .stat .d {
-    font-size: 13.5px;
-    color: var(--fg-2);
-  }
-  .ba .extra {
-    font-size: 16px;
-    color: var(--fg-2);
   }
 
   /* how it went: a rail of steps that follows the scroll */
@@ -2956,7 +2832,6 @@
     .cs-head > *,
     .cs-why,
     .step,
-    .ba,
     .gal-viewer,
     .cs-next,
     .prow,
@@ -2979,7 +2854,6 @@
     .cs-head > *,
     .cs-why,
     .step,
-    .ba,
     .gal-viewer,
     .cs-next,
     .prow,

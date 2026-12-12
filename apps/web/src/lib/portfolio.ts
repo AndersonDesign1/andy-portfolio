@@ -57,14 +57,7 @@ const listSentence = (items: string[]) =>
  */
 export const storyOf = (study: CaseStudy): CaseStory =>
   study.story ?? {
-    compare: "Where things stood before, and after.",
     overview: study.hero.overview,
-    stats: study.results.beforeAfter.slice(0, 4).map((entry) => ({
-      after: entry.after,
-      before: entry.before,
-      label: entry.metric,
-      note: entry.improvement,
-    })),
     steps: study.approach.phases.map((phase) => ({
       body: listSentence(phase.activities),
       heading: phase.name,

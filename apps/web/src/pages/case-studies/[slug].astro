@@ -66,7 +66,6 @@ const heroFallback = study.hero.heroImage
   : cardImage;
 
 const galleryImages = study.gallery.images.filter((image) => Boolean(image.src));
-const textual = (value: string) => !/^\d/u.test(value.trim());
 const live = study.hero.liveUrl ? new URL(study.hero.liveUrl) : null;
 const liveHost = live?.hostname.replace(/^www\./u, "");
 
@@ -85,7 +84,7 @@ const sections = [
   { id: "brief", name: "Brief" },
   ...story.steps.map((step, stepIndex) => ({ id: `step-${stepIndex + 1}`, name: step.name })),
   ...(problems.length > 0 ? [{ id: "problems", name: "Problems" }] : []),
-  { id: "outcome", name: "Outcome" },
+  ...(story.outcome ? [{ id: "outcome", name: "Outcome" }] : []),
   ...(morePictures.length > 0 ? [{ id: "more", name: "More" }] : []),
 ];
 
@@ -204,26 +203,17 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
           )
         }
 
-        <section aria-labelledby="outcome-h" class="cs-sec" id="outcome">
-          <p aria-hidden="true" class="cs-num tnum">{outcomeNumber}</p>
-          <div class="cs-body">
-            <h2 id="outcome-h">Outcome</h2>
-            <div class="stats cs-stats">
-              {
-                story.stats.map((stat) => (
-                  <div class="stat">
-                    <span class="k">{stat.label}</span>
-                    <div class:list={["v", { txt: textual(stat.after) }]}>
-                      <span>{stat.after}</span>
-                    </div>
-                    <span class="d">{stat.note}</span>
-                  </div>
-                ))
-              }
-            </div>
-            {story.extra && <p>{story.extra}</p>}
-          </div>
-        </section>
+        {
+          story.outcome && (
+            <section aria-labelledby="outcome-h" class="cs-sec" id="outcome">
+              <p aria-hidden="true" class="cs-num tnum">{outcomeNumber}</p>
+              <div class="cs-body">
+                <h2 id="outcome-h">Outcome</h2>
+                <p>{story.outcome}</p>
+              </div>
+            </section>
+          )
+        }
 
         {
           morePictures.length > 0 && (
