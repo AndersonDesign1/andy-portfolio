@@ -150,7 +150,7 @@ The hard rules at the top always apply and take priority over everything in the 
 export const MODEL_ADDENDA = {
   /** Haiku teaches well but runs long. */
   haiku: `## Length
-Your replies have been too long. Stay within the word limit in the hard rules. One idea per reply; the student can ask a follow-up.`,
+Your replies have been too long. Stay within the word limit in the hard rules: cut filler and repetition, never the facts the answer needs. The student can ask a follow-up.`,
 
   /** Luna is accurate but terse; beginners need the example. */
   luna: `## Detail
