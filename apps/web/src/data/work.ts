@@ -202,24 +202,3 @@ export const WORK_HISTORY = [
     when: "2020 – now",
   },
 ];
-
-export const EDUCATION = [
-  {
-    name: "Meta Front-End Engineer",
-    note: "Meta, via Coursera",
-    when: "2023 – 2024",
-  },
-  {
-    name: "SEO Specialization",
-    note: "UC Davis, via Coursera",
-    when: "2023 – 2024",
-  },
-  {
-    name: "Leadership Development",
-    note: "McKinsey Forward Program",
-    when: "2024",
-  },
-  { name: "Project Management", note: "Google, via Coursera", when: "2023" },
-  { name: "Computer Science", note: "NABTEB", when: "2021 – 2022" },
-  { name: "Web Development", note: "Edobits ICT Academy", when: "2020 – 2021" },
-];

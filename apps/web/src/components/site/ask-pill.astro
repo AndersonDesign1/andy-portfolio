@@ -2,30 +2,21 @@
 /**
  * "Ask my AI": a small pill that opens a box for one question, then sends it
  * to /ai?q=…, where the real chat answers it. Hovering or focusing the pill
- * lifts a short list of questions above it, each in full; picking one asks
- * it. Without JavaScript the form still posts to /ai with the question.
+ * stretches it into a box that types out questions you could ask, one after
+ * another, like a prompt bar's placeholder; the open box keeps typing them
+ * until you start writing. Without JavaScript the form still posts to /ai.
  */
 import { ArrowUp02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
-import { ASK_SUGGESTIONS } from "../../lib/site";
+import { ASK_SUGGESTIONS, ASK_TYPED } from "../../lib/site";
 import Icon from "./icon.astro";
 ---
 
 <div class="ask-dock">
-  <ul aria-label="Questions you can ask" class="ask-peek" role="list">
-    {
-      ASK_SUGGESTIONS.map((suggestion) => (
-        <li>
-          <button data-ask-pick tabindex="-1" type="button">
-            {suggestion}
-          </button>
-        </li>
-      ))
-    }
-  </ul>
-  <div class="ask" data-ask>
+  <div class="ask" data-ask data-ask-lines={JSON.stringify(ASK_TYPED)}>
     <button aria-controls="ask-panel" aria-expanded="false" class="ask-closed" data-ask-open type="button">
       <span aria-hidden="true" class="mini-orb"></span>
       <span class="ask-label">Ask my AI</span>
+      <span aria-hidden="true" class="ask-type"><span data-ask-typed></span><i></i></span>
       <span aria-hidden="true" class="kbd">/</span>
     </button>
     <form action="/ai" class="ask-open" data-ask-form id="ask-panel" method="get">

@@ -4,7 +4,7 @@ import CopyEmail from "../components/site/copy-email.astro";
 import Icon from "../components/site/icon.astro";
 import NowPlaying from "../components/site/now-playing.astro";
 import ProjectStack from "../components/site/project-stack.astro";
-import { EDUCATION, FEATURED_WORK, WORK_HISTORY } from "../data/work";
+import { FEATURED_WORK, WORK_HISTORY } from "../data/work";
 import BaseLayout from "../layouts/base-layout.astro";
 import { RESUME_URL } from "../lib/site";
 
@@ -72,7 +72,7 @@ export const prerender = true;
     </div>
   </section>
 
-  <section aria-label="Experience and education" class="sec">
+  <section aria-label="Experience" class="sec">
     <div class="wrap">
       <div class="lists field12">
         <div class="list exp">
@@ -93,20 +93,6 @@ export const prerender = true;
               ><span class="u">The full resume</span> <span class="arr"><Icon icon={ArrowUpRight01Icon} /></span></a
             >
           </div>
-        </div>
-        <div class="list edu">
-          <p class="lead">What I've studied</p>
-          <ul>
-            {
-              EDUCATION.map((item) => (
-                <li>
-                  <b>{item.name}</b>
-                  <span class="d">{item.when}</span>
-                  <span class="r">{item.note}</span>
-                </li>
-              ))
-            }
-          </ul>
         </div>
       </div>
     </div>

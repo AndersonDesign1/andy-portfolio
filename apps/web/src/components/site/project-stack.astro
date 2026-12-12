@@ -19,6 +19,16 @@ interface Props {
 
 const { detail = "short", eagerCount = 1, items } = Astro.props;
 const external = (href: string) => href.startsWith("http");
+
+/**
+ * The picture's view-transition name, shared with the case study's opening
+ * picture, so following the card morphs one into the other (and back).
+ */
+const morphName = (href: string) => {
+  const slug = /^\/case-studies\/(?<slug>[a-z0-9-]+)$/u.exec(href)?.groups?.slug;
+
+  return slug ? `view-transition-name: shot-${slug}` : undefined;
+};
 ---
 
 <ul class="proj-grid" role="list">
@@ -31,7 +41,7 @@ const external = (href: string) => href.startsWith("http");
           rel={external(work.href) ? "noopener" : undefined}
           target={external(work.href) ? "_blank" : undefined}
         >
-          <div class="proj-shot">
+          <div class="proj-shot" style={morphName(work.href)}>
             <img
               alt={work.image.alt}
               decoding="async"

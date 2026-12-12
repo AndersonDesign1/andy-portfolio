@@ -812,7 +812,7 @@
     }
   }
 
-  /* experience + education: two lists, offset */
+  /* experience: one list */
   .lists {
     row-gap: 64px;
   }
@@ -854,9 +854,6 @@
   @media (min-width: 900px) {
     .lists .exp {
       grid-column: 1 / 7;
-    }
-    .lists .edu {
-      grid-column: 8 / 13;
     }
   }
 
@@ -999,6 +996,7 @@
     gap: 6px;
   }
   .proj-shot {
+    view-transition-class: shot;
     aspect-ratio: 16 / 10;
     border-radius: 12px;
     overflow: hidden;
@@ -1340,6 +1338,7 @@
     color: var(--fg);
   }
   .cs-opener {
+    view-transition-class: shot;
     aspect-ratio: 16 / 10;
     border-radius: 14px;
     overflow: hidden;
@@ -2615,78 +2614,52 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  /* Questions lifted above the pill on hover or focus, each in full. */
-  .ask-peek {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 10px);
-    width: max-content;
-    max-width: min(300px, calc(100vw - 40px));
-    padding: 6px;
-    display: grid;
-    gap: 2px;
-    list-style: none;
-    border-radius: 16px;
-    background: var(--raised);
-    box-shadow:
-      0 16px 40px -18px var(--shadow),
-      inset 0 0 0 1px rgb(128 128 128 / 0.2);
-    transform-origin: bottom right;
-    opacity: 0;
-    transform: translateY(6px) scale(0.96);
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity 200ms var(--ease),
-      transform 200ms var(--ease),
-      visibility 0s linear 200ms;
+  /*
+   * Hover or keyboard focus stretches the pill into a prompt box that types
+   * out questions, the way a prompt bar's placeholder does.
+   */
+  .ask-type {
+    display: none;
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    color: color-mix(in oklab, var(--fg) 58%, transparent);
   }
-  /* Keeps the hover alive across the gap between the list and the pill. */
-  .ask-peek::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 100%;
-    height: 10px;
+  .ask-type i {
+    display: inline-block;
+    width: 1.5px;
+    height: 1.05em;
+    margin-left: 1px;
+    vertical-align: -0.15em;
+    background: currentColor;
+    animation: ask-caret 1s steps(1) infinite;
   }
-  .ask-peek button {
-    display: block;
-    width: 100%;
-    text-align: left;
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 13.5px;
-    line-height: 1.35;
-    color: var(--fg-2);
-    transition:
-      background 160ms var(--ease),
-      color 160ms var(--ease);
+  @keyframes ask-caret {
+    50% {
+      opacity: 0;
+    }
   }
   @media (hover: hover) {
-    .ask-peek button:hover {
-      background: var(--surface);
-      color: var(--fg);
+    .ask:not(.open):hover {
+      width: min(340px, calc(100vw - 40px));
     }
-    .ask-dock:not(:has(.ask.open)):hover .ask-peek {
-      opacity: 1;
-      transform: none;
-      visibility: visible;
-      pointer-events: auto;
-      transition-delay: 0s;
+    .ask:not(.open):hover .ask-label {
+      display: none;
+    }
+    .ask:not(.open):hover .ask-type {
+      display: block;
     }
   }
-  .ask-dock:not(:has(.ask.open)):has(.ask-closed:focus-visible) .ask-peek {
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-    pointer-events: auto;
-    transition-delay: 0s;
+  .ask:not(.open):has(.ask-closed:focus-visible) {
+    width: min(340px, calc(100vw - 40px));
   }
-  @media (prefers-reduced-motion: reduce) {
-    .ask-peek {
-      transform: none;
-    }
+  .ask:not(.open):has(.ask-closed:focus-visible) .ask-label {
+    display: none;
+  }
+  .ask:not(.open):has(.ask-closed:focus-visible) .ask-type {
+    display: block;
   }
   .kbd {
     flex: none;
@@ -2881,6 +2854,26 @@
     opacity: 0;
     transform: translate3d(0, -6px, 0);
   }
+}
+/*
+ * A project card's picture and its case study's opening picture share a
+ * name, so following the card grows the picture into place (and Back
+ * shrinks it home) while the rest of the page crossfades around it.
+ */
+::view-transition-group(*.shot) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(*.shot),
+::view-transition-new(*.shot) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-group(*.shot) {
+  border-radius: 14px;
+  overflow: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),

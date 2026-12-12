@@ -123,7 +123,7 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
 
     {
       opener && (
-        <div class="cs-opener">
+        <div class="cs-opener" style={`view-transition-name: shot-${slug}`}>
           <img alt={opener.alt} decoding="async" fetchpriority="high" height="1500" src={opener.src} width="2400" />
         </div>
       )

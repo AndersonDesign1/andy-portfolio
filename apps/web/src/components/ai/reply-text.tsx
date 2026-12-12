@@ -1,9 +1,11 @@
 "use client";
 
 import { code } from "@streamdown/code";
+import type { ComponentProps } from "react";
 import { Streamdown } from "streamdown";
 
 import { codeThemeDark, codeThemeLight } from "@/lib/code-themes";
+import { linkSitePaths } from "@/lib/link-site-paths";
 
 const plugins = { code };
 
@@ -18,6 +20,41 @@ const SHIKI_THEMES: [typeof codeThemeLight, typeof codeThemeDark] = [
   codeThemeLight,
   codeThemeDark,
 ];
+
+const isSitePath = (href: string) =>
+  href.startsWith("/") && !href.startsWith("//");
+
+/**
+ * Links in a reply: pages on this site open in the same tab (the chat is
+ * saved, so coming back shows it again); https and mail links open in a new
+ * tab; anything else stays plain text.
+ */
+const ReplyLink = ({
+  children,
+  href = "",
+  node: _node,
+  ...rest
+}: ComponentProps<"a"> & { node?: unknown }) => {
+  const external = /^(?:https:|mailto:)/iu.test(href);
+
+  if (!(isSitePath(href) || external)) {
+    return <span>{children}</span>;
+  }
+
+  return (
+    <a
+      className={rest.className}
+      data-streamdown="link"
+      href={href}
+      rel={external ? "noopener noreferrer" : undefined}
+      target={external ? "_blank" : undefined}
+    >
+      {children}
+    </a>
+  );
+};
+
+const components = { a: ReplyLink };
 
 /**
  * A reply as Markdown, via Streamdown (the renderer behind AI Elements'
@@ -35,12 +72,13 @@ export const ReplyText = ({
 }) => (
   <Streamdown
     className="ai-reply"
+    components={components}
     controls={controls}
     isAnimating={streaming}
     plugins={plugins}
     shikiTheme={SHIKI_THEMES}
     skipHtml
   >
-    {text}
+    {linkSitePaths(text)}
   </Streamdown>
 );

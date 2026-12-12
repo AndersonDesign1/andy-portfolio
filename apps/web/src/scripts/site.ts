@@ -950,18 +950,165 @@ const initAsk = () => {
     { signal }
   );
 
-  // The questions lifted above the pill ask straight away.
-  for (const pick of $$<HTMLButtonElement>("[data-ask-pick]")) {
-    pick.addEventListener(
-      "click",
-      () => {
-        field.value = pick.textContent?.trim() ?? "";
-        sync();
-        form.requestSubmit();
-      },
-      { signal }
-    );
+  // Questions typed out, one after another: in the stretched pill while it's
+  // hovered or focused, and as the open box's placeholder until you type.
+  const lines = parseLines(ask.dataset.askLines);
+  const typed = $("[data-ask-typed]", ask);
+  const { placeholder } = field;
+
+  if (lines.length === 0) {
+    return;
   }
+
+  const pillTyper = typer(lines, (text) => {
+    if (typed) {
+      typed.textContent = text;
+    }
+  });
+
+  const boxTyper = typer(lines, (text) => {
+    field.placeholder = text;
+  });
+
+  const startBox = () => {
+    if (!field.value) {
+      boxTyper.start();
+    }
+  };
+
+  const stopBox = () => {
+    boxTyper.stop();
+    field.placeholder = placeholder;
+  };
+
+  opener.addEventListener("pointerenter", pillTyper.start, { signal });
+  opener.addEventListener("pointerleave", pillTyper.stop, { signal });
+  opener.addEventListener(
+    "focus",
+    () => {
+      if (opener.matches(":focus-visible")) {
+        pillTyper.start();
+      }
+    },
+    { signal }
+  );
+  opener.addEventListener("blur", pillTyper.stop, { signal });
+  opener.addEventListener(
+    "click",
+    () => {
+      pillTyper.stop();
+      startBox();
+    },
+    { signal }
+  );
+  field.addEventListener("focus", startBox, { signal });
+  field.addEventListener(
+    "input",
+    () => (field.value ? stopBox() : startBox()),
+    { signal }
+  );
+  $("[data-ask-close]", ask)?.addEventListener("click", stopBox, { signal });
+  ask.addEventListener(
+    "transitionend",
+    () => {
+      if (!ask.classList.contains("open")) {
+        stopBox();
+      }
+    },
+    { signal }
+  );
+  signal.addEventListener("abort", () => {
+    pillTyper.stop();
+    stopBox();
+  });
+};
+
+/** The pill's list of questions, from its data attribute. */
+const parseLines = (raw?: string): string[] => {
+  try {
+    const value: unknown = JSON.parse(raw ?? "[]");
+
+    return Array.isArray(value) ? value.map(String) : [];
+  } catch {
+    return [];
+  }
+};
+
+const ASK_TYPE_MS = 42;
+const ASK_DELETE_MS = 18;
+const ASK_HOLD_MS = 1600;
+const ASK_NEXT_MS = 280;
+
+/** With reduced motion, whole questions swap at this pace instead. */
+const ASK_SWAP_MS = 2600;
+
+/**
+ * Types each line out a letter at a time, holds it, deletes it and moves to
+ * the next, round and round, like a prompt bar's placeholder. `stop` clears
+ * the text so the next start begins on a fresh line.
+ */
+const typer = (lines: string[], write: (text: string) => void) => {
+  let timer = 0;
+  let line = 0;
+  let shown = 0;
+  let deleting = false;
+  let running = false;
+
+  const tick = () => {
+    const text = lines[line] ?? "";
+
+    if (reduceMotion()) {
+      write(text);
+      line = (line + 1) % lines.length;
+      timer = window.setTimeout(tick, ASK_SWAP_MS);
+
+      return;
+    }
+
+    if (deleting) {
+      shown -= 1;
+      write(text.slice(0, shown));
+
+      if (shown <= 0) {
+        deleting = false;
+        line = (line + 1) % lines.length;
+        timer = window.setTimeout(tick, ASK_NEXT_MS);
+      } else {
+        timer = window.setTimeout(tick, ASK_DELETE_MS);
+      }
+
+      return;
+    }
+
+    shown += 1;
+    write(text.slice(0, shown));
+
+    if (shown >= text.length) {
+      deleting = true;
+      timer = window.setTimeout(tick, ASK_HOLD_MS);
+    } else {
+      // A little unevenness reads as typing rather than a ticker.
+      timer = window.setTimeout(tick, ASK_TYPE_MS + Math.random() * 40);
+    }
+  };
+
+  return {
+    start: () => {
+      if (running) {
+        return;
+      }
+
+      running = true;
+      tick();
+    },
+    stop: () => {
+      running = false;
+      window.clearTimeout(timer);
+      shown = 0;
+      deleting = false;
+      write("");
+    },
+  };
 };
 
 /* ---------- smooth scroll: Lenis, tuned as on the old site ---------- */
@@ -992,7 +1139,11 @@ const initSmoothScroll = () => {
   }
 
   if (lenis) {
+    // The switch moved the window (to the top, or back where you were):
+    // start the smooth scroll from there, not from the last page's target.
     lenis.resize();
+    lenis.scrollTo(window.scrollY, { force: true, immediate: true });
+    lenis.start();
 
     return;
   }
@@ -1226,11 +1377,28 @@ document.addEventListener("astro:page-load", init);
 
 document.addEventListener("astro:before-swap", () => page.abort());
 
+/** How the current switch started: a link ("push"), or Back/Forward ("traverse"). */
+let navigationType = "push";
+
+// A wheel or trackpad flick keeps Lenis gliding for about a second. Stop it
+// the moment a link is followed, or it drags the new page down after the
+// switch has put it at the top.
+document.addEventListener("astro:before-preparation", (event) => {
+  ({ navigationType } = event);
+  lenis?.stop();
+});
+
 // The switch captures the new page right after the swap, before init runs.
 // Show what's already on screen then, so the page fades in whole instead of
 // arriving empty and filling in afterwards. It came in with the switch, so
 // it doesn't rise a second time.
 document.addEventListener("astro:after-swap", () => {
+  // A new page (not Back or Forward, and no #section) always opens at the
+  // top, so the case study's heading and picture are the first thing seen.
+  if (navigationType !== "traverse" && !location.hash) {
+    window.scrollTo({ behavior: "instant", left: 0, top: 0 });
+  }
+
   for (const item of $$(REVEAL)) {
     if (item.getBoundingClientRect().top < window.innerHeight) {
       item.style.animation = "none";
