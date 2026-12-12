@@ -1,0 +1,67 @@
+---
+import { ArrowRight01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import type { FeaturedWork } from "../../data/work";
+import Icon from "./icon.astro";
+
+/*
+ * The featured projects as a grid of pictures: each live site on a display,
+ * filling its tile edge to edge, with the name and one line under it. With
+ * an odd number the first project takes the whole row. Each tile rises in
+ * softly as it scrolls into view (the site's scroll reveal).
+ */
+
+interface Props {
+  /** "full" shows the longer outcome under each name, as on /projects. */
+  detail?: "full" | "short";
+  eagerCount?: number;
+  items: FeaturedWork[];
+}
+
+const { detail = "short", eagerCount = 1, items } = Astro.props;
+const external = (href: string) => href.startsWith("http");
+---
+
+<ul class="proj-grid" role="list">
+  {
+    items.map((work, index) => (
+      <li>
+        <a
+          class="proj-tile"
+          href={work.href}
+          rel={external(work.href) ? "noopener" : undefined}
+          target={external(work.href) ? "_blank" : undefined}
+        >
+          <div class="proj-shot">
+            <img
+              alt={work.image.alt}
+              decoding="async"
+              fetchpriority={index < eagerCount ? "high" : undefined}
+              height="1500"
+              loading={index < eagerCount ? "eager" : "lazy"}
+              src={work.image.src}
+              width="2400"
+            />
+          </div>
+          <div class="proj-cap">
+            <h2>
+              {work.name}
+              <span class="arr">
+                {external(work.href) ? (
+                  <Icon icon={ArrowUpRight01Icon} />
+                ) : (
+                  <Icon icon={ArrowRight01Icon} />
+                )}
+              </span>
+            </h2>
+            <span class="small tnum">{work.year}</span>
+          </div>
+          {detail === "full" ? (
+            <p set:html={work.outcome} />
+          ) : (
+            <p>{work.line}</p>
+          )}
+        </a>
+      </li>
+    ))
+  }
+</ul>

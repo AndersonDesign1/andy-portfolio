@@ -11,11 +11,12 @@ A **Cloudflare Worker with Static Assets** (not Pages). Prerendered pages and `/
 | Setting | Value |
 | --- | --- |
 | Repository | `AndersonDesign1/andy-portfolio` |
-| Production branch | `master` (or `cloudflare-migration` until merged) |
+| Production branch | `master` |
 | Root directory | `apps/web` |
 | Build command | `cd ../.. && bun install --frozen-lockfile && cd apps/web && DEPLOY_TARGET=cloudflare bun run build` |
 | Deploy command | `npx wrangler deploy` |
-| Non-production branch deploy command | `npx wrangler versions upload` |
+| Preview builds | On (Settings > Build > Branch control), so each branch gets a preview link on its PR |
+| Preview command | `npx wrangler preview` (Worker Previews) or `npx wrangler versions upload` (version URL) |
 | Worker name | `andy-portfolio` (must match `name` in `wrangler.jsonc`) |
 
 **Build variables** (Settings > Build > Variables and secrets):
@@ -32,6 +33,13 @@ A **Cloudflare Worker with Static Assets** (not Pages). Prerendered pages and `/
 - `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN`, `OPENROUTER_API_KEY`
 
 `nodejs_compat` (set in `wrangler.jsonc`) makes these readable via `process.env`, which is what `src/lib/env.ts` uses.
+
+**Previews have their own secrets.** Branch previews (Worker Previews, built with `npx wrangler preview`) do not inherit production variables or secrets. Without them the preview still works, but the contact chat falls back to plain replies, voice notes aren't tidied or transcribed, and Spotify stays hidden. To give previews the same keys:
+
+1. Worker > Settings > Variables and Secrets, switch the toggle to **Previews Base**, import from production and re-enter each secret's value. New previews start from this.
+2. Base changes don't reach previews that already exist, so set them on the open branch preview too, for example `npx wrangler preview secret put NEON_AI_GATEWAY_TOKEN --name redesign-round-three`, then push again.
+
+The AI features need `DATABASE_URL`, `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` and `OPENROUTER_API_KEY`. Add the Resend keys only if previews should really send contact messages.
 
 **KV:** none. `@astrojs/cloudflare` would normally provision a `SESSION` KV namespace for Astro sessions; `session: false` (Cloudflare build only) turns that off because the site doesn't use sessions. The generated worker config has no KV bindings. Don't add KV here without checking the account's KV quota.
 
@@ -59,9 +67,11 @@ bunx wrangler deploy --dry-run   # bundle size (~1.8 MB gzip)
 - **Images**: optimised with sharp at build time (`imageService: "compile"`), no Cloudflare Images binding needed.
 - **Trailing slashes**: `assets.html_handling = "drop-trailing-slash"` keeps `/about` (not `/about/`) as on Vercel.
 
-## File storage (Tigris)
+## File storage (R2)
 
-Nothing on this site writes files at runtime, so there is nothing to move to Tigris (or R2) for the migration:
+Case study clips are the one thing stored outside the build: they live in the R2 bucket `andy-portfolio-media` and load from `PUBLIC_MEDIA_URL` (a custom domain on the bucket). That's a build-time variable, not a Worker binding, so the site still builds unchanged for Vercel. MEDIA.md covers uploading.
+
+Nothing else writes files at runtime:
 
 - `/api/transcribe` keeps the recorded clip in memory and sends it, base64, straight to the speech-to-text provider. Nothing is saved.
 - Shared /ai chats (`/api/tutor/share`, `/ai/s/[id]`) are JSON rows in Neon Postgres (`DATABASE_URL`), not files.
@@ -69,8 +79,21 @@ Nothing on this site writes files at runtime, so there is nothing to move to Tig
 - `/api/webhook/email` forwards mail through Resend; no attachments are kept.
 - Images, the resume PDF and fonts are static files from `public/` and the build, served as Worker static assets.
 
-Where Tigris would plug in, if a feature ever needs storage (for example keeping voice clips, caching generated OG images, or serving large media outside the build): use an S3 client that runs on Workers (`aws4fetch` is the small one) pointed at Tigris, with these env vars as Worker secrets: `TIGRIS_ENDPOINT` (`https://t3.storage.dev`), `TIGRIS_BUCKET`, `TIGRIS_ACCESS_KEY_ID`, `TIGRIS_SECRET_ACCESS_KEY`. Add them to `src/lib/env.ts` the same way the other groups are read. None of this is wired up yet because no code needs it.
-
 ## Moving back to Vercel
 
 Nothing to undo: the Vercel project keeps building with `vercel()` because it never sets `DEPLOY_TARGET`.
+
+## A shareable preview address
+
+Branch previews can also live on your own domain, at `<branch>.preview.andersonjoseph.com` (this branch: `redesign-round-three.preview.andersonjoseph.com`). `wrangler.jsonc` lists `preview.andersonjoseph.com` as a preview-only custom domain (`enabled: false` keeps production traffic off it), so it's applied on the next production deploy. To turn it on now without deploying: Worker > Domains > Custom Domains and Routes > Add Domain, enter `preview.andersonjoseph.com`, and set **Enable for** to **Preview**. Cloudflare adds the wildcard DNS record and certificate; the certificate can take a little while after the first preview.
+
+Preview builds add `noindex` to every page (the build sees `WORKERS_CI_BRANCH`), so shared links don't end up in search. Previews are public; put Cloudflare Access in front if they need a sign-in.
+
+## Before the redesign goes live
+
+The live site already runs on this Worker from `master`, so going live is a merge. Before merging:
+
+1. **Media:** the case study clips are in `andy-portfolio-media` as `<study>/hero-v1.webm`, served from `https://media.andersonjoseph.com`. `PUBLIC_MEDIA_URL` is set for production builds as well as previews. The dashboard upload sets no cache header, so a Cache Rule on `media.andersonjoseph.com` caches the clips at the edge for 30 days (errors aren't cached) and tells browsers to keep them for 4 hours. Done.
+2. **Contact email:** the form sends two emails per first message (mine, and a short "I've seen your message" note to the sender), both from `contact@andersonjoseph.com` through the Resend keys production already has.
+3. **Merge:** mark PR #63 ready for review and merge it into `master`. Workers Builds deploys `master` to `andersonjoseph.com`; the preview's `noindex` drops off by itself on `master`.
+4. **After:** open the live site on a phone and a laptop, play one case study clip, and send one real message through the contact chat to check both emails arrive.

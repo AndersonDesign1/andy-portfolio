@@ -1,0 +1,176 @@
+---
+hero:
+  title: "Building Graft, an Open Source CMS"
+  client: "Graft"
+  duration: "2026, ongoing"
+  overview: "Built an open-source CMS where content stays in code as MDX for AI agents, while non-technical editors still get a dashboard."
+  heroImage: ""
+  technologies:
+    - "TypeScript"
+    - "Zod"
+    - "MDX"
+    - "SQLite"
+    - "MCP"
+  liveUrl: "https://graft.page"
+challenge:
+  problem: "Traditional CMS platforms were built before AI agents and bolt AI support on later via an MCP or CLI, while code-only setups lock out non-technical editors."
+  constraints:
+    - "Content must live in git so coding agents can read and edit it directly"
+    - "Non-technical editors still need a clean dashboard"
+    - "Must work cleanly for static sites with no external database required"
+  context: "After using WordPress, Wix, Webflow, Framer, and Sanity across real projects, the gap between agent-friendly code and editor-friendly dashboards became obvious."
+  metrics:
+    - "Legacy CMS tools require dashboards for setup and changes"
+    - "Pure git markdown locks out non-technical teams"
+goals:
+  primary:
+    - "Keep schemas and content directly in code as MDX"
+    - "Give non-technical editors a dashboard without touching git"
+    - "Run this portfolio on Graft in production"
+  stakeholder:
+    - "Fast local builds with zero external services"
+    - "Strict schema validation for every document"
+  success:
+    - "MIT-licensed open-source release"
+    - "Static SQLite index compiled from MDX"
+    - "Powering andersonjoseph.com in production"
+approach:
+  methodology: "Designed the schema and compiler around how coding agents and editors both work, then dogfooded it on my own site."
+  phases:
+    - name: "Schema"
+      duration: "Phase 1"
+      activities:
+        - "Defined typed collections directly in TypeScript"
+        - "Added strict validation for frontmatter and MDX"
+    - name: "Compiler"
+      duration: "Phase 2"
+      activities:
+        - "Built static SQLite compilation with full-text search"
+        - "Removed the need for hosted databases on static sites"
+    - name: "Bridge"
+      duration: "Phase 3"
+      activities:
+        - "Built a dashboard layer for non-technical editors"
+        - "Kept agents working straight in the repo without a dashboard"
+    - name: "Dogfooding"
+      duration: "Ongoing"
+      activities:
+        - "Migrated this portfolio off Sanity onto Graft"
+        - "Published packages for Astro and Next.js"
+  keyDecisions:
+    - decision: "Store content as MDX in git"
+      rationale: "Agents can read, validate, and edit content without leaving the codebase."
+    - decision: "Keep a dashboard for editors"
+      rationale: "Non-technical teammates still write and update copy without touching code."
+  research:
+    - "Compared WordPress, Wix, Webflow, Framer, and Sanity workflows"
+    - "Tested how coding agents interact with external CMS APIs vs local files"
+  collaboration: "Solo open-source build, tested on real portfolio and client workflows."
+  iterations:
+    - "Refined CLI compilation speed and error messages"
+    - "Added Astro and Next.js SDK support"
+  userFeedback: "Running this portfolio on Graft caught rough edges early and proved the workflow end to end."
+results:
+  beforeAfter:
+    - metric: "Where content lives"
+      before: "External dashboard"
+      after: "MDX in git"
+      improvement: "Agent-native"
+    - metric: "For editors"
+      before: "Code or lock-in"
+      after: "Clean dashboard"
+      improvement: "No code needed"
+    - metric: "Static setup"
+      before: "Hosted API + keys"
+      after: "Local index.db"
+      improvement: "Zero env vars"
+    - metric: "License"
+      before: "Proprietary SaaS"
+      after: "MIT open source"
+      improvement: "Own your stack"
+  metrics:
+    - "MIT licensed open source"
+    - "Zero external services for static sites"
+    - "Powers andersonjoseph.com"
+  deliverables:
+    - "Core schema and compiler"
+    - "Astro and Next.js SDKs"
+    - "Editor dashboard bridge"
+  achievements:
+    - "Replaced hosted CMS on this portfolio with zero downtime"
+    - "Built native agent and editor workflows in one tool"
+gallery:
+  images: []
+story:
+  title: "Building Graft"
+  overview: "Graft is an open-source CMS where your team and your AI agents edit the same content. It lives in your repo as MDX, and people edit it in a browser."
+  when: "2026, ongoing"
+  why: "Every CMS I used was built before AI agents, while code-only setups lock out anyone who doesn't code. I wanted one tool where people and agents work on the same content."
+  outcome: "Graft has 350 commits and 187 test files since June 2026, with SDKs for 10 frameworks. This portfolio runs on it too, including this case study."
+  steps:
+    - name: "For people"
+      heading: "An editor your team can use on day one"
+      body: "Graft Studio ships in the box, so editors change a page in a simple form and save drafts until they commit. Every edit still lands in the repo as a file."
+    - name: "Safe changes"
+      heading: "Every change can be reviewed and undone"
+      body: "Studio shows the exact file diff before anything is committed. The history keeps every version, and any of them can be restored."
+    - name: "For agents"
+      heading: "Agents that fix their own mistakes"
+      body: "Agents read the content model before they write, and every error tells them how to fix it. The same check stops a person's bad edit before visitors see it."
+    - name: "Guardrails"
+      heading: "Nothing gets deleted without a person"
+      body: "An agent can edit all day, but a delete only sends a request that a person approves. An agent can never approve its own request."
+    - name: "Under the hood"
+      heading: "How it's built"
+      body: "Content is MDX in git, checked against one schema and compiled into a SQLite file or your own Postgres. Graft has SDKs for 10 frameworks and about 30 CLI commands."
+  problems:
+    - heading: "Agents could approve their own deletes"
+      problem: "An agent could approve its own delete by putting someone else's name on the decision."
+      solution: "Graft now takes the decider from the verified caller, and graft harden blocks it in the database too."
+    - heading: "Writing a page could run code"
+      problem: "MDX can carry JavaScript, so anyone allowed to edit a page could run code on the server."
+      solution: "Graft now refuses code in content when it's saved, compiled and rendered. All 28 example pages passed unchanged."
+    - heading: "Git stood between editors and their site"
+      problem: "Every edit went through git, so a hosted Studio needed about eleven settings and every publish waited for a rebuild."
+      solution: "Each project now picks git or its database as its one source of truth. Database publishes go live without a rebuild."
+    - heading: "A simple site needed a database"
+      problem: "Graft needed Postgres even for a plain marketing site."
+      solution: "Content now compiles into one SQLite file that ships with the site, with no extra settings."
+  tools: "TypeScript, Zod, MDX, SQLite, Postgres, MCP, and SDKs for 10 frameworks including Astro and Next.js."
+  media:
+    - slot: "hero"
+      frame: "plain"
+      label: "Graft's own site opening Graft Studio and editing its own tagline"
+      src: "graft/live-studio.mp4"
+      webm: "graft/live-studio.webm"
+      poster: "/media/graft/live-studio.webp"
+    - slot: "step"
+      step: 1
+      frame: "plain"
+      label: "Finding a doc in Graft Studio and rewriting its title"
+      src: "graft/edit-in-studio.mp4"
+      webm: "graft/edit-in-studio.webm"
+      poster: "/media/graft/edit-in-studio.webp"
+    - slot: "step"
+      step: 2
+      frame: "plain"
+      label: "Reviewing a change as a file diff, then opening the page history"
+      src: "graft/review-and-undo.mp4"
+      webm: "graft/review-and-undo.webm"
+      poster: "/media/graft/review-and-undo.webp"
+    - slot: "step"
+      step: 3
+      frame: "plain"
+      label: "An agent's write fails with a fix, the agent corrects it, and a bad edit is blocked"
+      src: "graft/agent-fixes-itself.mp4"
+      webm: "graft/agent-fixes-itself.webm"
+      poster: "/media/graft/agent-fixes-itself.webp"
+    - slot: "step"
+      step: 4
+      frame: "plain"
+      label: "An agent asks to delete a page and a person approves it, on desktop and phone"
+      src: "graft/approve-a-delete.mp4"
+      webm: "graft/approve-a-delete.webm"
+      poster: "/media/graft/approve-a-delete.webp"
+order: 1
+---

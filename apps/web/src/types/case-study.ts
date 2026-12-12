@@ -1,3 +1,36 @@
+export interface CaseStoryMedia {
+  frame: "browser" | "phone" | "plain";
+  label: string;
+  poster?: string;
+  slot: "hero" | "steps" | "step";
+  /** With slot `step`: the step the clip sits in, counting from 1. */
+  step?: number;
+  src?: string;
+  webm?: string;
+}
+
+/** The case study as told on the page, in Anderson's own voice. */
+export interface CaseStory {
+  media?: CaseStoryMedia[];
+  /** Where it landed, in a short paragraph. */
+  outcome?: string;
+  overview: string;
+  /** What went wrong along the way, and how it was solved. */
+  problems?: { heading: string; problem: string; solution: string }[];
+  steps: {
+    body: string;
+    heading: string;
+    name: string;
+    weeks?: number;
+    /** How long the step took. Left out when it simply kept going. */
+    when?: string;
+  }[];
+  title: string;
+  tools: string;
+  when: string;
+  why: string;
+}
+
 export interface CaseStudy {
   approach: {
     collaboration: string;
@@ -43,6 +76,7 @@ export interface CaseStudy {
     technologies: string[];
     title: string;
   };
+  story?: CaseStory;
   results: {
     achievements: string[];
     beforeAfter: {

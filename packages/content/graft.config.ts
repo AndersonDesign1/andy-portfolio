@@ -290,6 +290,130 @@ export const caseStudies = defineCollection({
       max: 1000,
       min: 1,
     }),
+    story: field.object({
+      description:
+        "The case study as told on the page, in Anderson's own voice. Optional: studies without it fall back to hero, challenge and results.",
+      fields: {
+        media: field.array({
+          description:
+            "Short looping videos for the page. Slot `hero` sits under the title; `steps` sits beside the timeline; `step` sits inside the step its `step` number names. Leave src empty for a placeholder frame.",
+          maxItems: 8,
+          of: field.object({
+            fields: {
+              frame: field.select({
+                description:
+                  "The device the clip sits in; plain is a 16:9 film with its own stage.",
+                options: ["browser", "phone", "plain"],
+              }),
+              label: field.string({
+                description: "What the clip shows; used as alt text.",
+                maxLength: MAX_LINE_LENGTH,
+              }),
+              poster: optionalPath(
+                "Still frame shown before the clip plays; a bucket key or a public/ path."
+              ),
+              slot: field.select({
+                description:
+                  "Where the clip sits: under the title, beside the timeline, or in one step.",
+                options: ["hero", "steps", "step"],
+              }),
+              step: field.number({
+                description:
+                  "With slot `step`: which step the clip sits in, counting from 1.",
+                int: true,
+                max: 8,
+                min: 1,
+                optional: true,
+              }),
+              src: optionalPath(
+                "MP4 key in the media bucket (welup-digital/hero-v1.mp4) or a path under public/ (/media/welup-hero.mp4)."
+              ),
+              webm: optionalPath("Optional WebM version of the same clip."),
+            },
+          }),
+          optional: true,
+        }),
+        overview: prose("Opening paragraph under the title."),
+        problems: field.array({
+          description:
+            "What went wrong along the way and how it was solved, shown after the steps.",
+          maxItems: 6,
+          of: field.object({
+            fields: {
+              heading: field.string({
+                description: "The problem in a few words.",
+                maxLength: MAX_HEADING_LENGTH,
+              }),
+              problem: field.string({
+                description: "What was wrong and why it mattered.",
+                maxLength: MAX_LINE_LENGTH * 2,
+              }),
+              solution: field.string({
+                description: "What I did about it and what came of it.",
+                maxLength: MAX_LINE_LENGTH * 2,
+              }),
+            },
+          }),
+          optional: true,
+        }),
+        outcome: field.string({
+          description:
+            "Where it landed, as a short plain paragraph of two sentences at most.",
+          maxLength: MAX_LINE_LENGTH * 2,
+          optional: true,
+        }),
+        steps: field.array({
+          description:
+            "How it went, in order. Weeks draw the bar above the steps.",
+          maxItems: 8,
+          of: field.object({
+            fields: {
+              body: field.string({
+                description: "What happened in this step.",
+                maxLength: MAX_LINE_LENGTH * 2,
+              }),
+              heading: field.string({
+                description: "Step headline.",
+                maxLength: MAX_HEADING_LENGTH,
+              }),
+              name: field.string({
+                description: "Short name for the rail, e.g. Audit.",
+                maxLength: MAX_LABEL_LENGTH,
+              }),
+              weeks: field.number({
+                description: "Optional length in weeks, for the bar.",
+                int: true,
+                max: 52,
+                min: 1,
+                optional: true,
+              }),
+              when: field.string({
+                description:
+                  "How long it took, e.g. 2 weeks. Leave it out when the step simply kept going.",
+                maxLength: MAX_LABEL_LENGTH,
+                optional: true,
+              }),
+            },
+          }),
+        }),
+        title: field.string({
+          description: "Page headline, e.g. Rebuilding Welup Digital.",
+          maxLength: MAX_HEADING_LENGTH,
+        }),
+        tools: field.string({
+          description: "One sentence naming the tools.",
+          maxLength: MAX_LINE_LENGTH * 2,
+        }),
+        when: field.string({
+          description: "When it ran, for the meta line.",
+          maxLength: MAX_LABEL_LENGTH,
+        }),
+        why: prose(
+          "Why the work was needed. The first sentence is set in bold."
+        ),
+      },
+      optional: true,
+    }),
     results: field.object({
       description: "Measured outcomes.",
       fields: {
