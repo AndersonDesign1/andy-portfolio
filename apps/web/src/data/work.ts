@@ -135,15 +135,10 @@ export const ARCHIVE_LINES = {
     name: "Aristeia Properties",
     result: "Listings and estates",
   },
-  "craigwal-petroshore": {
-    kind: "Custom company site",
-    name: "Craigwal Petroshore",
-    result: "Services and projects",
-  },
-  "dubiss-forex-academy": {
-    kind: "Site and SEO foundation",
-    name: "Dubiss Forex Academy",
-    result: "A school with 52,000+ traders",
+  "grandheat-garden": {
+    kind: "Hospitality site",
+    name: "Grandheat Garden",
+    result: "Dining, hotel and nightlife in Abuja",
   },
   "new-hampshire-capital": {
     kind: "Finance website",
@@ -155,6 +150,11 @@ export const ARCHIVE_LINES = {
     name: "PromptEarn",
     result: "Google traffic +250%, PageSpeed 45 → 80",
   },
+  "the-africa-creatives-network": {
+    kind: "Community site",
+    name: "The Africa Creatives Network",
+    result: "A home for Nigerian creatives",
+  },
   "the-wealthy-post": {
     kind: "Performance and SEO",
     name: "The Wealthy Post",
@@ -164,6 +164,11 @@ export const ARCHIVE_LINES = {
     kind: "Clean energy site",
     name: "Urabus Renewable Energies",
     result: "Solar, EV and payment plans",
+  },
+  "victor-atenaga": {
+    kind: "Personal brand site",
+    name: "Victor Atenaga",
+    result: "Editorial site for a worship leader",
   },
 } satisfies Record<string, ArchiveLine>;
 
