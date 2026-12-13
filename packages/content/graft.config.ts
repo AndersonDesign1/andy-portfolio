@@ -18,7 +18,8 @@ const MAX_LABEL_LENGTH = 80;
 const MAX_LINE_LENGTH = 200;
 const MAX_PATH_LENGTH = 300;
 const MAX_PROSE_LENGTH = 2000;
-const MAX_SEO_DESCRIPTION_LENGTH = 160;
+/** Social cards cut descriptions past 125 characters; aim for 120 to 125. */
+const MAX_SEO_DESCRIPTION_LENGTH = 125;
 const MAX_SEO_TITLE_LENGTH = 60;
 const MAX_TITLE_LENGTH = 100;
 
@@ -88,12 +89,14 @@ export const posts = defineCollection({
       description: "ISO-8601 publish time (e.g. 2026-01-15T12:00:00.000Z).",
     }),
     seoDescription: field.text({
-      description: "Meta description when different from the excerpt.",
+      description:
+        "Meta and link-preview description when different from the excerpt, 120 to 125 characters.",
       maxLength: MAX_SEO_DESCRIPTION_LENGTH,
       optional: true,
     }),
     seoTitle: field.string({
-      description: "Title used for SEO when different from the headline.",
+      description:
+        "Title for search and link previews when different from the headline, 50 to 60 characters.",
       maxLength: MAX_SEO_TITLE_LENGTH,
       optional: true,
     }),
@@ -289,6 +292,18 @@ export const caseStudies = defineCollection({
       int: true,
       max: 1000,
       min: 1,
+    }),
+    seoDescription: field.text({
+      description:
+        "Meta and link-preview description, 120 to 125 characters. Without it the story overview is used.",
+      maxLength: MAX_SEO_DESCRIPTION_LENGTH,
+      optional: true,
+    }),
+    seoTitle: field.string({
+      description:
+        "Title for search and link previews, 50 to 60 characters. Without it the story title is used.",
+      maxLength: MAX_SEO_TITLE_LENGTH,
+      optional: true,
     }),
     story: field.object({
       description:

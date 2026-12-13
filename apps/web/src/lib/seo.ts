@@ -5,7 +5,11 @@ export type OgVariant =
 
 const baseUrl = "https://www.andersonjoseph.com";
 
-/** Link previews cut titles past about 60 characters. */
+/**
+ * Link-preview checkers want titles of 50 to 60 characters and descriptions
+ * of 120 to 125: search shows up to about 160, but social cards cut past 125.
+ * Every page passes text inside those limits.
+ */
 const MAX_TITLE = 60;
 const SITE_NAME = " | Anderson Joseph";
 
@@ -16,9 +20,15 @@ const withSiteName = (title: string) =>
     ? title
     : `${title}${SITE_NAME}`;
 
+/**
+ * Typographic apostrophes: some preview checkers cut a description at a
+ * straight one and read "Ask Andy's AI" as "Ask Andy".
+ */
+const curly = (text: string) => text.replaceAll("'", "’");
+
 export const buildPageMeta = ({
-  title = "Anderson Joseph | Product Engineer",
-  description = "Anderson Joseph is a product engineer in Nigeria who designs and builds fast web interfaces, full-stack products, and tools for people and AI agents.",
+  title = "Anderson Joseph | Product Engineer for People and AI Agents",
+  description = "Anderson Joseph is a product engineer in Nigeria who designs and builds fast web interfaces, full-stack apps and AI tools.",
   og,
 }: {
   title?: string;
@@ -46,8 +56,8 @@ export const buildPageMeta = ({
 
   return {
     canonical: baseUrl,
-    description,
+    description: curly(description),
     ogImage: ogUrl.toString(),
-    title: withSiteName(title),
+    title: curly(withSiteName(title)),
   };
 };
