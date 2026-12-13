@@ -95,7 +95,10 @@ const useConversation = () => {
       setDraft(combined);
       setError(null);
       requestAnimationFrame(() => inputRef.current?.focus());
-      voice.tidy(combined);
+
+      if (stepRef.current !== "topic") {
+        voice.tidy(combined);
+      }
     },
   });
 

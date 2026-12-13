@@ -18,6 +18,7 @@ import {
   isField,
   isLongAnswer,
   stepIndex,
+  takesVoice,
 } from "@/components/contact-chat/model";
 import type {
   Answers,
@@ -372,7 +373,7 @@ export const Composer = (props: ComposerProps) => {
           value={value}
         />
         <div className="flex shrink-0 items-center gap-2">
-          {long && props.voiceSupported && (
+          {takesVoice(step) && props.voiceSupported && (
             <VoiceButton
               disabled={busy}
               listening={listening}

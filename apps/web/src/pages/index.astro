@@ -43,30 +43,30 @@ const HOME_FEATURED = 3;
     </div>
   </section>
 
-  <section aria-label="What I do" class="sec">
+  <section aria-label="How I work" class="sec">
     <div class="wrap">
       <div class="says field12">
-        <p class="big">Most of my work sits in three places.</p>
+        <h2 class="big">My philosophy for work</h2>
         <div class="prs">
           <div class="pr">
-            <h3>How it feels</h3>
+            <h3>Make it feel obvious</h3>
             <p>
-              Interfaces that feel quick and obvious to use, with the layout, type and
-              motion built in code, not handed off.
+              If people have to stop and think about the interface, it isn't
+              done. I build the layout, type and motion in code, not hand it off.
             </p>
           </div>
           <div class="pr">
-            <h3>What's underneath</h3>
+            <h3>Own what's underneath</h3>
             <p>
-              The product behind the screen, built from the interface down to the
-              data behind it.
+              A good screen needs a solid product behind it, so I build from the
+              interface down to the data.
             </p>
           </div>
           <div class="pr">
-            <h3>Built for AI agents</h3>
+            <h3>Build for agents from day one</h3>
             <p>
-              Structured content, tools and workflows built from the first
-              commit, so both people and AI agents can use what I ship.
+              People and AI agents both use what I ship, so structured content
+              and tools go in from the first commit.
             </p>
           </div>
         </div>
@@ -82,9 +82,9 @@ const HOME_FEATURED = 3;
           <ul>
             {
               WORK_HISTORY.map((item) => (
-                <li>
+                <li class="arow plain">
                   <b>{item.name}</b>
-                  <span class="d">{item.when}</span>
+                  <span class="k tnum">{item.when}</span>
                   <span class="r">{item.note}</span>
                 </li>
               ))

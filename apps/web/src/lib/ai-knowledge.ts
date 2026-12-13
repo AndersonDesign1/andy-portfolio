@@ -161,7 +161,7 @@ export const SITE_PAGES = [
 export const ANDERSON_FACTS = `### Who he is
 Anderson Joseph is a developer who works from Nigeria with teams anywhere. He builds products for people and AI agents: web interfaces, full-stack systems, and tools built for AI agents. He also does SEO and growth work.
 In his words: "I keep things simple and fast." He starts with the problem, says plainly what he's changing and why, and writes code that teams and AI agents can keep building on.
-Most of his work sits in three places: how it feels (interfaces built in code, layout, type and motion included), what's underneath (full-stack systems and the data behind them), and building for AI agents (structured content, tools and workflows from the first commit).
+His philosophy for work has three parts: make it feel obvious (if people have to stop and think about the interface, it isn't done, and he builds layout, type and motion in code), own what's underneath (a good screen needs a solid product behind it, so he builds from the interface down to the data), and build for agents from day one (structured content and tools go in from the first commit).
 
 ### His story
 ${story}

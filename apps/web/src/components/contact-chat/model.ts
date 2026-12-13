@@ -52,6 +52,10 @@ export const isAnswering = (step: Step) => isField(step) || step === "followup";
 export const isLongAnswer = (step: Step) =>
   step === "message" || step === "followup";
 
+/** Steps where the mic sits beside the box: what it's about, and the long answers. */
+export const takesVoice = (step: Step) =>
+  step === "topic" || isLongAnswer(step);
+
 export const firstName = (name: string) => name.trim().split(/\s+/u)[0] ?? "";
 
 const DATES = "and any dates I should know.";
@@ -103,7 +107,7 @@ export const PLACEHOLDERS: Record<Step, string> = {
   name: "Your name",
   review: "",
   sent: "",
-  topic: "Or type what it's about…",
+  topic: "Or type it, or tap the mic and say it…",
 };
 
 export const validate = (field: Field, value: string): string | null => {

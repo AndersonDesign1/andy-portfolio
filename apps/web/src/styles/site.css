@@ -60,6 +60,9 @@
     outline-offset: 3px;
     border-radius: 6px;
   }
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
 
   html {
     scroll-padding-top: calc(var(--header) + 16px);
@@ -518,8 +521,8 @@
   .np[data-state="loading"] {
     opacity: 0;
   }
-  .np[hidden] {
-    display: none;
+  .np[data-state="off"] {
+    visibility: hidden;
   }
   /* album sleeve + peeking grooved vinyl that slides out and spins when playing */
   .np-record {
@@ -774,7 +777,7 @@
   .says {
     row-gap: 36px;
   }
-  .says p.big {
+  .says .big {
     font-size: clamp(26px, 3.6vw, 38px);
     line-height: 1.2;
     letter-spacing: -0.035em;
@@ -805,7 +808,7 @@
     max-width: 34em;
   }
   @media (min-width: 900px) {
-    .says p.big {
+    .says .big {
       grid-column: 1 / 10;
     }
     .says .prs,
@@ -861,10 +864,8 @@
   .list .after {
     margin-top: 28px;
   }
-  @media (min-width: 900px) {
-    .lists .exp {
-      grid-column: 1 / 7;
-    }
+  .list.exp ul {
+    gap: 0;
   }
 
   /* ---------- footer ---------- */
@@ -1111,6 +1112,28 @@
     .arow:hover .arr {
       color: var(--fg);
       transform: translateX(3px);
+    }
+  }
+  .arow.plain {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+  @media (hover: hover) {
+    .arow.plain:hover {
+      background: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .arow.plain {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .arow.plain .k {
+      grid-row: 1;
+      grid-column: 2;
+      color: var(--mute);
+      font-size: 13.5px;
+    }
+    .arow.plain .r {
+      grid-column: 1 / -1;
     }
   }
   @media (max-width: 720px) {
@@ -2262,7 +2285,20 @@
     }
   }
 
-  /* ---------- blog ---------- */
+  /* ---------- blog: one centered column ---------- */
+  .blog .head,
+  .blog .posts {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .blog .head {
+    text-align: center;
+    justify-items: center;
+  }
+  .blog .head h1,
+  .blog .head p {
+    grid-column: 1 / -1;
+  }
   .posts {
     display: grid;
     padding-bottom: 72px;

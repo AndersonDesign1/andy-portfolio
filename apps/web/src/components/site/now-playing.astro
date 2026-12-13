@@ -2,13 +2,14 @@
 /**
  * One quiet piece under the hero: what Anderson is playing on Spotify, or
  * played last. Filled in by scripts/site.ts from /api/spotify/now-playing;
- * stays hidden if Spotify has nothing or fails. Shows the album sleeve with a
+ * keeps its space but stays invisible while loading or if Spotify has
+ * nothing, so the page never jumps when it fills in. Shows the album sleeve with a
  * vinyl record peeking out—tucked in when idle, sliding out and spinning while
  * a song is playing.
  */
 ---
 
-<p class="np" data-now-playing data-state="loading" hidden>
+<p class="np" data-now-playing data-state="loading">
   <a
     aria-label="Open track on Spotify"
     class="np-record"

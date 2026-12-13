@@ -343,7 +343,7 @@ const initNowPlaying = () => {
       const track = (await response.json()) as NowPlaying;
 
       if (!(response.ok && track.name)) {
-        line.hidden = true;
+        line.dataset.state = "off";
         schedule(false);
 
         return;
@@ -387,13 +387,12 @@ const initNowPlaying = () => {
       }
 
       line.toggleAttribute("data-playing", playing);
-      line.hidden = false;
       line.classList.add("in");
       requestAnimationFrame(() => {
         delete line.dataset.state;
       });
     } catch {
-      line.hidden = true;
+      line.dataset.state = "off";
     }
 
     schedule(playing);
