@@ -18,8 +18,7 @@ const MAX_LABEL_LENGTH = 80;
 const MAX_LINE_LENGTH = 200;
 const MAX_PATH_LENGTH = 300;
 const MAX_PROSE_LENGTH = 2000;
-/** Social cards cut descriptions past 125 characters; aim for 120 to 125. */
-const MAX_SEO_DESCRIPTION_LENGTH = 125;
+const MAX_SEO_DESCRIPTION_LENGTH = 125; // Social cards cut past 125; aim for 120 to 125.
 const MAX_SEO_TITLE_LENGTH = 60;
 const MAX_TITLE_LENGTH = 100;
 
