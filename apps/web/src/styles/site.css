@@ -867,6 +867,9 @@
   .list.exp ul {
     gap: 0;
   }
+  .list li.arow .r {
+    grid-column: auto;
+  }
 
   /* ---------- footer ---------- */
   .site-foot {
@@ -1132,7 +1135,7 @@
       color: var(--mute);
       font-size: 13.5px;
     }
-    .arow.plain .r {
+    .list li.arow.plain .r {
       grid-column: 1 / -1;
     }
   }
