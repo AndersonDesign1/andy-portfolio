@@ -5,9 +5,20 @@ export type OgVariant =
 
 const baseUrl = "https://www.andersonjoseph.com";
 
+/** Link previews cut titles past about 60 characters. */
+const MAX_TITLE = 60;
+const SITE_NAME = " | Anderson Joseph";
+
+/** Adds the site name when it fits within a preview's title length. */
+const withSiteName = (title: string) =>
+  title.includes("Anderson Joseph") ||
+  title.length + SITE_NAME.length > MAX_TITLE
+    ? title
+    : `${title}${SITE_NAME}`;
+
 export const buildPageMeta = ({
   title = "Anderson Joseph | Product Engineer",
-  description = "Anderson Joseph builds fast web interfaces, full-stack products, and tools for people and AI agents.",
+  description = "Anderson Joseph is a product engineer in Nigeria who designs and builds fast web interfaces, full-stack products, and tools for people and AI agents.",
   og,
 }: {
   title?: string;
@@ -37,8 +48,6 @@ export const buildPageMeta = ({
     canonical: baseUrl,
     description,
     ogImage: ogUrl.toString(),
-    title: title.includes("Anderson Joseph")
-      ? title
-      : `${title} | Anderson Joseph`,
+    title: withSiteName(title),
   };
 };

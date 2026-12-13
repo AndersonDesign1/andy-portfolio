@@ -146,6 +146,27 @@ export const AiTutorial = ({
     onClose();
   };
 
+  // A click on the dimmed backdrop lands on the dialog itself, since its
+  // content fills the box: close the guide, as Escape does. Keyboard users
+  // already have Escape and the close button.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    const onBackdrop = (event: globalThis.MouseEvent) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    };
+
+    dialog.addEventListener("click", onBackdrop);
+
+    return () => dialog.removeEventListener("click", onBackdrop);
+  }, []);
+
   useEffect(() => {
     const dialog = dialogRef.current;
 
