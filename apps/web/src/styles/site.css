@@ -1256,6 +1256,19 @@
     color: var(--fg);
     font-weight: 540;
   }
+  .chapter p a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--fg) 30%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 200ms var(--ease);
+  }
+  @media (hover: hover) {
+    .chapter p a:hover {
+      text-decoration-color: var(--fg);
+    }
+  }
   .chapter .facts {
     display: flex;
     flex-wrap: wrap;
