@@ -28,7 +28,16 @@ const structuredData = {
 };
 ---
 
-<BaseLayout description={description} keyboardResizes title={title}>
+<BaseLayout
+  description={description}
+  keyboardResizes
+  og={{
+    heading: "Andy’s AI",
+    kind: "page",
+    line: "Ask about Anderson’s work, code and AI agents.",
+  }}
+  title={title}
+>
   <script
     is:inline
     slot="head"

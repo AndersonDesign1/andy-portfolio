@@ -1,5 +1,7 @@
 export type OgVariant =
   | { kind: "home" }
+  /** A short heading and line for the preview image, like the home page's. */
+  | { heading: string; kind: "page"; line: string }
   | { kind: "blog"; title: string }
   | { client?: string; kind: "case-study"; title: string };
 
@@ -49,6 +51,10 @@ export const buildPageMeta = ({
   } else if (og?.kind === "blog") {
     ogUrl.searchParams.set("kind", og.kind);
     ogUrl.searchParams.set("title", og.title);
+  } else if (og?.kind === "page") {
+    // The search title and description are too long for the image to breathe.
+    ogUrl.searchParams.set("title", og.heading);
+    ogUrl.searchParams.set("description", og.line);
   } else {
     ogUrl.searchParams.set("title", title);
     ogUrl.searchParams.set("description", description);
