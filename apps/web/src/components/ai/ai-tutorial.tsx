@@ -156,15 +156,29 @@ export const AiTutorial = ({
       return;
     }
 
-    const onBackdrop = (event: globalThis.MouseEvent) => {
-      if (event.target === dialog) {
-        dialog.close();
-      }
+    // A drag that starts inside the guide and ends on the backdrop, such as
+    // selecting text, must not close it: both ends have to be on the backdrop.
+    let pressedBackdrop = false;
+
+    const onPress = (event: PointerEvent) => {
+      pressedBackdrop = event.target === dialog;
     };
 
+    const onBackdrop = (event: globalThis.MouseEvent) => {
+      if (pressedBackdrop && event.target === dialog) {
+        dialog.close();
+      }
+
+      pressedBackdrop = false;
+    };
+
+    dialog.addEventListener("pointerdown", onPress);
     dialog.addEventListener("click", onBackdrop);
 
-    return () => dialog.removeEventListener("click", onBackdrop);
+    return () => {
+      dialog.removeEventListener("pointerdown", onPress);
+      dialog.removeEventListener("click", onBackdrop);
+    };
   }, []);
 
   useEffect(() => {

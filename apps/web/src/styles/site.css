@@ -512,7 +512,7 @@
   .np {
     position: relative;
   }
-  .np > :not(.np-skel) {
+  .np > :not(.np-skel, .np-record) {
     transition: opacity 400ms var(--ease);
   }
   .np[data-state="loading"] > :not(.np-skel) {
@@ -528,7 +528,8 @@
     opacity: 0;
     transition: opacity 300ms var(--ease);
   }
-  .np[data-state="loading"] .np-skel {
+  /* Only once the script runs, so the blocks never pulse without it. */
+  .np[data-np-js][data-state="loading"] .np-skel {
     opacity: 1;
   }
   .np-skel i {
@@ -576,7 +577,9 @@
     width: 86px;
     height: 60px;
     display: block;
-    transition: width 500ms var(--ease);
+    transition:
+      width 500ms var(--ease),
+      opacity 400ms var(--ease);
   }
   .np[data-playing] .np-record {
     width: 96px;
