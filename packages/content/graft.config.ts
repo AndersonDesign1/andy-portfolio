@@ -296,7 +296,7 @@ export const caseStudies = defineCollection({
       fields: {
         media: field.array({
           description:
-            "Short looping videos for the page. Slot `hero` sits under the title; `steps` sits beside the timeline; `step` sits inside the step its `step` number names. Leave src empty for a placeholder frame.",
+            "Short looping videos for the page. Slot `hero` sits under the brief; `steps` sits at the end of the last step; `step` sits inside the step its `step` number names. With no src, the poster shows instead, or nothing.",
           maxItems: 8,
           of: field.object({
             fields: {
@@ -314,7 +314,7 @@ export const caseStudies = defineCollection({
               ),
               slot: field.select({
                 description:
-                  "Where the clip sits: under the title, beside the timeline, or in one step.",
+                  "Where the clip sits: under the brief, after the last step, or in one step.",
                 options: ["hero", "steps", "step"],
               }),
               step: field.number({
@@ -379,13 +379,6 @@ export const caseStudies = defineCollection({
               name: field.string({
                 description: "Short name for the rail, e.g. Audit.",
                 maxLength: MAX_LABEL_LENGTH,
-              }),
-              weeks: field.number({
-                description: "Optional length in weeks, for the bar.",
-                int: true,
-                max: 52,
-                min: 1,
-                optional: true,
               }),
               when: field.string({
                 description:

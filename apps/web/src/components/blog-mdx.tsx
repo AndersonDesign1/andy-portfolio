@@ -2,8 +2,9 @@ import type { JSX } from "react";
 
 /**
  * Overrides for blog MDX. Styling lives in `.prose` (styles/site.css); these
- * only change behaviour: links leaving the site open in a new tab, pictures
- * load lazily, and code blocks get the class that picks the Shiki theme.
+ * only change behaviour: a `#` heading becomes an h2 (the page title is the
+ * h1), links leaving the site open in a new tab, pictures load lazily, and
+ * code blocks get the class that picks the Shiki theme.
  */
 export const blogMdxComponents = {
   a: ({ children, href, ...props }: JSX.IntrinsicElements["a"]): JSX.Element =>
@@ -16,6 +17,9 @@ export const blogMdxComponents = {
         {children}
       </a>
     ),
+  h1: ({ children, ...props }: JSX.IntrinsicElements["h1"]): JSX.Element => (
+    <h2 {...props}>{children}</h2>
+  ),
   img: ({ alt, src }: JSX.IntrinsicElements["img"]): JSX.Element => (
     <img
       alt={alt ?? ""}

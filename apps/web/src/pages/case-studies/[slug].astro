@@ -74,7 +74,12 @@ const liveHost = live?.hostname.replace(/^www\./u, "");
 // then gets the next picture, and whatever is left joins the end.
 const opener = cardImage ?? heroFallback;
 const stepFigures = story.steps.map((_, stepIndex) => galleryImages[stepIndex + 1]);
-const shown = new Set(stepFigures.filter(Boolean).map((image) => image?.src));
+
+const shown = new Set([
+  opener?.src,
+  ...stepFigures.filter(Boolean).map((image) => image?.src),
+]);
+
 const morePictures = galleryImages.filter((image) => !shown.has(image.src));
 
 const pad = (value: number) => String(value).padStart(2, "0");

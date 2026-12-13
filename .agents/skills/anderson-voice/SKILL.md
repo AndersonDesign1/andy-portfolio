@@ -13,7 +13,7 @@ Use this skill whenever writing or revising copy for Anderson Joseph's portfolio
 
 ## Identity & Audience
 
-- **Who Anderson is:** A product engineer working from Nigeria with teams anywhere. He builds web interfaces, full-stack products, and tools built for AI agents (like Graft and Andy's AI), plus open-source utilities like Smol.
+- **Who Anderson is:** A product engineer working from Nigeria with teams anywhere. He builds web interfaces, full-stack products, and tools built for AI agents (like Graft), plus open-source utilities like Smol. Andy's AI is different: an assistant on the site that answers visitors' questions about his work.
 - **Who is reading:** A mix of founders/clients, hiring teams, and fellow builders skimming quickly.
 - **The goal:** Short, plain, real mini-stories. Readers should skim effortlessly, picture what happened, and hear an actual person.
 
@@ -22,7 +22,7 @@ Use this skill whenever writing or revising copy for Anderson Joseph's portfolio
 1. **Keep it tiny and skimmable.** Prefer 1 to 2 short sentences per block. If a reader has to slow down to parse a paragraph, cut it in half.
 2. **Use plain, everyday words.** Write like you talk. Skip corporate or technical filler ("crawlability", "bottleneck", "underperforming", "stakeholders", "turning point", "seamless").
 3. **Refer to clients by brand name.** Never refer to a client or founder as "she", "he", "her", or "his". Always use the brand name (`Tare Gems`, `MykroGrid`, `Welup Digital`, `PromptEarn`, `Flik`).
-4. **Lead with outcomes, not tech stacks.** Focus on what was broken, what Anderson built, and what changed—never list framework/library stacks that box him into one toolset.
+4. **Lead with outcomes, not tech stacks.** Focus on what was broken, what Anderson built, and what changed. Don't list framework or library stacks in the story. The one exception is a case study's required `story.tools` line, shown under "Built with", which names the main tools in one sentence.
 5. **Show what changed, briefly.** Give the real before and after in plain terms (e.g., WhatsApp DMs to automatic checkout; an old site getting DDoSed to a fast rebuild).
 6. **No em dashes (`—`) or en dashes (`–`) in prose.** Use periods, commas, or colons instead. (Date ranges like `2021 – now` are fine.)
 7. **Cut AI writing tells (from `blader/humanizer`):**
@@ -31,7 +31,7 @@ Use this skill whenever writing or revising copy for Anderson Joseph's portfolio
    - **No staged run-ups or dramatic one-line closers.** Cut lines that announce a point or repeat what the sentence before already showed.
    - **No generic aphorisms** ("Launch day isn't the finish line", "feel right in the hand", "with the same care at both ends").
    - **No repeated slogans across pages.** Home, About, Footer, and Contact should each say one simple, distinct thing.
-8. **Keep pronouns consistent.** First person ("I", "my") on the site; third person only in `<meta>` tags and `ASK_SUGGESTIONS`.
+8. **Keep pronouns consistent.** First person ("I", "my") on the site; third person only in `<meta>` tags and the Ask prompts (`ASK_SUGGESTIONS` and `ASK_TYPED`).
 
 ## Length Targets
 

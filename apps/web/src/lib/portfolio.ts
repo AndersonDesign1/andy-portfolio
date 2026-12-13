@@ -1,4 +1,4 @@
-import type { CaseStory, CaseStudy } from "@/types/case-study";
+import type { CaseStory, CaseStoryMedia, CaseStudy } from "@/types/case-study";
 import type { Project } from "@/types/project";
 
 interface ProjectDocument {
@@ -15,9 +15,20 @@ interface ProjectDocument {
   slug: string;
 }
 
-interface CaseStudyData extends CaseStudy {
+/** A clip as Graft stores it, where a `step` clip's number is optional. */
+type StoryMediaInput = Omit<CaseStoryMedia, "slot" | "step"> & {
+  slot: CaseStoryMedia["slot"];
+  step?: number;
+};
+
+interface CaseStudyData extends Omit<CaseStudy, "story"> {
   order: number;
+  story?: Omit<CaseStory, "media"> & { media?: StoryMediaInput[] };
 }
+
+/** A `step` clip without its step number has nowhere to go on the page. */
+const isPlaced = (entry: StoryMediaInput): entry is CaseStoryMedia =>
+  entry.slot !== "step" || entry.step !== undefined;
 
 export const toProject = (document: ProjectDocument): Project => ({
   description: document.data.description,
@@ -38,7 +49,10 @@ export const toCaseStudy = ({ data }: { data: CaseStudyData }): CaseStudy => ({
   goals: data.goals,
   hero: data.hero,
   results: data.results,
-  story: data.story,
+  story: data.story && {
+    ...data.story,
+    media: data.story.media?.filter(isPlaced),
+  },
 });
 
 export const compareOrder = (
@@ -53,7 +67,8 @@ const listSentence = (items: string[]) =>
 
 /**
  * The story told on the page. Studies written before `story` existed get one
- * built from their hero, challenge and results, so the template never breaks.
+ * built from their hero, challenge and approach phases, so the template never
+ * breaks.
  */
 export const storyOf = (study: CaseStudy): CaseStory =>
   study.story ?? {

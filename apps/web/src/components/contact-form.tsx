@@ -50,6 +50,7 @@ const useConversation = () => {
   const [notes, setNotes] = useState<SentNote[]>([]);
   // My one-line reply to their message, said before I ask their name.
   const [ack, setAck] = useState("");
+  const ackRequest = useRef(0);
   // A voice note is being transcribed and read before it shows as text.
   const [voicePending, setVoicePending] = useState(false);
   // An earlier answer being changed in place; the rest of the chat stays.
@@ -248,13 +249,17 @@ const useConversation = () => {
 
   /** Asks for a fresh one-line reply to a changed message; keeps the old one if it fails. */
   const refreshAck = async (message: string) => {
+    ackRequest.current += 1;
+    const request = ackRequest.current;
+
     const { reply } = await requestAssist({
       text: message,
       tidy: false,
       topic: answers.topic,
     });
 
-    if (reply) {
+    // A later edit's reply wins, even when this one resolves after it.
+    if (reply && request === ackRequest.current) {
       setAck(reply);
     }
   };
@@ -603,9 +608,14 @@ const ContactForm = () => {
 
   const { hint, hintAction, voiceBusy } = composerExtras(chat, composerStep);
 
+  const busy = pending || typing || chat.voice.tidying || voiceBusy;
+
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    chat.handleSubmitDraft();
+
+    if (!busy) {
+      chat.handleSubmitDraft();
+    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -615,7 +625,10 @@ const ContactForm = () => {
       !event.nativeEvent.isComposing
     ) {
       event.preventDefault();
-      chat.handleSubmitDraft();
+
+      if (!busy) {
+        chat.handleSubmitDraft();
+      }
     }
   };
 
@@ -676,7 +689,7 @@ const ContactForm = () => {
             onChange={chat.handleDraftChange}
             onKeyDown={handleKeyDown}
             onToggleVoice={() => dictation.toggle()}
-            pending={pending || chat.voice.tidying || voiceBusy || typing}
+            pending={busy}
             step={composerStep}
             transcribing={dictation.transcribing}
             value={chat.draft}

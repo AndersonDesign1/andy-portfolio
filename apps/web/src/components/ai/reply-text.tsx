@@ -21,8 +21,10 @@ const SHIKI_THEMES: [typeof codeThemeLight, typeof codeThemeDark] = [
   codeThemeDark,
 ];
 
-const isSitePath = (href: string) =>
-  href.startsWith("/") && !href.startsWith("//");
+/** A path on this site: one "/" not followed by "/", "\\" or whitespace, which browsers would read as another host. */
+const SITE_PATH = /^\/(?![/\\\s])/u;
+
+const isSitePath = (href: string) => href === "/" || SITE_PATH.test(href);
 
 /**
  * Links in a reply: pages on this site open in the same tab (the chat is
@@ -43,7 +45,7 @@ const ReplyLink = ({
 
   return (
     <a
-      className={rest.className}
+      {...rest}
       data-streamdown="link"
       href={href}
       rel={external ? "noopener noreferrer" : undefined}

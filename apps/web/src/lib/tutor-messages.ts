@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const MAX_MESSAGE_CHARS = 2000;
+import { MAX_MESSAGE_CHARS } from "@/lib/message-limit";
 
 /** Tutor replies are capped at 1,500 output tokens; this leaves room for code-heavy answers. */
 export const MAX_REPLY_CHARS = 12_000;

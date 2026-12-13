@@ -39,6 +39,8 @@ export const EMPTY_ANSWERS: Answers = {
 
 export const MIN_MESSAGE = 10;
 export const MAX_MESSAGE = 5000;
+export const MAX_NAME = 100;
+export const MAX_TOPIC = 200;
 
 /** How long my "typing" dots show before a new question appears. */
 export const TYPING_MS = 520;

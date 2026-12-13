@@ -1,13 +1,21 @@
-export interface CaseStoryMedia {
+interface CaseStoryMediaBase {
   frame: "browser" | "phone" | "plain";
   label: string;
   poster?: string;
-  slot: "hero" | "steps" | "step";
-  /** With slot `step`: the step the clip sits in, counting from 1. */
-  step?: number;
   src?: string;
   webm?: string;
 }
+
+/** A clip under the brief, after the last step, or inside one step (which then needs its number). */
+export type CaseStoryMedia = CaseStoryMediaBase &
+  (
+    | { slot: "hero" | "steps"; step?: number }
+    | {
+        slot: "step";
+        /** The step the clip sits in, counting from 1. */
+        step: number;
+      }
+  );
 
 /** The case study as told on the page, in Anderson's own voice. */
 export interface CaseStory {
@@ -21,7 +29,6 @@ export interface CaseStory {
     body: string;
     heading: string;
     name: string;
-    weeks?: number;
     /** How long the step took. Left out when it simply kept going. */
     when?: string;
   }[];

@@ -2,7 +2,7 @@
 
 import { useRef, useState, useSyncExternalStore } from "react";
 
-import { MAX_CHARS } from "@/components/ai/chat-limits";
+import { MAX_MESSAGE_CHARS as MAX_CHARS } from "@/lib/message-limit";
 
 const noSubscribe = () => () => {
   // The address only changes through this hook, so there's nothing to watch.

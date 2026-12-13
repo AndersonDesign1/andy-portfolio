@@ -69,7 +69,7 @@ const INSTRUCTION = `This audio is a visitor speaking a question to the AI assis
 
 Write down what they said, as a clean, readable message:
 - Keep their words, their meaning and their language. Never answer the question, add facts or change what they're asking.
-- Drop filler sounds and words (um, uh, er, like, you know, I mean), false starts, stutters and repeated words, and fix the punctuation.
+- Drop filler sounds and words (um, uh, er, you know, I mean), false starts, stutters and repeated words, and fix the punctuation.
 - When a word sounds like one of these names, write the name exactly as spelled here: ${VOCABULARY}. For example "PDF octopus" or "PDF opus" is PDFoctopus, "well up digital" is Welup Digital, and "graph" meaning his CMS is Graft.
 - Never guess or invent words you didn't hear.
 

@@ -21,7 +21,7 @@ A **Cloudflare Worker with Static Assets** (not Pages). Prerendered pages and `/
 
 **Build variables** (Settings > Build > Variables and secrets):
 
-- `BUN_VERSION` = `1.4.0`
+- `BUN_VERSION` = `1.4.5`
 - `NODE_VERSION` = `22`
 - `DEPLOY_TARGET` = `cloudflare` (already in the build command; harmless to set too)
 
@@ -89,11 +89,7 @@ Branch previews can also live on your own domain, at `<branch>.preview.andersonj
 
 Preview builds add `noindex` to every page (the build sees `WORKERS_CI_BRANCH`), so shared links don't end up in search. Previews are public; put Cloudflare Access in front if they need a sign-in.
 
-## Before the redesign goes live
+## Media and email
 
-The live site already runs on this Worker from `master`, so going live is a merge. Before merging:
-
-1. **Media:** the case study clips are in `andy-portfolio-media` as `<study>/hero-v1.webm`, served from `https://media.andersonjoseph.com`. `PUBLIC_MEDIA_URL` is set for production builds as well as previews. The dashboard upload sets no cache header, so a Cache Rule on `media.andersonjoseph.com` caches the clips at the edge for 30 days (errors aren't cached) and tells browsers to keep them for 4 hours. Done.
-2. **Contact email:** the form sends two emails per first message (mine, and a short "I've seen your message" note to the sender), both from `contact@andersonjoseph.com` through the Resend keys production already has.
-3. **Merge:** mark PR #63 ready for review and merge it into `master`. Workers Builds deploys `master` to `andersonjoseph.com`; the preview's `noindex` drops off by itself on `master`.
-4. **After:** open the live site on a phone and a laptop, play one case study clip, and send one real message through the contact chat to check both emails arrive.
+- **Media:** case study clips live in the `andy-portfolio-media` R2 bucket as `<study>/hero-v1.webm`, served from `https://media.andersonjoseph.com`. `PUBLIC_MEDIA_URL` is set for production and preview builds. A Cache Rule on that host caches clips at the edge for 30 days (errors aren't cached) and tells browsers to keep them for 4 hours, since dashboard uploads set no cache header.
+- **Contact email:** a first message sends two emails through Resend from `contact@andersonjoseph.com`: mine, and a short "I've seen your message" note to the sender. Sends are limited per visitor (3 a minute, 10 an hour) and the note to the sender goes at most once an hour per address, using the same database as the AI chat's limits.

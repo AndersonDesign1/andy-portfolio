@@ -102,7 +102,23 @@ const textSteps: Step[] = [
     short: "Type",
     title: "Type your question",
   },
-  voiceSteps[2] ?? { art: null, body: "", short: "Share", title: "" },
+  {
+    art: (
+      <ArtFrame>
+        <div className="flex flex-col items-center gap-2">
+          <span className="inline-grid size-12 place-items-center rounded-full bg-[var(--raised)] text-[var(--fg)] shadow-sm">
+            <HugeiconsIcon icon={Share08Icon} size={22} />
+          </span>
+          <span className="text-xs font-medium text-[var(--mute)]">
+            24h link
+          </span>
+        </div>
+      </ArtFrame>
+    ),
+    body: "Share creates a 24-hour link to your chat, and your session stays on this device for an hour.",
+    short: "Share",
+    title: "Share your chat",
+  },
 ];
 
 /**

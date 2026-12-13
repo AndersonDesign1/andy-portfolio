@@ -36,6 +36,7 @@ const morphName = (href: string) => {
     items.map((work, index) => (
       <li>
         <a
+          aria-label={`${work.name}: ${work.go}`}
           class="proj-tile"
           href={work.href}
           rel={external(work.href) ? "noopener" : undefined}

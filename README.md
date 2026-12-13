@@ -13,7 +13,7 @@ Personal portfolio and blog. Bun + Turbo monorepo with **two site versions** and
 
 ## Tech stack
 
-- **Monorepo**: [Turbo](https://turbo.build/) + [Bun](https://bun.sh/) `1.4.0`
+- **Monorepo**: [Turbo](https://turbo.build/) + [Bun](https://bun.sh/) `1.4.5`
 - **Web (live)**: [Astro 7](https://astro.build/) + React islands + `@astrojs/vercel`
 - **Web (archive)**: [Next.js 16.4](https://nextjs.org/) — workspace, local only
 - **CMS**: [Graft](https://graft.page) static index in `packages/content` (`content/{posts,projects,case-studies}/`)

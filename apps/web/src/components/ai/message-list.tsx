@@ -20,7 +20,7 @@ export const Message = ({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] rounded-2xl rounded-br-[5px] bg-[var(--surface)] px-4 py-3 leading-relaxed whitespace-pre-wrap text-[var(--fg)]">
+        <p className="max-w-[85%] rounded-2xl rounded-br-[5px] bg-[var(--surface)] px-4 py-3 leading-relaxed whitespace-pre-wrap text-[var(--fg)] shadow-[inset_0_0_0_1px_rgb(128_128_128/0.18)]">
           {message.content}
         </p>
       </div>

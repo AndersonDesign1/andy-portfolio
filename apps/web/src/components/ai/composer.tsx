@@ -10,7 +10,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { KeyboardEvent, Ref, SubmitEvent } from "react";
 
-import { MAX_CHARS } from "@/components/ai/chat-limits";
+import { MAX_MESSAGE_CHARS as MAX_CHARS } from "@/lib/message-limit";
 import { cn } from "@/lib/utils";
 
 interface ComposerProps {

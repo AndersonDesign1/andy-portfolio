@@ -1,19 +1,20 @@
 # Case study video slots
 
-The case study pages have four places for short looping clips. Until a clip
-is added, preview builds show a hatched frame with the size it wants, and
-production shows the study's hero image instead.
+The case study pages have places for short looping clips. Until a clip is
+added, the slot shows its still (the site-hosted fallback or the clip's
+poster) instead, or nothing when it has neither.
 
-## The four slots
+## The slots
 
 | Study         | Slot    | Frame   | What it shows                                   |
 | ------------- | ------- | ------- | ----------------------------------------------- |
-| Welup Digital | `hero`  | browser | Scrolling the rebuilt Welup Digital site        |
+| Welup Digital | `hero`  | plain   | Scrolling the rebuilt Welup Digital site        |
 | Welup Digital | `steps` | phone   | Editing a Welup landing page in Sanity          |
 | PromptEarn    | `hero`  | browser | PromptEarn's pages loading after the speed work |
 | PromptEarn    | `steps` | browser | Rankings and traffic climbing in Search Console |
 
-`hero` sits under the title. `steps` sits beside the timeline.
+`hero` sits under the brief. `steps` sits at the end of the last step. `step`
+sits inside the step its `step` number names.
 
 ## Sizes and formats
 
@@ -89,13 +90,12 @@ showing its still, so a missing setting never shows a broken player.
 
 `label` is the clip's alt text, so describe what it shows. `frame` is
 `browser` or `phone` for a screen-only loop drawn inside a CSS device, or
-`plain` for a 16:9 film that brings its own stage (the case study films are
+`plain` for a 16:9 film that brings its own stage (the Welup Digital hero is
 plain). A path with a leading slash (`/media/clip.mp4`) still loads from
 `apps/web/public/`.
 
-The hero clip loads straight away (`preload="auto"`), the page preconnects to
-the media host and fetches the hero poster first. Other slots load metadata
-only until they scroll into view.
+Every clip loads metadata only (`preload="metadata"`) until it plays; the still
+underneath shows while it loads.
 
 ## Uploading from Graft
 

@@ -7,8 +7,7 @@ export const EmptyState = () => (
       Ask Andy&apos;s AI
     </h1>
     <p className="mx-auto max-w-md text-[17px] leading-relaxed text-[var(--fg-2)]">
-      Ask about my work, products, code, or AI agents. Hold the orb to talk, or
-      type below.
+      Ask about my work, products, code, or AI agents.
     </p>
   </div>
 );

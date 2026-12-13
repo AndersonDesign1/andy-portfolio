@@ -1,6 +1,6 @@
-// Pinned to @vercel/og 0.11.x: 1.x bundles a harfbuzz build that calls
-// `require("fs")` from ESM, so under Node the stream dies after the headers
-// and crawlers receive a 0-byte PNG.
+// @vercel/og 1.x: its harfbuzz build calls `require("fs")` from ESM, which
+// breaks under Node, but the site now runs on Cloudflare Workers, where the
+// image renders. Pin back to 0.11.x before deploying this route on Node.
 import { ImageResponse } from "@vercel/og";
 import type { APIRoute } from "astro";
 import { createElement } from "react";

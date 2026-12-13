@@ -12,7 +12,7 @@ export const prerender = true;
 const documents = await getGraft().listContent("projects");
 const projects = documents.map(toProject).toSorted(compareOrder);
 
-// Everything that isn't featured up top, with a line from data/work.ts.
+// The other projects I chose to list: those with a line in data/work.ts.
 const archive = projects.flatMap((project) => {
   const line = archiveLineFor(project.slug);
 

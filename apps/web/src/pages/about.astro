@@ -43,7 +43,7 @@ export const prerender = true;
         {
           chapters.map((chapter) => (
             <section class="chapter" data-year={chapter.year}>
-              <h2>{chapter.heading}</h2>
+              <h2><span class="sr-only">{chapter.year}: </span>{chapter.heading}</h2>
               <p set:html={chapter.body} />
               {chapter.facts.length > 0 && (
                 <div class="facts">

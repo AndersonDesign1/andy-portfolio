@@ -11,6 +11,8 @@ import {
   EDIT_LABELS,
   FIELDS,
   MAX_MESSAGE,
+  MAX_NAME,
+  MAX_TOPIC,
   PLACEHOLDERS,
   QUESTIONS,
   TOPICS,
@@ -294,7 +296,7 @@ const VoiceButton = ({
   onToggle: () => void;
 }) => (
   <button
-    aria-label={listening ? "Stop recording" : "Record a voice message"}
+    aria-label="Voice message"
     aria-pressed={listening}
     className={cn(
       "inline-grid size-10 place-items-center rounded-full",
@@ -315,6 +317,22 @@ const VoiceButton = ({
     />
   </button>
 );
+
+const maxLengthFor = (step: Step) => {
+  if (isLongAnswer(step)) {
+    return MAX_MESSAGE;
+  }
+
+  if (step === "name") {
+    return MAX_NAME;
+  }
+
+  if (step === "topic") {
+    return MAX_TOPIC;
+  }
+
+  return 254;
+};
 
 const autoCompleteFor = (step: Step) =>
   step === "name" || step === "email" ? step : "off";
@@ -340,13 +358,55 @@ export interface ComposerProps {
   voiceSupported: boolean;
 }
 
+const HintLine = ({
+  action,
+  error,
+  hint,
+  id,
+}: {
+  action?: { label: string; onClick: () => void };
+  error: boolean;
+  hint: string;
+  id: string;
+}) => {
+  const handleAction = action?.onClick;
+
+  return (
+    <p
+      className={cn(
+        "px-1 text-[13.5px]",
+        error ? "text-[var(--fg)]" : "text-[var(--mute)]"
+      )}
+      id={id}
+      role={error ? "alert" : undefined}
+    >
+      {hint}
+      {action && (
+        <>
+          {" "}
+          <button
+            className="font-medium text-[var(--fg)] underline decoration-from-font underline-offset-2"
+            onClick={handleAction}
+            type="button"
+          >
+            {action.label.toLowerCase()}
+          </button>
+          .
+        </>
+      )}
+    </p>
+  );
+};
+
 export const Composer = (props: ComposerProps) => {
   const { error, hint, hintAction, id, inputRef, listening, step, value } =
     props;
 
-  const handleHintAction = hintAction?.onClick;
   const long = isLongAnswer(step);
   const busy = props.pending || props.transcribing;
+
+  const showHintAction =
+    hintAction && !error && !listening && !props.transcribing;
 
   return (
     <div className="grid gap-2">
@@ -363,7 +423,7 @@ export const Composer = (props: ComposerProps) => {
           enterKeyHint={long ? "enter" : "send"}
           id={`${id}-composer`}
           inputMode={step === "email" ? "email" : "text"}
-          maxLength={long ? MAX_MESSAGE : 254}
+          maxLength={maxLengthFor(step)}
           onChange={(event) => props.onChange(event.target.value)}
           onKeyDown={props.onKeyDown}
           placeholder={listening ? "Listening…" : PLACEHOLDERS[step]}
@@ -394,29 +454,12 @@ export const Composer = (props: ComposerProps) => {
         </div>
       </div>
       {hint && (
-        <p
-          className={cn(
-            "px-1 text-[13.5px]",
-            error ? "text-[var(--fg)]" : "text-[var(--mute)]"
-          )}
+        <HintLine
+          action={showHintAction ? hintAction : undefined}
+          error={error}
+          hint={hint}
           id={`${id}-hint`}
-          role={error ? "alert" : undefined}
-        >
-          {hint}
-          {hintAction && (
-            <>
-              {" "}
-              <button
-                className="font-medium text-[var(--fg)] underline decoration-from-font underline-offset-2"
-                onClick={handleHintAction}
-                type="button"
-              >
-                {hintAction.label.toLowerCase()}
-              </button>
-              .
-            </>
-          )}
-        </p>
+        />
       )}
     </div>
   );

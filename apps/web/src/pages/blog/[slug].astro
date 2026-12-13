@@ -8,12 +8,26 @@ import { getGraft } from "../../lib/graft";
 
 export const prerender = true;
 
+/**
+ * Sorts the posts once, newest first, and hands each page the post to read
+ * next: the one after it, or the newest when it is the last.
+ */
 export const getStaticPaths = async () => {
-  const posts = await getGraft().listContent("posts");
+  const all = await getGraft().listContent("posts");
 
-  return posts.map((post) => ({
-    params: { slug: post.slug },
-  }));
+  const posts = all.toSorted(
+    (left, right) =>
+      Date.parse(right.data.publishedAt) - Date.parse(left.data.publishedAt)
+  );
+
+  return posts.map((post, index) => {
+    const next = posts.length > 1 ? posts[(index + 1) % posts.length] : undefined;
+
+    return {
+      params: { slug: post.slug },
+      props: { next: next && { slug: next.slug, title: next.data.title } },
+    };
+  });
 };
 
 const WORDS_PER_MINUTE = 230;
@@ -44,16 +58,7 @@ const displayDate = new Date(publishedAt).toLocaleDateString("en-US", {
 const words = (entry.body ?? "").split(/\s+/u).filter(Boolean).length;
 const minutes = Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 
-// The next post to read: the one after this, or the newest when this is the last.
-const allPosts = await graft.listContent("posts");
-
-const others = allPosts.toSorted(
-  (left, right) =>
-    Date.parse(right.data.publishedAt) - Date.parse(left.data.publishedAt)
-);
-
-const at = others.findIndex((other) => other.slug === slug);
-const next = others.length > 1 ? others[(at + 1) % others.length] : undefined;
+const { next } = Astro.props;
 ---
 
 <BaseLayout
@@ -96,7 +101,7 @@ const next = others.length > 1 ? others[(at + 1) % others.length] : undefined;
         <a class="cs-next" href={`/blog/${next.slug}`}>
           <span class="small">Read next</span>
           <b>
-            {next.data.title}
+            {next.title}
             <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
           </b>
         </a>

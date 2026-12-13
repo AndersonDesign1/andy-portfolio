@@ -15,6 +15,13 @@ export const RATE_LIMITS = [
   { max: 60, name: "hour", seconds: 3600 },
 ] as const;
 
+/** One limit window; the longest must fit inside the 2-hour prune. */
+export interface RateLimitWindow {
+  max: number;
+  name: string;
+  seconds: number;
+}
+
 const RATE_LIMIT_TABLE_SQL = `CREATE TABLE IF NOT EXISTS tutor_rate_limit (
   visitor text NOT NULL,
   window_name text NOT NULL,
@@ -134,7 +141,8 @@ const withRetry = async <T>(operation: () => Promise<T>): Promise<T> => {
  */
 export const checkRateLimit = async (
   store: PostgresBudgetStore,
-  visitor: string
+  visitor: string,
+  limits: readonly RateLimitWindow[] = RATE_LIMITS
 ): Promise<RateLimitResult> => {
   const { sql } = store;
   await withRetry(() => ensureTable(store));
@@ -151,7 +159,7 @@ export const checkRateLimit = async (
     }
   }
 
-  const windows = RATE_LIMITS.map((limit) => {
+  const windows = limits.map((limit) => {
     const windowMs = limit.seconds * 1000;
     const start = Math.floor(now / windowMs) * windowMs;
 

@@ -17,8 +17,8 @@ export const prerender = false;
  * text. Claude Haiku on the Neon AI Gateway does it for a fraction of a cent;
  * GPT-6 Luna is the fallback. Each call reserves its worst-case cost against
  * the same monthly Neon cap as the tutor and transcription, and counts
- * against its own per-visitor limits. The page has plain fallbacks for every
- * failure, so the chat never waits on this.
+ * against its own per-visitor limits. If every model fails, the page falls
+ * back to the visitor's own words and a plain reply.
  */
 const MODELS = ["claude-haiku-5-5", "gpt-6-luna"];
 
@@ -127,6 +127,11 @@ const callModel = async (
   gateway: Gateway,
   signal: AbortSignal
 ): Promise<Attempt> => {
+  // Aborted before it was sent: nothing can have been billed.
+  if (signal.aborted) {
+    return { billed: false };
+  }
+
   try {
     const response = await fetch(
       `${gateway.baseUrl.replace(/\/+$/u, "")}/v1/chat/completions`,
@@ -181,7 +186,9 @@ const callModel = async (
       console.error(`[contact-assist] ${model} errored`, error);
     }
 
-    return { billed: !signal.aborted };
+    // The request was already sent, so it may have been billed even if the
+    // visitor left or it timed out: count it against the cap.
+    return { billed: true };
   }
 };
 

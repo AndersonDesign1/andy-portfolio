@@ -69,6 +69,9 @@ export const useVoiceTidy = ({
   const latest = useRef(0);
 
   const tidy = async (text: string) => {
+    // Each call is a new dictation, so the last one's raw words no longer apply.
+    setSpoken(null);
+
     if (text.split(/\s+/u).length < MIN_WORDS_TO_TIDY) {
       return;
     }

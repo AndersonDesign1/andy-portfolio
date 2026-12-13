@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import { AiTutorial } from "@/components/ai/ai-tutorial";
-import { MAX_CHARS } from "@/components/ai/chat-limits";
 import { markGuideSeen, useGuideSeen } from "@/components/ai/chat-storage";
 import { Composer } from "@/components/ai/composer";
 import { ConversationDrawer } from "@/components/ai/conversation-drawer";
@@ -19,6 +18,7 @@ import { useOrbPress } from "@/components/ai/use-orb-press";
 import { useUrlQuestion } from "@/components/ai/use-url-question";
 import { VoiceStatus } from "@/components/ai/voice-status";
 import type { VoicePhase } from "@/components/ai/voice-status";
+import { MAX_MESSAGE_CHARS as MAX_CHARS } from "@/lib/message-limit";
 import { cn } from "@/lib/utils";
 
 const ORB_STATE: Record<VoicePhase, OrbState> = {
@@ -203,7 +203,35 @@ export const AiChat = () => {
   const openComposer = () => setTyping(true);
 
   return (
-    <section className="mx-auto flex h-[calc(100dvh-64px-env(safe-area-inset-top))] w-full max-w-screen-md flex-col items-center gap-3 px-4 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 md:gap-4 md:px-12 md:pb-4">
+    <section className="mx-auto flex h-[calc(100dvh-var(--header)-env(safe-area-inset-top))] w-full max-w-screen-md flex-col items-center gap-3 px-4 pt-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 md:gap-4 md:px-12 md:pb-4">
+      <div
+        className={cn(
+          "order-1 flex min-h-0 w-full flex-1 flex-col items-center",
+          empty && "justify-center gap-6"
+        )}
+      >
+        {empty ? (
+          <>
+            <EmptyState />
+            {!showComposer && (
+              <WideActions
+                onHelp={openTutorial}
+                onType={openComposer}
+                typeRef={typeWideRef}
+              />
+            )}
+          </>
+        ) : (
+          <LatestExchange
+            busy={chat.busy}
+            messages={chat.messages}
+            onOpenConversation={() => setDrawerOpen(true)}
+            onReset={reset}
+            onRetry={() => chat.retry()}
+          />
+        )}
+      </div>
+
       {/*
         The orb sits at the bottom on every screen size. Once there's a
         conversation the text box takes its place.
@@ -252,34 +280,6 @@ export const AiChat = () => {
           />
         </div>
       </OrbDock>
-
-      <div
-        className={cn(
-          "order-1 flex min-h-0 w-full flex-1 flex-col items-center",
-          empty && "justify-center gap-6"
-        )}
-      >
-        {empty ? (
-          <>
-            <EmptyState />
-            {!showComposer && (
-              <WideActions
-                onHelp={openTutorial}
-                onType={openComposer}
-                typeRef={typeWideRef}
-              />
-            )}
-          </>
-        ) : (
-          <LatestExchange
-            busy={chat.busy}
-            messages={chat.messages}
-            onOpenConversation={() => setDrawerOpen(true)}
-            onReset={reset}
-            onRetry={() => chat.retry()}
-          />
-        )}
-      </div>
 
       <div className="order-3 flex w-full shrink-0 flex-col items-center gap-2">
         {showComposer ? (

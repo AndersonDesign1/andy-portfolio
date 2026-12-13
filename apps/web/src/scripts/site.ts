@@ -235,6 +235,11 @@ const copyText = async (text: string) => {
 const initCopy = () => {
   for (const button of $$<HTMLButtonElement>("[data-copy]")) {
     const label = $(".lbl", button);
+
+    const status = button.nextElementSibling?.matches("[data-copy-status]")
+      ? button.nextElementSibling
+      : null;
+
     let timer = 0;
 
     button.addEventListener(
@@ -255,11 +260,19 @@ const initCopy = () => {
           label.textContent = "Copied";
         }
 
+        if (status) {
+          status.textContent = "Email address copied";
+        }
+
         timer = window.setTimeout(() => {
           button.classList.remove("done");
 
           if (label) {
             label.textContent = "Copy email";
+          }
+
+          if (status) {
+            status.textContent = "";
           }
         }, COPIED_MS);
       },
@@ -496,7 +509,7 @@ const initGallery = (viewer: HTMLElement) => {
     for (const [i, thumb] of thumbs.entries()) {
       const active = i === index;
       thumb.classList.toggle("on", active);
-      thumb.toggleAttribute("aria-current", active);
+      thumb.setAttribute("aria-current", active ? "step" : "false");
     }
 
     const activeCaption =

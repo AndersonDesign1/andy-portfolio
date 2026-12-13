@@ -6,8 +6,8 @@
  * With a clip it renders my own player (scripts/video-player.ts): the still
  * sits underneath and the video fades in over it only once a frame is ready,
  * so the slot is never an empty box while the clip loads, and a clip that
- * fails just leaves the still. With no clip it shows the still alone, and
- * with neither it renders nothing. See MEDIA.md.
+ * fails just leaves the still. With no clip it shows the fallback or the
+ * poster alone, and with none of them it renders nothing. See MEDIA.md.
  */
 import {
   FullScreenIcon,
@@ -32,9 +32,13 @@ const src = mediaUrl(media.src);
 const webm = mediaUrl(media.webm);
 const poster = mediaUrl(media.poster);
 
-// The still underneath comes from this site, so it shows even when the
-// media bucket is slow or the clip isn't uploaded yet.
+// The still underneath: the site-hosted fallback when one is passed (it
+// shows even when the media bucket is slow), otherwise the clip's poster
+// from the bucket.
 const under = fallback?.src ?? poster;
+
+// With no clip, the fallback or the poster stands in for it.
+const still = fallback ?? (poster ? { alt: media.label, src: poster } : undefined);
 ---
 
 {
@@ -72,7 +76,7 @@ const under = fallback?.src ?? poster;
             <source src={src} type="video/mp4" />
           </video>
           <span aria-hidden="true" class="vp-spin" />
-          <button aria-label="Play video" class="vp-big" data-vp-toggle tabindex="-1" type="button">
+          <button aria-hidden="true" aria-label="Play video" class="vp-big" data-vp-toggle tabindex="-1" type="button">
             <Icon icon={PlayIcon} size={22} strokeWidth={1.8} />
           </button>
           <div class="vp-bar">
@@ -106,9 +110,9 @@ const under = fallback?.src ?? poster;
       </div>
     </figure>
   ) : (
-    fallback && (
+    still && (
       <div class="fig media-still">
-        <img alt={fallback.alt} decoding="async" loading="lazy" src={fallback.src} />
+        <img alt={still.alt} decoding="async" loading="lazy" src={still.src} />
       </div>
     )
   )

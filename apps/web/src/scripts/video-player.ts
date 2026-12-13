@@ -96,6 +96,11 @@ const paint = ({ root, track, video }: Parts) => {
 
 const initPlayer = (parts: Parts, signal: AbortSignal) => {
   const { fs, playButtons, root, track, video } = parts;
+
+  const playButton = playButtons.find((button) =>
+    button.classList.contains("vp-play")
+  );
+
   const on = { signal };
   let idleTimer = 0;
   let spinTimer = 0;
@@ -185,6 +190,7 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     "play",
     () => {
       root.dataset.state = "playing";
+      playButton?.setAttribute("aria-label", "Pause");
       flag(root, "held", false);
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(loop);
@@ -196,6 +202,7 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     "pause",
     () => {
       root.dataset.state = "paused";
+      playButton?.setAttribute("aria-label", "Play");
       flag(root, "idle", false);
       paint(parts);
     },
@@ -266,6 +273,11 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
   root.addEventListener(
     "keydown",
     (event) => {
+      // Leave browser shortcuts such as Alt+Arrow and Ctrl+F alone.
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+
       const key = event.key.toLowerCase();
 
       if (key === " " || key === "k") {
