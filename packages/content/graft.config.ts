@@ -300,7 +300,7 @@ export const caseStudies = defineCollection({
     }),
     seoTitle: field.string({
       description:
-        "Title for search and link previews, 50 to 60 characters. Without it the story title is used.",
+        "Title for search and link previews, 50 to 60 characters. Without it the page uses `<story title>: a case study`, plus the site name when it fits.",
       maxLength: MAX_SEO_TITLE_LENGTH,
       optional: true,
     }),
