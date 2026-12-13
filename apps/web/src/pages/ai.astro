@@ -4,10 +4,10 @@ import BaseLayout from "../layouts/base-layout.astro";
 
 export const prerender = true;
 
-const title = "Andy's AI: Ask Anderson About Products, Code & AI Agents";
+const title = "Andy’s AI: Ask About Anderson’s Work, Code and AI Agents";
 
 const description =
-  "Ask Andy's AI, Anderson Joseph's assistant, about his work, web products, code, and AI agents. Hold the orb to talk or type below.";
+  "Ask Andy’s AI, Anderson Joseph’s assistant, about his work, web products, code and AI agents. Type a question or talk to it.";
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -21,14 +21,23 @@ const structuredData = {
   browserRequirements: "Requires JavaScript",
   description,
   isAccessibleForFree: true,
-  name: "Andy's AI",
+  name: "Andy’s AI",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   operatingSystem: "Any",
   url: "https://www.andersonjoseph.com/ai",
 };
 ---
 
-<BaseLayout description={description} keyboardResizes title={title}>
+<BaseLayout
+  description={description}
+  keyboardResizes
+  og={{
+    heading: "Andy’s AI",
+    kind: "page",
+    line: "Ask about Anderson’s work, code and AI agents.",
+  }}
+  title={title}
+>
   <script
     is:inline
     slot="head"

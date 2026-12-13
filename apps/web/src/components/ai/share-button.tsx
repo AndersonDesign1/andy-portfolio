@@ -26,7 +26,7 @@ type ShareState =
   | { type: "error"; message: string };
 
 const ROW_BUTTON =
-  "text-muted hover:text-primary hover:bg-secondary/60 inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-xs transition-colors disabled:opacity-40 sm:min-h-8";
+  "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] disabled:opacity-40 sm:min-h-8";
 
 const linkSchema = object({
   expiresInHours: optional(number()),
@@ -185,18 +185,21 @@ export const ShareButton = ({
 
       <dialog
         aria-labelledby="ai-share-title"
-        className="ai-sheet bg-background text-primary border-subtle fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-lg border p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg"
+        className="ai-sheet fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[24px] bg-[var(--raised)] p-0 text-[var(--fg)] shadow-[0_24px_60px_-24px_var(--shadow),inset_0_0_0_1px_rgb(128_128_128/0.14)] backdrop:bg-black/45 backdrop:backdrop-blur-sm sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[25rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[22px]"
         onClose={close}
         ref={dialogRef}
       >
         <div className="flex flex-col gap-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <header className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold" id="ai-share-title">
+            <h2
+              className="text-[21px] leading-snug font-[560] tracking-[-0.03em]"
+              id="ai-share-title"
+            >
               {state.type === "error" ? "Couldn't share" : "Share this chat"}
             </h2>
             <button
               aria-label="Close"
-              className="text-muted hover:text-primary hover:bg-secondary inline-flex size-11 items-center justify-center rounded-sm transition-colors sm:size-9"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] sm:size-9"
               onClick={close}
               type="button"
             >
@@ -205,25 +208,27 @@ export const ShareButton = ({
           </header>
 
           {state.type === "error" && (
-            <p className="text-secondary text-sm">{state.message}</p>
+            <p className="text-[14.5px] leading-relaxed text-[var(--fg-2)]">
+              {state.message}
+            </p>
           )}
 
           {state.type === "ready" && (
             <>
-              <p className="text-secondary text-sm">
+              <p className="text-[14.5px] leading-relaxed text-[var(--fg-2)]">
                 Anyone with the link can read this chat and carry it on. It
                 stops working in {state.hours} hours.
               </p>
               <input
                 aria-label="Share link"
-                className="border-subtle bg-secondary text-primary w-full rounded-sm border px-3 py-3 text-base sm:text-sm"
+                className="w-full rounded-xl bg-[var(--surface)] px-3 py-3 text-base text-[var(--fg)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] sm:text-sm"
                 onFocus={(event) => event.currentTarget.select()}
                 readOnly
                 value={state.url}
               />
               <div className="flex gap-2">
                 <button
-                  className="border-foreground/20 hover:bg-muted inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border text-sm font-medium transition-colors"
+                  className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--surface)] text-sm font-medium transition-[opacity,transform] duration-150 hover:opacity-85 active:scale-[0.97]"
                   onClick={() => copy(state.url)}
                   type="button"
                 >
@@ -235,7 +240,7 @@ export const ShareButton = ({
                 </button>
                 {canNativeShare() && (
                   <button
-                    className="bg-foreground text-background inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full text-sm font-medium"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--fg)] text-sm font-medium text-[var(--bg)] transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97]"
                     onClick={() => nativeShare(state.url)}
                     type="button"
                   >

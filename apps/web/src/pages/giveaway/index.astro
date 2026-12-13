@@ -1,8 +1,13 @@
 ---
-import GiveawayEnded from "../../components/giveaway-ended.tsx";
+import GiveawayEnded from "../../components/giveaway-ended.astro";
 import BaseLayout from "../../layouts/base-layout.astro";
 ---
 
-<BaseLayout noindex title="Giveaway">
-  <GiveawayEnded client:visible />
+<BaseLayout
+  og={{ heading: "New Year Giveaway", kind: "page", line: "This giveaway has ended." }}
+  description="Anderson Joseph’s New Year Giveaway has ended. Thanks to everyone who entered. His work, case studies and blog are here."
+  noindex
+  title="New Year Giveaway by Anderson Joseph, Product Engineer"
+>
+  <GiveawayEnded />
 </BaseLayout>

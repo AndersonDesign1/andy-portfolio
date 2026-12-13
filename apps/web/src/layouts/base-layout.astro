@@ -65,7 +65,7 @@ const articleData = () => ({
   "@type": "Article",
   author: person,
   description: meta.description,
-  headline: og?.kind === "home" ? "" : og?.title,
+  headline: og?.kind === "blog" || og?.kind === "case-study" ? og.title : "",
   image: meta.ogImage,
   mainEntityOfPage: canonical,
 });

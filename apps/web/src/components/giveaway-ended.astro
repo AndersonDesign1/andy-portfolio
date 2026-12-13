@@ -1,0 +1,21 @@
+---
+/** The New Year Giveaway is over; its old pages land here. */
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import Icon from "./site/icon.astro";
+
+interface Props {
+  heading?: string;
+}
+
+const { heading = "The giveaway has ended." } = Astro.props;
+---
+
+<div class="wrap err">
+  <div class="head field12">
+    <h1>{heading}</h1>
+    <p>Thanks to everyone who entered the New Year Giveaway. Something else may come along later.</p>
+    <div class="actions">
+      <a class="btn solid" href="/"><Icon icon={ArrowLeft01Icon} size={16} />Back home</a>
+    </div>
+  </div>
+</div>

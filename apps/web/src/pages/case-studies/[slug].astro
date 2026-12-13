@@ -98,9 +98,9 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
 ---
 
 <BaseLayout
-  description={story.overview}
+  description={document.data.seoDescription ?? story.overview}
   og={{ client: study.hero.client, kind: "case-study", title: story.title }}
-  title={`${story.title}: a case study`}
+  title={document.data.seoTitle ?? `${story.title}: a case study`}
 >
   <article class="wrap cs" data-zoom-group>
     <a class="cs-back" href="/projects"><span class="arr"><Icon icon={ArrowLeft01Icon} /></span> All my work</a>

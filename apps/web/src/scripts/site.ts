@@ -321,6 +321,8 @@ interface NowPlaying {
   name?: string;
 }
 
+const NOW_PLAYING_LOADING_TIMEOUT = 8000;
+
 const initNowPlaying = () => {
   const line = $("[data-now-playing]");
 
@@ -331,6 +333,20 @@ const initNowPlaying = () => {
   let timer = 0;
   // This page's signal: a swap cancels the fetch in flight and stops polling.
   const { signal } = page;
+
+  // The skeleton shows only while this script runs, and gives way if the
+  // first track never arrives.
+  line.dataset.npJs = "";
+
+  const giveUp = window.setTimeout(() => {
+    if (line.dataset.state === "loading") {
+      line.dataset.state = "off";
+    }
+  }, NOW_PLAYING_LOADING_TIMEOUT);
+
+  signal.addEventListener("abort", () => window.clearTimeout(giveUp), {
+    once: true,
+  });
 
   const schedule = (playing: boolean) => {
     window.clearTimeout(timer);

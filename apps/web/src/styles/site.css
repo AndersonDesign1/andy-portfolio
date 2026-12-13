@@ -508,8 +508,64 @@
       height: 10px;
     }
   }
-  .np[data-state="loading"] {
+  /* While the track loads, grey blocks in the same places hold the space. */
+  .np {
+    position: relative;
+  }
+  .np > :not(.np-skel, .np-record) {
+    transition: opacity 400ms var(--ease);
+  }
+  .np[data-state="loading"] > :not(.np-skel) {
     opacity: 0;
+  }
+  .np-skel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms var(--ease);
+  }
+  /* Only once the script runs, so the blocks never pulse without it. */
+  .np[data-np-js][data-state="loading"] .np-skel {
+    opacity: 1;
+  }
+  .np-skel i {
+    display: block;
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--fg) 9%, transparent);
+    animation: np-pulse 1.4s ease-in-out infinite;
+  }
+  .np-skel .sq {
+    flex: none;
+    width: 60px;
+    height: 60px;
+    border-radius: 7px;
+    margin-right: 26px;
+  }
+  .np-skel .bars {
+    display: grid;
+    gap: 8px;
+  }
+  .np-skel .bars i {
+    width: 76px;
+    height: 10px;
+  }
+  .np-skel .bars i + i {
+    width: 190px;
+    height: 13px;
+  }
+  @keyframes np-pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .np-skel i {
+      animation: none;
+    }
   }
   .np[data-state="off"] {
     visibility: hidden;
@@ -521,7 +577,9 @@
     width: 86px;
     height: 60px;
     display: block;
-    transition: width 500ms var(--ease);
+    transition:
+      width 500ms var(--ease),
+      opacity 400ms var(--ease);
   }
   .np[data-playing] .np-record {
     width: 96px;
@@ -986,6 +1044,30 @@
     .head p {
       grid-column: 1 / 7;
     }
+  }
+
+  /* ---------- simple pages: errors, the ended giveaway, shared chats ---------- */
+  /* Scoped under .head, which otherwise sets every paragraph at 19px. */
+  .head .err-code {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--mute);
+  }
+  .head .err-path {
+    font-size: 15px;
+    color: var(--mute);
+    overflow-wrap: anywhere;
+  }
+  .err .actions,
+  .head .err-path {
+    margin-top: 8px;
+  }
+  .err-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    padding-block: 32px 96px;
+    border-top: 1px solid color-mix(in oklab, var(--fg) 10%, transparent);
   }
 
   /* ---------- featured work: full pictures in a grid, then a plain list ---------- */
@@ -2599,7 +2681,7 @@
   }
   .ask {
     position: relative;
-    width: 150px;
+    width: 160px;
     height: 44px;
     border-radius: 22px;
     background: var(--raised);
@@ -2630,7 +2712,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0 16px 0 12px;
+    /* The orb and the / key sit the same 10px from each end. */
+    padding: 0 10px;
     width: 100%;
     text-align: left;
     transition: opacity 180ms var(--ease);
@@ -2731,10 +2814,13 @@
   }
   .kbd {
     flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
     font-size: 11px;
     line-height: 1;
-    padding: 4px 8px;
-    border-radius: 5px;
+    border-radius: 7px;
     background: color-mix(in oklab, var(--fg) 14%, transparent);
     color: color-mix(in oklab, var(--fg) 65%, transparent);
   }

@@ -88,7 +88,7 @@ export const FEATURED_WORK: FeaturedWork[] = [
     line: "Storefronts, a site builder and analytics for African creators.",
     name: "Flik",
     outcome:
-      "Built like Gumroad for African creators, with custom storefronts like Shopify. I built Flik's <b>storefronts</b>, <b>site builder</b>, and <b>analytics</b>.",
+      "Flik lets African creators sell from their own branded store, with no technical setup. I built Flik's <b>storefronts</b>, <b>site builder</b>, and <b>analytics</b>.",
     title: "Flik",
     year: "Dec 2025 – now",
   },
