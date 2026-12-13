@@ -12,7 +12,7 @@ poster) instead, or nothing when it has neither.
 | Welup Digital | `steps`       | phone   | Editing a Welup landing page in Sanity          |
 | PromptEarn    | `hero`        | browser | PromptEarn's pages loading after the speed work |
 | PromptEarn    | `steps`       | browser | Rankings and traffic climbing in Search Console |
-| Graft         | `step` 1 to 4 | plain   | One clip inside each of the four steps          |
+| Graft         | `step` 1 to 4 | plain   | One clip in each of steps 1 to 4 (of five)      |
 
 `hero` sits under the brief. `steps` sits at the end of the last step. `step`
 sits inside the step its `step` number names.
