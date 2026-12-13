@@ -1047,13 +1047,19 @@
   }
 
   /* ---------- simple pages: errors, the ended giveaway, shared chats ---------- */
-  .err-code {
+  /* Scoped under .head, which otherwise sets every paragraph at 19px. */
+  .head .err-code {
     font-size: 15px;
     font-weight: 500;
     color: var(--mute);
   }
+  .head .err-path {
+    font-size: 15px;
+    color: var(--mute);
+    overflow-wrap: anywhere;
+  }
   .err .actions,
-  .err-path {
+  .head .err-path {
     margin-top: 8px;
   }
   .err-links {

@@ -199,7 +199,7 @@ export const ShareButton = ({
             </h2>
             <button
               aria-label="Close"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)]"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--mute)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--fg)] sm:size-9"
               onClick={close}
               type="button"
             >
@@ -221,7 +221,7 @@ export const ShareButton = ({
               </p>
               <input
                 aria-label="Share link"
-                className="w-full rounded-xl bg-[var(--surface)] px-3 py-3 text-base text-[var(--fg)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)]/30 sm:text-sm"
+                className="w-full rounded-xl bg-[var(--surface)] px-3 py-3 text-base text-[var(--fg)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] sm:text-sm"
                 onFocus={(event) => event.currentTarget.select()}
                 readOnly
                 value={state.url}

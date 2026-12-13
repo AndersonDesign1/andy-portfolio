@@ -175,8 +175,9 @@ export const AiTutorial = ({
           </button>
         </header>
 
+        {/* The demos loop on a timer: only mount them while the guide is open. */}
         <div className="ai-rise" key={step.title}>
-          {step.art}
+          {open ? step.art : <div className="h-40" />}
         </div>
 
         <div
