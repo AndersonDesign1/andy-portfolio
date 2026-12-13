@@ -4,6 +4,7 @@ import type { PostgresBudgetStore } from "@andy-portfolio/ai-tutor/postgres-budg
 import type { APIRoute } from "astro";
 import { z } from "zod";
 
+import { ARCHIVE_LINES, FEATURED_WORK } from "@/data/work";
 import { audioSeconds } from "@/lib/audio-duration";
 import { getTutorEnv } from "@/lib/env";
 import { plain, readCappedBytes } from "@/lib/read-capped";
@@ -33,7 +34,46 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/audio/transcriptions";
  */
 const NO_SPEECH = "[no speech]";
 
-const INSTRUCTION = `Transcribe the speech in this audio exactly. Output only the words actually spoken, with normal punctuation. Never guess or invent words. If the audio is silent, is only noise, or has no clearly spoken words, output exactly ${NO_SPEECH} and nothing else.`;
+/**
+ * Names and words visitors say that a transcriber tends to mishear: the
+ * site's projects and clients, and the tools its case studies name.
+ */
+const VOCABULARY = [
+  "Anderson Joseph",
+  "Andy",
+  "Andy's AI",
+  ...FEATURED_WORK.map((work) => work.name),
+  ...Object.values(ARCHIVE_LINES).map((line) => line.name),
+  "Welup Academy",
+  "Zumera",
+  "Smol",
+  "Astro",
+  "Next.js",
+  "Convex",
+  "Tauri",
+  "MuPDF",
+  "Cloudflare Workers",
+  "Vercel",
+  "Figma",
+  "SEO",
+  "AI agents",
+].join(", ");
+
+/**
+ * One pass both transcribes and tidies: the model hears the clip with the
+ * site's context, so it spells the names right and drops the ums and false
+ * starts a spoken question has, without changing what was asked. This costs
+ * nothing extra beyond a few hundred words of instruction per clip.
+ */
+const INSTRUCTION = `This audio is a visitor speaking a question to the AI assistant on Anderson Joseph's portfolio website. He's a developer, and visitors ask about him, his projects, and about code, the web, SEO and AI.
+
+Write down what they said, as a clean, readable message:
+- Keep their words, their meaning and their language. Never answer the question, add facts or change what they're asking.
+- Drop filler sounds and words (um, uh, er, you know, I mean), false starts, stutters and repeated words, and fix the punctuation.
+- When a word sounds like one of these names, write the name exactly as spelled here: ${VOCABULARY}. For example "PDF octopus" or "PDF opus" is PDFoctopus, "well up digital" is Welup Digital, and "graph" meaning his CMS is Graft.
+- Never guess or invent words you didn't hear.
+
+If the audio is silent, is only noise, or has no clearly spoken words, output exactly ${NO_SPEECH} and nothing else.`;
 
 /**
  * Whisper invents text for silence too. Its verbose output scores each
@@ -48,6 +88,30 @@ const cleanTranscript = (text: string) => {
   // Only the bare marker (allowing a stray period) means silence; real speech
   // that happens to contain it is kept.
   return trimmed.toLowerCase().replace(/\.$/u, "") === NO_SPEECH ? "" : trimmed;
+};
+
+/**
+ * Fixes the site's names when a transcriber (above all the Whisper
+ * fallback, which takes no instructions) spells them the way they sound.
+ */
+const NAME_FIXES: [RegExp, string][] = [
+  [/\bPDF[ -]?(?:octopus|opus)\b/giu, "PDFoctopus"],
+  [/\bwell[ -]?up digital\b/giu, "Welup Digital"],
+  [/\bwell[ -]?up academy\b/giu, "Welup Academy"],
+  [/\bsim(?:ph|f|p)?[ -]?tech\b/giu, "Simph Tech"],
+  [/\bmykro[ -]?grid\b/giu, "MykroGrid"],
+  [/\btear gems\b/giu, "Tare Gems"],
+  [/\bprompt[ -]?earn\b/giu, "PromptEarn"],
+];
+
+const fixNames = (text: string) => {
+  let fixed = text;
+
+  for (const [pattern, name] of NAME_FIXES) {
+    fixed = fixed.replaceAll(pattern, name);
+  }
+
+  return fixed;
 };
 
 /** A stalled provider gives up after this, so the next fallback still gets a turn. */
@@ -84,7 +148,7 @@ const WHISPER_USD_PER_SECOND = 0.000011;
 
 const neonWorstCaseUsd = (seconds: number) =>
   seconds * AUDIO_TOKENS_PER_SECOND * GEMINI_AUDIO_USD +
-  500 * GEMINI_TEXT_USD +
+  1000 * GEMINI_TEXT_USD +
   MAX_TRANSCRIPT_TOKENS * GEMINI_OUTPUT_USD;
 
 const openrouterWorstCaseUsd = (seconds: number) =>
@@ -535,5 +599,5 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
     return plain(502, "Couldn't transcribe that. Try again, or type instead.");
   }
 
-  return Response.json({ text });
+  return Response.json({ text: fixNames(text) });
 };

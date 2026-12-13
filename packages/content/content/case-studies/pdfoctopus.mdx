@@ -1,0 +1,123 @@
+---
+hero:
+  title: "Building PDFoctopus, an Open Source PDF Editor"
+  client: "PDFoctopus"
+  duration: "Nov 2026, ongoing"
+  overview: "I'm building PDFoctopus, a free, open-source PDF editor for the browser and desktop. It signs, fills and edits PDFs on your device, and changes the real text on the page."
+  heroImage: ""
+  technologies:
+    - "TypeScript"
+    - "React"
+    - "MuPDF"
+    - "Rust"
+    - "Tauri"
+  liveUrl: "https://pdfoctopus.app"
+challenge:
+  problem: "Most free PDF editors upload your file before you can touch it, and few can change the words on the page."
+  constraints:
+    - "Files stay on the device unless the person chooses to convert one"
+    - "One codebase for the browser and the desktop app"
+  context: "PDFoctopus is my own open-source project, licensed under the AGPL."
+  metrics:
+    - "Early development, not released yet"
+goals:
+  primary:
+    - "Edit the real text in a PDF, not a box over it"
+    - "Sign, fill, mark up and protect PDFs for free"
+  stakeholder:
+    - "Keep files on the device"
+  success:
+    - "The editor runs at pdfoctopus.app"
+approach:
+  methodology: "Built in phases, each with its own checks against a set of sample PDFs."
+  phases:
+    - name: "Viewer and pages"
+      duration: "Phase 1"
+      activities:
+        - "Viewer, page tools, undo and redo"
+    - name: "Signing and forms"
+      duration: "Phases 2 to 5"
+      activities:
+        - "Signatures, annotations, redaction, forms and digital IDs"
+    - name: "Text editing"
+      duration: "Phase 6"
+      activities:
+        - "Line edits, paragraph reflow, columns, right-to-left and CJK text"
+  keyDecisions:
+    - decision: "Run MuPDF in the browser"
+      rationale: "Files can stay on the device."
+  research:
+    - "Tested against a set of sample PDFs"
+  collaboration: "My own project, built with AI coding agents."
+  iterations:
+    - "Accessibility, performance and offline passes"
+  userFeedback: "Not released yet."
+results:
+  beforeAfter: []
+  metrics: []
+  deliverables:
+    - "Web app at pdfoctopus.app"
+    - "Windows desktop app"
+  achievements: []
+gallery:
+  images: []
+story:
+  title: "Building PDFoctopus"
+  overview: "PDFoctopus is my free, open-source PDF editor for the browser and the desktop. Files stay on your device."
+  when: "Nov 2026, ongoing"
+  why: "Most free PDF editors upload your file first. I wanted one that keeps it on your device and still edits the real text."
+  outcome: "PDFoctopus is in early development. The editor already runs free at pdfoctopus.app, and the code is open source."
+  steps:
+    - name: "Edit text"
+      heading: "Changing the words, not covering them"
+      body: "Click a line and type, and PDFoctopus rewrites the text in the PDF itself, in the same font. Nothing else on the page moves."
+    - name: "Sign"
+      heading: "Signing without printing"
+      body: "Draw, type or upload a signature and drag it onto the line, or sign with a digital ID."
+    - name: "Find"
+      heading: "Every tool one search away"
+      body: "Six jobs sit in one bar at the bottom, and Ctrl K finds any action by name."
+    - name: "Everywhere"
+      heading: "Browser, desktop and phone"
+      body: "The same code runs in the browser, as a Windows app built with Tauri, and on a phone."
+    - name: "Under the hood"
+      heading: "How it's built"
+      body: "MuPDF does the PDF work in the browser, and a Rust crate turns PDFs into Word files on the desktop."
+  problems:
+    - heading: "A second save broke the file"
+      problem: "After a second save, a file needed repair to open, or didn't open at all."
+      solution: "Every save is now the original file plus one update, and tests save each sample twice to prove it opens."
+    - heading: "Office could follow links in a file"
+      problem: "Converting a Word, Excel or PowerPoint file opens it in Office, which could follow links inside it."
+      solution: "PDFoctopus now strips those links from a temporary copy before Office opens it."
+  tools: "TypeScript, React, MuPDF, Rust, Tauri and Astro."
+  media:
+    - slot: "hero"
+      frame: "plain"
+      label: "The PDFoctopus landing page, then opening a contract and rewriting a paragraph in place"
+      src: "pdfoctopus/edit-text.mp4"
+      webm: "pdfoctopus/edit-text.webm"
+      poster: "/media/pdfoctopus/edit-text.webp"
+    - slot: "step"
+      step: 2
+      frame: "plain"
+      label: "Typing a signature and placing it on the signature line"
+      src: "pdfoctopus/sign.mp4"
+      webm: "pdfoctopus/sign.webm"
+      poster: "/media/pdfoctopus/sign.webp"
+    - slot: "step"
+      step: 3
+      frame: "plain"
+      label: "Finding Compress with Ctrl K, then switching to dark"
+      src: "pdfoctopus/find-and-dark.mp4"
+      webm: "pdfoctopus/find-and-dark.webm"
+      poster: "/media/pdfoctopus/find-and-dark.webp"
+    - slot: "step"
+      step: 4
+      frame: "plain"
+      label: "PDFoctopus on a tablet and a phone, ending on pdfoctopus.app"
+      src: "pdfoctopus/on-every-screen.mp4"
+      webm: "pdfoctopus/on-every-screen.webm"
+      poster: "/media/pdfoctopus/on-every-screen.webp"
+order: 2
+---

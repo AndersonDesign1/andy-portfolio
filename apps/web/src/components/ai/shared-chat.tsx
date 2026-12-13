@@ -28,7 +28,7 @@ export const SharedChat = ({ messages }: SharedChatProps) => {
       />
       <div className="border-subtle bg-background/90 sticky bottom-0 flex justify-center rounded-full border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
         <button
-          className="bg-foreground text-background inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium active:scale-[0.97]"
+          className="bg-foreground text-background inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-transform duration-150 ease-out active:scale-[0.97]"
           onClick={continueChat}
           type="button"
         >

@@ -26,7 +26,7 @@ type ShareState =
   | { type: "error"; message: string };
 
 const ROW_BUTTON =
-  "text-muted hover:text-primary hover:bg-secondary/60 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-2.5 text-xs transition-colors disabled:opacity-40 sm:min-h-8";
+  "text-muted hover:text-primary hover:bg-secondary/60 inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-xs transition-colors disabled:opacity-40 sm:min-h-8";
 
 const linkSchema = object({
   expiresInHours: optional(number()),
@@ -58,6 +58,8 @@ export const ShareButton = ({
   const [state, setState] = useState<ShareState>({ type: "idle" });
   const [copied, setCopied] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  /** A link is being made: a second click (or Enter) mustn't make another. */
+  const sharing = useRef(false);
 
   /** The link already made for this exact chat, so sharing twice reuses it. */
   const made = useRef<{
@@ -96,6 +98,10 @@ export const ShareButton = ({
   }, [copied]);
 
   const share = async () => {
+    if (sharing.current) {
+      return;
+    }
+
     // Reused only while it has more than an hour left.
     if (
       made.current?.key === key &&
@@ -106,6 +112,7 @@ export const ShareButton = ({
       return;
     }
 
+    sharing.current = true;
     setState({ type: "creating" });
 
     try {
@@ -115,25 +122,25 @@ export const ShareButton = ({
         method: "POST",
       });
 
-      if (!response.ok) {
+      if (response.ok) {
+        const link = await readLink(response);
+        made.current = {
+          key,
+          ...link,
+          expiresAt: Date.now() + link.hours * 60 * 60 * 1000,
+        };
+        setState({ ...link, type: "ready" });
+      } else {
         setState({ message: await failureText(response), type: "error" });
-
-        return;
       }
-
-      const link = await readLink(response);
-      made.current = {
-        key,
-        ...link,
-        expiresAt: Date.now() + link.hours * 60 * 60 * 1000,
-      };
-      setState({ ...link, type: "ready" });
     } catch {
       setState({
         message: "Couldn't create a link. Check your connection and try again.",
         type: "error",
       });
     }
+
+    sharing.current = false;
   };
 
   const close = () => setState({ type: "idle" });
@@ -209,7 +216,7 @@ export const ShareButton = ({
               </p>
               <input
                 aria-label="Share link"
-                className="border-subtle bg-secondary text-primary w-full rounded-sm border px-3 py-2.5 text-base sm:text-sm"
+                className="border-subtle bg-secondary text-primary w-full rounded-sm border px-3 py-3 text-base sm:text-sm"
                 onFocus={(event) => event.currentTarget.select()}
                 readOnly
                 value={state.url}

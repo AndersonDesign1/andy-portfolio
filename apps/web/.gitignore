@@ -30,3 +30,6 @@ pnpm-debug.log*
 # Cloudflare (wrangler) local state and secrets
 .wrangler/
 .dev.vars
+
+# Clips staged for scripts/upload-media.sh (they live in R2, not git)
+/media/

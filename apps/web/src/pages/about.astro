@@ -1,11 +1,88 @@
 ---
-import AboutPage from "../components/about-page.tsx";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import Icon from "../components/site/icon.astro";
+import { CHAPTERS as chapters } from "../data/about";
 import BaseLayout from "../layouts/base-layout.astro";
+
+export const prerender = true;
+
 ---
 
 <BaseLayout
-  description="About Anderson Joseph — full stack developer and SEO expert."
+  description="How Anderson Joseph got here: a scholarship, Welup Digital, SEO and growth, end-to-end products, and open-source tools like Graft and Smol."
   title="About"
 >
-  <AboutPage client:visible />
+  <div class="wrap">
+    <div class="head field12">
+      <h1>How I got here</h1>
+      <p>
+        I'm Anderson, and I work from Nigeria.
+        It started with a one-year scholarship and wanting to know how computers
+        work.
+      </p>
+    </div>
+    <div class="story">
+      <aside aria-label="Chapters" class="year" data-line="0.45" data-rail=".chapter">
+        <div aria-hidden="true" class="num" data-year-num>
+          {[...String(chapters[0]?.year ?? "")].map((char) => (
+            <span class="dg"><span>{char}</span></span>
+          ))}
+        </div>
+        <div class="track">
+          {
+            chapters.map((chapter, index) => (
+              <button class:list={["rail-btn", { on: index === 0 }]} type="button">
+                <i />
+                {chapter.label}
+              </button>
+            ))
+          }
+        </div>
+      </aside>
+      <div class="chapters">
+        {
+          chapters.map((chapter) => (
+            <section class="chapter" data-year={chapter.year}>
+              <h2><span class="sr-only">{chapter.year}: </span>{chapter.heading}</h2>
+              <p set:html={chapter.body} />
+              {chapter.facts.length > 0 && (
+                <div class="facts">
+                  {chapter.facts.map((fact) => (
+                    <span>{fact}</span>
+                  ))}
+                </div>
+              )}
+            </section>
+          ))
+        }
+      </div>
+    </div>
+    <div class="sec">
+      <div class="belief field12">
+        <blockquote>
+          I keep things simple and fast.
+        </blockquote>
+        <div class="prs">
+          <div class="pr">
+            <h3>Start with the problem</h3>
+            <p>I find what's slowing people down, then build the fix.</p>
+          </div>
+          <div class="pr">
+            <h3>Say it plainly</h3>
+            <p>You'll always know what I'm changing and why.</p>
+          </div>
+          <div class="pr">
+            <h3>Build to last</h3>
+            <p>I write code your team and AI agents can keep building on.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn solid" href="/projects">See my work</a>
+          <a class="go" href="/contact"
+            ><span class="u">Or say hello</span> <span class="arr"><Icon icon={ArrowRight01Icon} /></span></a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
 </BaseLayout>

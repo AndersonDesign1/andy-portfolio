@@ -15,5 +15,13 @@
   "routes": [
     { "pattern": "www.andersonjoseph.com", "custom_domain": true },
     { "pattern": "andersonjoseph.com", "custom_domain": true },
+    // Branch previews only, at <branch>.preview.andersonjoseph.com, for
+    // sharing work before it goes live. Serves no production traffic.
+    {
+      "pattern": "preview.andersonjoseph.com",
+      "custom_domain": true,
+      "previews_enabled": true,
+      "enabled": false,
+    },
   ],
 }

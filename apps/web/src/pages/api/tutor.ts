@@ -2,15 +2,20 @@ import { tutorTextResponse } from "@andy-portfolio/ai-tutor";
 import type { APIRoute } from "astro";
 import { z } from "zod";
 
+import { ANDERSON_FACTS } from "@/lib/ai-knowledge";
 import { getTutorEnv } from "@/lib/env";
+import { MAX_MESSAGE_CHARS } from "@/lib/message-limit";
 import { plain, readCapped } from "@/lib/read-capped";
 import { SITE_COURSE } from "@/lib/tutor-course";
-import { chatMessageSchema, MAX_MESSAGE_CHARS } from "@/lib/tutor-messages";
+import { chatMessageSchema } from "@/lib/tutor-messages";
 import { checkRateLimit, visitorId } from "@/lib/tutor-rate-limit";
 import { recordingReply } from "@/lib/tutor-share";
 import { getTutorStore } from "@/lib/tutor-store";
 
 export const prerender = false;
+
+/** Andy's AI, with everything the site says about Anderson. */
+const COURSE = { ...SITE_COURSE, about: ANDERSON_FACTS };
 
 /** The page sends its last 20 messages. */
 const MAX_HISTORY_MESSAGES = 20;
@@ -99,7 +104,7 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
       tutorTextResponse(
         {
           budget,
-          course: SITE_COURSE,
+          course: COURSE,
           messages,
           signal: request.signal,
         },
