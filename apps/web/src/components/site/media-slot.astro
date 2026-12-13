@@ -37,8 +37,9 @@ const poster = mediaUrl(media.poster);
 // from the bucket.
 const under = fallback?.src ?? poster;
 
-// With no clip, the fallback or the poster stands in for it.
-const still = fallback ?? (poster ? { alt: media.label, src: poster } : undefined);
+// With no clip, the fallback stands in for it, or else the poster inside
+// the clip's own frame so a phone or plain still keeps its shape.
+const posterOnly = !(src || fallback) && poster;
 ---
 
 {
@@ -110,10 +111,20 @@ const still = fallback ?? (poster ? { alt: media.label, src: poster } : undefine
       </div>
     </figure>
   ) : (
-    still && (
+    fallback ? (
       <div class="fig media-still">
-        <img alt={still.alt} decoding="async" loading="lazy" src={still.src} />
+        <img alt={fallback.alt} decoding="async" loading="lazy" src={fallback.src} />
       </div>
+    ) : (
+      posterOnly && (
+        <figure class:list={["media", media.frame]}>
+          <div class="frame">
+            <div class="screen">
+              <img alt={media.label} decoding="async" loading="lazy" src={poster} />
+            </div>
+          </div>
+        </figure>
+      )
     )
   )
 }

@@ -92,4 +92,4 @@ Preview builds add `noindex` to every page (the build sees `WORKERS_CI_BRANCH`),
 ## Media and email
 
 - **Media:** case study clips live in the `andy-portfolio-media` R2 bucket as `<study>/hero-v1.webm`, served from `https://media.andersonjoseph.com`. `PUBLIC_MEDIA_URL` is set for production and preview builds. A Cache Rule on that host caches clips at the edge for 30 days (errors aren't cached) and tells browsers to keep them for 4 hours, since dashboard uploads set no cache header.
-- **Contact email:** a first message sends two emails through Resend from `contact@andersonjoseph.com`: mine, and a short "I've seen your message" note to the sender. Sends are limited per visitor (3 a minute, 10 an hour) and the note to the sender goes at most once an hour per address, using the same database as the AI chat's limits.
+- **Contact email:** a first message sends two emails through Resend from `contact@andersonjoseph.com`: mine, and a short "I've seen your message" note to the sender. Sends are limited per IP address (3 a minute, 10 an hour) and the note to the sender goes at most once an hour per address, using the same database as the AI chat's limits.

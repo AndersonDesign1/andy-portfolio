@@ -13,7 +13,7 @@
 set -euo pipefail
 
 BUCKET="${MEDIA_BUCKET:-andy-portfolio-media}"
-PUBLIC="${MEDIA_URL:-https://media.andersonjoseph.com}"
+PUBLIC="${PUBLIC_MEDIA_URL:-https://media.andersonjoseph.com}"
 ROOT="${1:?Pass the folder that holds one folder per study}"
 ROOT="${ROOT%/}"
 CACHE="public, max-age=31536000, immutable"

@@ -297,8 +297,14 @@ const useConversation = () => {
     payload.set("message", message);
     payload.set("projectMilestone", honeypotRef.current?.value ?? "");
 
-    // Sending the same message again (a retry) reuses its key; a new one gets a new key.
-    const content = `${subject}\n${message}`;
+    // Retrying a send that didn't go through reuses its key, so Resend drops
+    // a duplicate. Once a send succeeds the key is cleared.
+    const content = JSON.stringify([
+      answers.name,
+      answers.email,
+      subject,
+      message,
+    ]);
 
     if (sendKey.current?.content !== content) {
       sendKey.current = { content, id: crypto.randomUUID() };
@@ -317,6 +323,8 @@ const useConversation = () => {
 
           return;
         }
+
+        sendKey.current = null;
 
         if (isFollowUp) {
           setNotes((current) => [

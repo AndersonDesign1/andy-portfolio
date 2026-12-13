@@ -15,6 +15,9 @@ export const RATE_LIMITS = [
   { max: 60, name: "hour", seconds: 3600 },
 ] as const;
 
+/** Matches the 2-hour prune below: rows older than that are deleted. */
+const MAX_WINDOW_SECONDS = 2 * 60 * 60;
+
 /** One limit window; the longest must fit inside the 2-hour prune. */
 export interface RateLimitWindow {
   max: number;
@@ -144,6 +147,12 @@ export const checkRateLimit = async (
   visitor: string,
   limits: readonly RateLimitWindow[] = RATE_LIMITS
 ): Promise<RateLimitResult> => {
+  // Counters older than the 2-hour prune are deleted, which would reset a
+  // longer window partway through.
+  if (limits.some((limit) => limit.seconds > MAX_WINDOW_SECONDS)) {
+    throw new Error("Rate limit windows can be at most 2 hours long.");
+  }
+
   const { sql } = store;
   await withRetry(() => ensureTable(store));
 

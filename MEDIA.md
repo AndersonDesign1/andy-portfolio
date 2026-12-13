@@ -6,12 +6,13 @@ poster) instead, or nothing when it has neither.
 
 ## The slots
 
-| Study         | Slot    | Frame   | What it shows                                   |
-| ------------- | ------- | ------- | ----------------------------------------------- |
-| Welup Digital | `hero`  | plain   | Scrolling the rebuilt Welup Digital site        |
-| Welup Digital | `steps` | phone   | Editing a Welup landing page in Sanity          |
-| PromptEarn    | `hero`  | browser | PromptEarn's pages loading after the speed work |
-| PromptEarn    | `steps` | browser | Rankings and traffic climbing in Search Console |
+| Study         | Slot          | Frame   | What it shows                                   |
+| ------------- | ------------- | ------- | ----------------------------------------------- |
+| Welup Digital | `hero`        | plain   | Scrolling the rebuilt Welup Digital site        |
+| Welup Digital | `steps`       | phone   | Editing a Welup landing page in Sanity          |
+| PromptEarn    | `hero`        | browser | PromptEarn's pages loading after the speed work |
+| PromptEarn    | `steps`       | browser | Rankings and traffic climbing in Search Console |
+| Graft         | `step` 1 to 4 | plain   | One clip inside each of the four steps          |
 
 `hero` sits under the brief. `steps` sits at the end of the last step. `step`
 sits inside the step its `step` number names.

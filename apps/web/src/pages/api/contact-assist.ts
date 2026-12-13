@@ -110,7 +110,7 @@ const parseAnswer = (content: string): Answer | undefined => {
 };
 
 interface Attempt {
-  /** False only when the request was refused up front (a 4xx), so nothing was billed. */
+  /** False when the request was refused up front (a 4xx) or the visitor left before it was sent, so nothing was billed. */
   billed: boolean;
   costUsd?: number;
   answer?: Answer;
@@ -195,8 +195,14 @@ const callModel = async (
 /** Runs one model inside a reservation against the monthly Neon cap. */
 const budgeted = async (
   store: PostgresBudgetStore,
-  run: () => Promise<Attempt>
+  run: () => Promise<Attempt>,
+  signal: AbortSignal
 ): Promise<Answer | undefined> => {
+  // The visitor has left: reserve nothing and try no further model.
+  if (signal.aborted) {
+    return;
+  }
+
   const period = currentPeriod();
 
   const reserved = await store.reserve(
@@ -283,8 +289,8 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
       callModel(model, body, gateway, request.signal);
 
     const answer =
-      (await budgeted(store, attempt(MODELS[0] ?? ""))) ??
-      (await budgeted(store, attempt(MODELS[1] ?? "")));
+      (await budgeted(store, attempt(MODELS[0] ?? ""), request.signal)) ??
+      (await budgeted(store, attempt(MODELS[1] ?? ""), request.signal));
 
     return answer
       ? Response.json(answer)
