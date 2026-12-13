@@ -12,6 +12,7 @@ import {
   TYPING_MS,
   isAnswering,
   isField,
+  isLongAnswer,
   nextStep,
   prefersReducedMotion,
   statusHint,
@@ -51,6 +52,7 @@ const useConversation = () => {
   // My one-line reply to their message, said before I ask their name.
   const [ack, setAck] = useState("");
   const ackRequest = useRef(0);
+  const sendKey = useRef<{ content: string; id: string } | null>(null);
   // A voice note is being transcribed and read before it shows as text.
   const [voicePending, setVoicePending] = useState(false);
   // An earlier answer being changed in place; the rest of the chat stays.
@@ -294,6 +296,15 @@ const useConversation = () => {
     payload.set("subject", subject);
     payload.set("message", message);
     payload.set("projectMilestone", honeypotRef.current?.value ?? "");
+
+    // Sending the same message again (a retry) reuses its key; a new one gets a new key.
+    const content = `${subject}\n${message}`;
+
+    if (sendKey.current?.content !== content) {
+      sendKey.current = { content, id: crypto.randomUUID() };
+    }
+
+    payload.set("requestId", sendKey.current.id);
 
     startTransition(async () => {
       try {
@@ -619,11 +630,13 @@ const ContactForm = () => {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (
-      event.key === "Enter" &&
-      !event.shiftKey &&
-      !event.nativeEvent.isComposing
-    ) {
+    // Short answers send on Enter. In the message, Enter adds a line and
+    // Ctrl or Cmd + Enter sends.
+    const sends = isLongAnswer(composerStep)
+      ? event.ctrlKey || event.metaKey
+      : !event.shiftKey;
+
+    if (event.key === "Enter" && sends && !event.nativeEvent.isComposing) {
       event.preventDefault();
 
       if (!busy) {

@@ -103,10 +103,10 @@ export const EDIT_LABELS: Record<Field, string> = {
 };
 
 export const PLACEHOLDERS: Record<Step, string> = {
-  email: "you@company.com",
+  email: "you@company.com…",
   followup: "Add a follow-up note…",
   message: "Type it, or tap the mic and talk…",
-  name: "Your name",
+  name: "Ada Okafor…",
   review: "",
   sent: "",
   topic: "Or type it, or tap the mic and say it…",
@@ -186,10 +186,14 @@ export const statusHint = ({
   }
 
   if (editing) {
-    return "Change your answer and press Enter to save it, or";
+    return isLongAnswer(step)
+      ? "Change your answer and press Ctrl+Enter or ⌘+Enter to save it, or"
+      : "Change your answer and press Enter to save it, or";
   }
 
-  return isLongAnswer(step) ? "Shift+Enter adds a new line." : null;
+  return isLongAnswer(step)
+    ? "Enter adds a new line. Ctrl+Enter or ⌘+Enter sends."
+    : null;
 };
 
 export const prefersReducedMotion = () =>

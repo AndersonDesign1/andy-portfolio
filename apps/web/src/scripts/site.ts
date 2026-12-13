@@ -329,9 +329,16 @@ const initNowPlaying = () => {
   }
 
   let timer = 0;
+  // This page's signal: a swap cancels the fetch in flight and stops polling.
+  const { signal } = page;
 
   const schedule = (playing: boolean) => {
     window.clearTimeout(timer);
+
+    if (signal.aborted) {
+      return;
+    }
+
     timer = window.setTimeout(
       () => {
         if (document.visibilityState === "visible") {
@@ -350,6 +357,7 @@ const initNowPlaying = () => {
     try {
       const response = await fetch("/api/spotify/now-playing", {
         cache: "no-store",
+        signal,
       });
 
       // SAFETY: our own /api/spotify/now-playing route returns this shape, and every field is checked before it's used.
@@ -405,6 +413,10 @@ const initNowPlaying = () => {
         delete line.dataset.state;
       });
     } catch {
+      if (signal.aborted) {
+        return;
+      }
+
       line.dataset.state = "off";
     }
 
@@ -419,11 +431,9 @@ const initNowPlaying = () => {
     }
   };
 
-  document.addEventListener("visibilitychange", onVisible, {
-    signal: page.signal,
-  });
-  window.addEventListener("focus", onVisible, { signal: page.signal });
-  page.signal.addEventListener("abort", () => window.clearTimeout(timer));
+  document.addEventListener("visibilitychange", onVisible, { signal });
+  window.addEventListener("focus", onVisible, { signal });
+  signal.addEventListener("abort", () => window.clearTimeout(timer));
 };
 
 /* ---------- a rail of buttons that follows the scroll (About, case studies) ---------- */

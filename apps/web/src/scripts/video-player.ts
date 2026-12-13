@@ -232,10 +232,18 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
   // "play" fires on request; "playing" only once frames actually move.
   video.addEventListener("playing", () => flag(root, "started", true), on);
 
-  // A clip that can't load leaves the still and drops the controls.
+  // A clip that can't load leaves the still and drops the controls, which
+  // also leave the tab order since they're only faded out.
   const fail = () => {
     flag(root, "error", true);
     flag(root, "loading", false);
+    root.tabIndex = -1;
+
+    for (const control of root.querySelectorAll<HTMLElement>(
+      ".vp-bar, .vp-big"
+    )) {
+      control.inert = true;
+    }
   };
 
   video.addEventListener("error", fail, on);

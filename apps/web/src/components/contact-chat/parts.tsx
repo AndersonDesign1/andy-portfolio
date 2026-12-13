@@ -1,5 +1,6 @@
 import {
   ArrowUp02Icon,
+  Loading03Icon,
   Mic01Icon,
   StopIcon,
   Tick02Icon,
@@ -229,12 +230,18 @@ export const ReviewStep = ({
             "inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-4 py-3 text-[14.5px] font-medium text-[var(--bg)] disabled:opacity-50",
             PRESS
           )}
+          aria-busy={pending}
           disabled={pending || disabled}
           onClick={onSend}
           type="button"
         >
-          {pending ? "Sending…" : "Send to Anderson"}
-          <HugeiconsIcon icon={ArrowUp02Icon} size={16} strokeWidth={1.8} />
+          Send to Anderson
+          <HugeiconsIcon
+            className={cn(pending && "animate-spin motion-reduce:animate-none")}
+            icon={pending ? Loading03Icon : ArrowUp02Icon}
+            size={16}
+            strokeWidth={1.8}
+          />
         </button>
       </li>
     </>
@@ -299,7 +306,7 @@ const VoiceButton = ({
     aria-label="Voice message"
     aria-pressed={listening}
     className={cn(
-      "inline-grid size-10 place-items-center rounded-full",
+      "inline-grid size-11 place-items-center rounded-full",
       PRESS,
       listening
         ? "bg-[var(--fg)] text-[var(--bg)]"
@@ -443,7 +450,7 @@ export const Composer = (props: ComposerProps) => {
           <button
             aria-label={step === "followup" ? "Send note" : "Next"}
             className={cn(
-              "inline-grid size-10 place-items-center rounded-full bg-[var(--fg)] text-[var(--bg)] disabled:opacity-35",
+              "inline-grid size-11 place-items-center rounded-full bg-[var(--fg)] text-[var(--bg)] disabled:opacity-35",
               PRESS
             )}
             disabled={busy}

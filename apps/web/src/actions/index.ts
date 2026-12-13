@@ -113,10 +113,14 @@ const underLimit = async (
   }
 };
 
+/** Resend drops a second send with the same key, e.g. a retry after a dropped connection. */
+const idempotency = (requestId: string | undefined, kind: string) =>
+  requestId ? { idempotencyKey: `contact-${kind}/${requestId}` } : undefined;
+
 const sendConfirmation = async (
   resend: Resend,
-  name: string,
-  email: string
+  { email, name }: { email: string; name: string },
+  requestId: string | undefined
 ) => {
   // Fails closed: no limit store, no confirmation. My copy already went out.
   const allowed = await underLimit(
@@ -131,14 +135,17 @@ const sendConfirmation = async (
   const reply = confirmation(name);
 
   try {
-    const { error } = await resend.emails.send({
-      from: `Anderson Joseph <${PUBLIC_EMAIL}>`,
-      html: reply.html,
-      replyTo: PUBLIC_EMAIL,
-      subject: "Got your message",
-      text: reply.text,
-      to: [email],
-    });
+    const { error } = await resend.emails.send(
+      {
+        from: `Anderson Joseph <${PUBLIC_EMAIL}>`,
+        html: reply.html,
+        replyTo: PUBLIC_EMAIL,
+        subject: "Got your message",
+        text: reply.text,
+        to: [email],
+      },
+      idempotency(requestId, "confirm")
+    );
 
     if (error) {
       console.error("[contact] confirmation failed", error);
@@ -193,19 +200,22 @@ export const server = {
       const to = CONTACT_EMAIL ?? "josanderson25@gmail.com";
       const subject = input.subject || "New Contact Form Submission";
 
-      const { error: sendError } = await resend.emails.send({
-        from: "Contact Form <contact@andersonjoseph.com>",
-        html: `
+      const { error: sendError } = await resend.emails.send(
+        {
+          from: "Contact Form <contact@andersonjoseph.com>",
+          html: `
           <h2>New Contact Form Submission</h2>
           <p><b>Name:</b> ${escapeHtml(input.name)}</p>
           <p><b>Email:</b> ${escapeHtml(input.email)}</p>
           <p><b>Subject:</b> ${escapeHtml(subject)}</p>
           <p><b>Message:</b><br/>${escapeHtml(input.message).replaceAll("\n", "<br/>")}</p>
         `,
-        replyTo: input.email,
-        subject: escapeHtml(subject),
-        to: [to],
-      });
+          replyTo: input.email,
+          subject: escapeHtml(subject),
+          to: [to],
+        },
+        idempotency(input.requestId, "owner")
+      );
 
       if (sendError) {
         console.error("[contact] send failed", sendError);
@@ -219,7 +229,7 @@ export const server = {
       // don't get another. If it fails, their message to me has still gone,
       // so the form doesn't report an error for it.
       if (!subject.startsWith("Follow-up:")) {
-        await sendConfirmation(resend, input.name, input.email);
+        await sendConfirmation(resend, input, input.requestId);
       }
 
       return {
@@ -232,6 +242,8 @@ export const server = {
       message: z.string().min(1).max(5000),
       name: z.string().min(1).max(100),
       projectMilestone: z.string().optional(),
+      /** One per message from the form, so a retried send isn't delivered twice. */
+      requestId: z.string().max(64).optional(),
       subject: z.string().max(200).optional(),
     }),
   }),

@@ -2799,6 +2799,11 @@
     font-size: 16px;
     line-height: 1.45;
   }
+  .ask-open textarea:focus-visible {
+    outline: 1.5px solid color-mix(in oklab, var(--fg) 35%, transparent);
+    outline-offset: 6px;
+    border-radius: 10px;
+  }
   .ask-open textarea::placeholder {
     color: color-mix(in oklab, var(--fg) 50%, transparent);
   }
@@ -2829,6 +2834,7 @@
     }
   }
   .ask-send {
+    position: relative;
     flex: none;
     width: 34px;
     height: 34px;
@@ -2840,6 +2846,13 @@
     transition:
       transform 160ms var(--ease),
       opacity 160ms;
+  }
+  /* A 44px target around the 34px circle. */
+  .ask-send::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
   }
   .ask-send:disabled {
     opacity: 0.4;

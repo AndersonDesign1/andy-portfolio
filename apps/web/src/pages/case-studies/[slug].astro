@@ -175,7 +175,7 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
                   {figure && (
                     <figure class="cs-fig">
                       <div class="fig" style="--ar: 16 / 10">
-                        <img alt={figure.alt} decoding="async" loading="lazy" src={figure.src} />
+                        <img alt={figure.alt} decoding="async" height="1500" loading="lazy" src={figure.src} width="2400" />
                       </div>
                       <figcaption>{figure.title}</figcaption>
                     </figure>
@@ -230,7 +230,7 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
                   {morePictures.map((image) => (
                     <figure class="cs-fig">
                       <div class="fig" style="--ar: 16 / 10">
-                        <img alt={image.alt} decoding="async" loading="lazy" src={image.src} />
+                        <img alt={image.alt} decoding="async" height="1500" loading="lazy" src={image.src} width="2400" />
                       </div>
                       <figcaption>{image.title}</figcaption>
                     </figure>
