@@ -1,16 +1,11 @@
 "use client";
 
-import {
-  ArrowUp02Icon,
-  Cancel01Icon,
-  KeyboardIcon,
-  Share08Icon,
-} from "@hugeicons/core-free-icons";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 
-import { Orb } from "@/components/ai/orb";
+import { SendDemo, ShareDemo, TalkDemo } from "@/components/ai/tutorial-demos";
 import { cn } from "@/lib/utils";
 
 interface Step {
@@ -20,66 +15,21 @@ interface Step {
   title: string;
 }
 
-const ArtFrame = ({ children }: { children: ReactNode }) => (
-  <div className="flex h-40 items-center justify-center rounded-2xl bg-[var(--surface)] px-5">
-    {children}
-  </div>
-);
-
 const voiceSteps: Step[] = [
   {
-    art: (
-      <ArtFrame>
-        <div className="flex flex-col items-center gap-3">
-          <Orb className="w-20" state="listening" />
-          <span className="rounded-full bg-[var(--raised)] px-3 py-1 text-xs font-medium text-[var(--fg-2)]">
-            Hold · talk · let go
-          </span>
-        </div>
-      </ArtFrame>
-    ),
+    art: <TalkDemo />,
     body: "Press and hold the orb, ask your question out loud, then let go. Slide up to lock hands-free, or slide sideways to cancel.",
     short: "Talk",
     title: "Hold the orb and talk",
   },
   {
-    art: (
-      <ArtFrame>
-        <div className="flex w-full max-w-[260px] items-center gap-2 rounded-2xl bg-[var(--raised)] p-2 pl-4 text-left text-xs shadow-[0_12px_30px_-18px_var(--shadow)]">
-          <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--fg)]">
-            Tell me about Graft
-          </span>
-          <span className="inline-grid size-7 shrink-0 place-items-center rounded-full bg-[var(--fg)] text-[var(--bg)]">
-            <HugeiconsIcon icon={ArrowUp02Icon} size={14} strokeWidth={1.8} />
-          </span>
-        </div>
-      </ArtFrame>
-    ),
+    art: <SendDemo />,
     body: "Your words appear in the box below so you can fix anything before sending. Once sent, the orb comes right back for the next question.",
     short: "Check",
     title: "Check it, then send",
   },
   {
-    art: (
-      <ArtFrame>
-        <div className="flex items-center gap-5">
-          <div className="flex flex-col items-center gap-2">
-            <span className="inline-grid size-12 place-items-center rounded-full bg-[var(--raised)] text-[var(--fg)] shadow-sm">
-              <HugeiconsIcon icon={KeyboardIcon} size={20} />
-            </span>
-            <span className="text-xs font-medium text-[var(--mute)]">Type</span>
-          </div>
-          <div className="flex flex-col items-center gap-2">
-            <span className="inline-grid size-12 place-items-center rounded-full bg-[var(--raised)] text-[var(--fg)] shadow-sm">
-              <HugeiconsIcon icon={Share08Icon} size={20} />
-            </span>
-            <span className="text-xs font-medium text-[var(--mute)]">
-              24h link
-            </span>
-          </div>
-        </div>
-      </ArtFrame>
-    ),
+    art: <ShareDemo />,
     body: "Prefer typing? Open the text box anytime. Share creates a 24-hour link to your chat, and your session stays on this device for an hour.",
     short: "Share",
     title: "Type or share",
@@ -88,33 +38,13 @@ const voiceSteps: Step[] = [
 
 const textSteps: Step[] = [
   {
-    art: (
-      <ArtFrame>
-        <div className="flex flex-col items-center gap-2">
-          <span className="inline-grid size-12 place-items-center rounded-full bg-[var(--raised)] text-[var(--fg)] shadow-sm">
-            <HugeiconsIcon icon={KeyboardIcon} size={22} />
-          </span>
-          <span className="text-xs text-[var(--mute)]">Type below</span>
-        </div>
-      </ArtFrame>
-    ),
+    art: <SendDemo typed />,
     body: "Voice isn't available in this browser, so type your question in the box at the bottom and press Enter to send.",
     short: "Type",
     title: "Type your question",
   },
   {
-    art: (
-      <ArtFrame>
-        <div className="flex flex-col items-center gap-2">
-          <span className="inline-grid size-12 place-items-center rounded-full bg-[var(--raised)] text-[var(--fg)] shadow-sm">
-            <HugeiconsIcon icon={Share08Icon} size={22} />
-          </span>
-          <span className="text-xs font-medium text-[var(--mute)]">
-            24h link
-          </span>
-        </div>
-      </ArtFrame>
-    ),
+    art: <ShareDemo keyboard={false} />,
     body: "Share creates a 24-hour link to your chat, and your session stays on this device for an hour.",
     short: "Share",
     title: "Share your chat",

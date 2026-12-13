@@ -1046,6 +1046,24 @@
     }
   }
 
+  /* ---------- simple pages: errors, the ended giveaway, shared chats ---------- */
+  .err-code {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--mute);
+  }
+  .err .actions,
+  .err-path {
+    margin-top: 8px;
+  }
+  .err-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    padding-block: 32px 96px;
+    border-top: 1px solid color-mix(in oklab, var(--fg) 10%, transparent);
+  }
+
   /* ---------- featured work: full pictures in a grid, then a plain list ---------- */
   .proj-grid {
     display: grid;
@@ -2657,7 +2675,7 @@
   }
   .ask {
     position: relative;
-    width: 150px;
+    width: 160px;
     height: 44px;
     border-radius: 22px;
     background: var(--raised);
@@ -2688,7 +2706,8 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0 16px 0 12px;
+    /* The orb and the / key sit the same 10px from each end. */
+    padding: 0 10px;
     width: 100%;
     text-align: left;
     transition: opacity 180ms var(--ease);
@@ -2789,10 +2808,13 @@
   }
   .kbd {
     flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
     font-size: 11px;
     line-height: 1;
-    padding: 4px 8px;
-    border-radius: 5px;
+    border-radius: 7px;
     background: color-mix(in oklab, var(--fg) 14%, transparent);
     color: color-mix(in oklab, var(--fg) 65%, transparent);
   }

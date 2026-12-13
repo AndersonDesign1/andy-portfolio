@@ -1,4 +1,5 @@
 ---
+import GiveawayEnded from "../../components/giveaway-ended.astro";
 import BaseLayout from "../../layouts/base-layout.astro";
 ---
 
@@ -8,14 +9,5 @@ import BaseLayout from "../../layouts/base-layout.astro";
   noindex
   title="Feedback on the New Year Giveaway | Anderson Joseph"
 >
-  <section class="min-h-screen bg-primary px-6 pt-40 pb-24 md:px-12">
-    <div class="mx-auto max-w-screen-md">
-      <h1 class="mb-4 font-mono text-sm uppercase tracking-widest text-primary">
-        Feedback
-      </h1>
-      <p class="text-secondary">
-        Thanks for your interest. The giveaway has ended.
-      </p>
-    </div>
-  </section>
+  <GiveawayEnded heading="Feedback is closed." />
 </BaseLayout>
