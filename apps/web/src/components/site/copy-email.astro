@@ -21,6 +21,10 @@ const { look = "solid" } = Astro.props;
     <Icon class="cp" icon={Copy01Icon} />
     <Icon class="ok" icon={Tick02Icon} />
   </span>
-  <span class="lbl">Copy email</span>
+  <!-- Both labels share one grid cell, so the button keeps the wider one's width and nothing beside it moves. -->
+  <span class="lbl">
+    <span class="idle">Copy email</span>
+    <span aria-hidden="true" class="done-lbl">Copied</span>
+  </span>
 </button>
 <span class="sr-only" data-copy-status role="status"></span>
