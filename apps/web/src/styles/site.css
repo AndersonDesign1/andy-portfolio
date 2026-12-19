@@ -230,6 +230,20 @@
     opacity: 1;
     transform: none;
   }
+  .copy .lbl {
+    display: inline-grid;
+  }
+  .copy .lbl > span {
+    grid-area: 1 / 1;
+    transition: opacity 180ms var(--ease);
+  }
+  .copy .lbl .done-lbl,
+  .copy.done .lbl .idle {
+    opacity: 0;
+  }
+  .copy.done .lbl .done-lbl {
+    opacity: 1;
+  }
 
   /* ---------- header: solid, no rule, no blur ---------- */
   .site-top {

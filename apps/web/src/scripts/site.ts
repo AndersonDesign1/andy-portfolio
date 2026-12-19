@@ -234,8 +234,6 @@ const copyText = async (text: string) => {
 
 const initCopy = () => {
   for (const button of $$<HTMLButtonElement>("[data-copy]")) {
-    const label = $(".lbl", button);
-
     const status = button.nextElementSibling?.matches("[data-copy-status]")
       ? button.nextElementSibling
       : null;
@@ -256,20 +254,12 @@ const initCopy = () => {
         window.clearTimeout(timer);
         button.classList.add("done");
 
-        if (label) {
-          label.textContent = "Copied";
-        }
-
         if (status) {
           status.textContent = "Email address copied";
         }
 
         timer = window.setTimeout(() => {
           button.classList.remove("done");
-
-          if (label) {
-            label.textContent = "Copy email";
-          }
 
           if (status) {
             status.textContent = "";
