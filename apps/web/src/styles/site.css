@@ -526,8 +526,10 @@
   .np {
     position: relative;
   }
-  .np > :not(.np-skel, .np-record) {
-    transition: opacity 400ms var(--ease);
+  .np > :not(.np-skel) {
+    transition:
+      opacity 400ms var(--ease),
+      transform 500ms var(--ease);
   }
   .np[data-state="loading"] > :not(.np-skel) {
     opacity: 0;
@@ -588,15 +590,16 @@
   .np-record {
     position: relative;
     flex: none;
-    width: 86px;
+    width: 96px;
     height: 60px;
     display: block;
-    transition:
-      width 500ms var(--ease),
-      opacity 400ms var(--ease);
   }
-  .np[data-playing] .np-record {
-    width: 96px;
+  /*
+   * The record's box always has room for the disc slid out. While nothing
+   * plays the text sits 10px closer, so only a transform moves.
+   */
+  .np:not([data-playing]) .np-text {
+    transform: translateX(-10px);
   }
   .sleeve {
     position: relative;
@@ -1295,13 +1298,23 @@
     transition: color 200ms var(--ease);
     white-space: nowrap;
   }
+  /*
+   * The tick is always 28px wide, drawn at 12px until its button is on, and
+   * the label moves over with it. Transforms only, so nothing is laid out.
+   */
   .rail-btn i {
-    width: 12px;
+    width: 28px;
     height: 2px;
     border-radius: 1px;
     background: currentColor;
     flex: none;
-    transition: width 300ms var(--ease);
+    transform: scaleX(calc(12 / 28));
+    transform-origin: left center;
+    transition: transform 300ms var(--ease);
+  }
+  .rail-btn .rail-label {
+    transform: translateX(-16px);
+    transition: transform 300ms var(--ease);
   }
   @media (hover: hover) {
     .rail-btn:hover {
@@ -1311,8 +1324,8 @@
   .rail-btn.on {
     color: var(--fg);
   }
-  .rail-btn.on i {
-    width: 28px;
+  .rail-btn.on :is(i, .rail-label) {
+    transform: none;
   }
   .chapters {
     display: grid;
@@ -1390,6 +1403,9 @@
     }
     .year .track .rail-btn i {
       display: none;
+    }
+    .year .track .rail-label {
+      transform: none;
     }
     .chapter {
       min-height: 0;
@@ -2316,11 +2332,12 @@
   .vp-rail {
     position: relative;
     width: 100%;
-    height: 3px;
+    height: 5px;
     border-radius: 3px;
     overflow: hidden;
     background: rgb(255 255 255 / 0.22);
-    transition: height 150ms var(--vp-ease);
+    transform: scaleY(0.6);
+    transition: transform 150ms var(--vp-ease);
   }
   .vp-buf,
   .vp-fill {
@@ -2352,7 +2369,7 @@
   }
   .vp-track:is(:hover, :focus-visible) .vp-rail,
   .vp[data-scrubbing] .vp-rail {
-    height: 5px;
+    transform: none;
   }
   .vp-track:is(:hover, :focus-visible) .vp-knob,
   .vp[data-scrubbing] .vp-knob {

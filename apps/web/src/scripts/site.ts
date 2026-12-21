@@ -1208,6 +1208,15 @@ const REVEAL = [
   ".site-foot .cta > *",
 ].join(",");
 
+/**
+ * What comes in as the page opens instead of waiting for a scroll: anything
+ * that starts on the first screen, however little of it shows, and the first
+ * project picture even when it sits just below.
+ */
+const opensWithPage = (item: HTMLElement) =>
+  item.matches(".proj-grid > li:first-child") ||
+  item.getBoundingClientRect().top < window.innerHeight;
+
 const initReveal = () => {
   const items = $$(REVEAL);
 
@@ -1231,8 +1240,15 @@ const initReveal = () => {
     { rootMargin: "0px 0px -8% 0px", threshold: 0.1 }
   );
 
+  // Measure everything before changing anything, so layout is read once.
+  const opening = new Set(items.filter(opensWithPage));
+
   for (const item of items) {
-    watcher.observe(item);
+    if (opening.has(item)) {
+      item.classList.add("in");
+    } else {
+      watcher.observe(item);
+    }
   }
 
   page.signal.addEventListener("abort", () => watcher.disconnect());
