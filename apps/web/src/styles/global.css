@@ -379,24 +379,9 @@
   }
 }
 
-@keyframes music-bar {
-  0%,
-  100% {
-    height: 30%;
-  }
-  50% {
-    height: 100%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-in.slide-in-from-bottom-4 {
     animation-name: fadeIn;
-  }
-
-  .spotify-music-bar,
-  .spotify-album-art {
-    animation: none !important;
   }
 }
 
@@ -605,12 +590,18 @@
   height: 18px;
 }
 
+/*
+ * Each bar is full height and clipped to its level from both ends. Clipping
+ * skips layout, and unlike scaling it keeps the ends round.
+ */
 .ai-bars > span {
   width: 3px;
-  border-radius: 9999px;
+  height: 100%;
   background: var(--foreground);
-  height: calc(18% + var(--orb-level, 0) * var(--bar, 1) * 82%);
-  transition: height 90ms var(--ease-out);
+  clip-path: inset(
+    calc(41% - var(--orb-level, 0) * var(--bar, 1) * 41%) 0 round 9999px
+  );
+  transition: clip-path 90ms var(--ease-out);
 }
 
 .ai-bars > span:nth-child(1),

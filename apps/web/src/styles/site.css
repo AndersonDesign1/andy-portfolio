@@ -484,7 +484,10 @@
   .np-song {
     color: var(--fg-2);
   }
-  /* three little bars: they move while a song plays and sit still after */
+  /*
+   * Three little bars: they move while a song plays and sit still after.
+   * Each is 10px tall and scaled down from its foot, so nothing is laid out.
+   */
   .eq {
     display: inline-flex;
     align-items: flex-end;
@@ -493,16 +496,18 @@
   }
   .eq i {
     width: 2px;
-    height: 3px;
+    height: 10px;
     border-radius: 1px;
     background: currentColor;
     opacity: 0.7;
+    transform: scaleY(0.3);
+    transform-origin: center bottom;
   }
   .eq i:nth-child(2) {
-    height: 6px;
+    transform: scaleY(0.6);
   }
   .eq i:nth-child(3) {
-    height: 4px;
+    transform: scaleY(0.4);
   }
   .np[data-playing] .eq i {
     opacity: 1;
@@ -516,10 +521,10 @@
   }
   @keyframes eq {
     from {
-      height: 3px;
+      transform: scaleY(0.3);
     }
     to {
-      height: 10px;
+      transform: none;
     }
   }
   /* While the track loads, grey blocks in the same places hold the space. */
