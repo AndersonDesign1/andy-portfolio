@@ -34,7 +34,7 @@ export const prerender = true;
             chapters.map((chapter, index) => (
               <button class:list={["rail-btn", { on: index === 0 }]} type="button">
                 <i />
-                {chapter.label}
+                <span class="rail-label">{chapter.label}</span>
               </button>
             ))
           }

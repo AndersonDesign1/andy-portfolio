@@ -140,7 +140,7 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
           sections.map((section, sectionIndex) => (
             <button class:list={["rail-btn", { on: sectionIndex === 0 }]} type="button">
               <i />
-              {section.name}
+              <span class="rail-label">{section.name}</span>
             </button>
           ))
         }
