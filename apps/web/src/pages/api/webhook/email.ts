@@ -28,6 +28,50 @@ const emailEventSchema = z.object({
   type: z.string().optional(),
 });
 
+/** Fetches the mail an event is about and sends it on to `contactEmail`. */
+const forward = async (
+  resend: Resend,
+  data: z.infer<typeof emailEventSchema>["data"],
+  contactEmail: string
+) => {
+  const { from, to, subject, email_id } = data ?? {};
+
+  if (!email_id) {
+    return Response.json({ error: "Missing email_id" }, { status: 400 });
+  }
+
+  // The SDK returns API errors instead of throwing them. Answering 500 makes
+  // Resend deliver this event again later, so the mail isn't lost.
+  const { data: received, error: fetchError } =
+    await resend.emails.receiving.get(email_id);
+
+  if (fetchError || !received) {
+    console.error("[email webhook] couldn't fetch the mail", fetchError);
+
+    return Response.json({ error: "Failed to fetch email" }, { status: 500 });
+  }
+
+  const mail = {
+    from: "Inbox Forward <contact@andersonjoseph.com>",
+    html: `<p><b>From:</b> ${from}<br/><b>To:</b> ${(to || []).join(", ")}</p><hr/>${received.html || received.text || ""}`,
+    subject: `Fwd: ${subject || "(no subject)"}`,
+    to: [contactEmail],
+  };
+
+  // Keyed by the mail, so a repeated event doesn't forward it twice.
+  const { error: sendError } = await resend.emails.send(mail, {
+    idempotencyKey: `forward/${email_id}`,
+  });
+
+  if (sendError) {
+    console.error("[email webhook] couldn't forward the mail", sendError);
+
+    return Response.json({ error: "Failed to forward" }, { status: 500 });
+  }
+
+  return Response.json({ ok: true });
+};
+
 export const GET: APIRoute = () =>
   Response.json({ status: "Email webhook active" });
 
@@ -87,26 +131,12 @@ export const POST: APIRoute = async ({ request }) => {
     return Response.json({ ignored: true });
   }
 
-  const { from, to, subject, email_id } = payloadData.data ?? {};
-
-  if (!email_id) {
-    return Response.json({ error: "Missing email_id" }, { status: 400 });
-  }
-
   try {
-    const { data: received } = await resend.emails.receiving.get(email_id);
-    await resend.emails.send({
-      from: "Inbox Forward <contact@andersonjoseph.com>",
-      html: `<p><b>From:</b> ${from}<br/><b>To:</b> ${(to || []).join(", ")}</p><hr/>${received?.html || received?.text || ""}`,
-      subject: `Fwd: ${subject || "(no subject)"}`,
-      to: [contactEmail],
-    });
+    return await forward(resend, payloadData.data, contactEmail);
   } catch (error) {
     return Response.json(
       { error: error instanceof Error ? error.message : "fail" },
       { status: 500 }
     );
   }
-
-  return Response.json({ ok: true });
 };
