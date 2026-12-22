@@ -44,7 +44,7 @@ const readStorage = () => {
   }
 };
 
-const readRaw = () => readStorage() ?? "";
+export const readRaw = () => readStorage() ?? "";
 
 /**
  * Calls `onChange` with the saved chat whenever this tab may be behind it:

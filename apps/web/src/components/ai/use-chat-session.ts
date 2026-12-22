@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   CHAT_TTL_MS,
   parseSavedChat,
+  readRaw,
   saveChat,
   useSavedChatRaw,
   watchSavedChat,
@@ -52,24 +53,23 @@ export const useChatSession = () => {
   const [restored, setRestored] = useState(false);
   /** The chat as restored; saving it unchanged would renew its hour on every visit. */
   const [restoredMessages, setRestoredMessages] = useState<ChatMessage[]>();
-  /** When the restored chat was last saved, so the hour keeps counting from then. */
-  const [restoredAt, setRestoredAt] = useState(0);
+  /** The restored chat as stored. */
+  const [restoredRaw, setRestoredRaw] = useState("");
   /** When the chat last changed; a question after an hour idle starts a new chat. */
   const lastActivity = useRef(0);
   const busy = status !== "idle";
   const savedRaw = useSavedChatRaw();
 
-  /** The chat another tab saved while this one was answering; undefined if none did. */
-  const savedElsewhere = useRef<string>(undefined);
+  /** The saved chat as this tab last read or wrote it; anything else came from another tab. */
+  const known = useRef("");
 
   /** Shows a saved chat (or an empty one) as this tab's own. */
   const adopt = (raw: string) => {
-    const saved = parseSavedChat(raw);
-    const seeded = saved ? seed(saved.messages) : [];
+    const seeded = seed(parseSavedChat(raw)?.messages ?? []);
 
     setMessages(seeded);
     setRestoredMessages(seeded);
-    setRestoredAt(saved?.savedAt ?? 0);
+    setRestoredRaw(raw);
   };
 
   // Once hydrated, load the chat saved on this device.
@@ -82,11 +82,9 @@ export const useChatSession = () => {
   }
 
   // Another tab saved or cleared the chat: follow it, so asking here next
-  // carries it on instead of overwriting it or bringing a cleared one back.
+  // carries it on. While answering, the save below catches up instead.
   const followOtherTab = useEffectEvent((raw: string) => {
-    if (busy) {
-      savedElsewhere.current = raw;
-    } else {
+    if (!busy) {
       adopt(raw);
     }
   });
@@ -100,23 +98,29 @@ export const useChatSession = () => {
     }
 
     if (messages === restoredMessages) {
-      lastActivity.current = restoredAt;
+      known.current = restoredRaw;
+      // The hour keeps counting from when the chat was last saved.
+      lastActivity.current = parseSavedChat(restoredRaw)?.savedAt ?? 0;
 
       return;
     }
 
-    // Another tab changed the chat during this answer: add it to theirs.
-    if (savedElsewhere.current !== undefined) {
-      const theirs = parseSavedChat(savedElsewhere.current)?.messages ?? [];
-      savedElsewhere.current = undefined;
+    const current = readRaw();
+
+    // Another tab saved or cleared the chat during this answer: add the new
+    // question and answer to what's there now, instead of overwriting it.
+    if (messages.length > 0 && current !== known.current) {
+      const theirs = parseSavedChat(current)?.messages ?? [];
+      known.current = current;
       setMessages([...seed(theirs), ...messages.slice(-2)]);
 
       return;
     }
 
     saveChat(messages);
+    known.current = readRaw();
     lastActivity.current = Date.now();
-  }, [messages, restored, restoredAt, restoredMessages, status]);
+  }, [messages, restored, restoredMessages, restoredRaw, status]);
 
   const stream = async (
     history: { content: string; role: ChatMessage["role"] }[],
@@ -245,7 +249,6 @@ export const useChatSession = () => {
 
   const clear = () => {
     abortRef.current?.abort();
-    savedElsewhere.current = undefined;
     setMessages([]);
   };
 
