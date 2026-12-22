@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 /** The share endpoint takes up to 20 question/answer pairs; longer chats share the latest 20. */
 const MAX_SHARED_MESSAGES = 40;
 
+const HOUR_MS = 60 * 60 * 1000;
+
 type ShareState =
   | { type: "idle" }
   | { type: "creating" }
@@ -65,7 +67,6 @@ export const ShareButton = ({
   const made = useRef<{
     key: string;
     url: string;
-    hours: number;
     expiresAt: number;
   }>(null);
 
@@ -103,11 +104,17 @@ export const ShareButton = ({
     }
 
     // Reused only while it has more than an hour left.
-    if (
-      made.current?.key === key &&
-      made.current.expiresAt - Date.now() > 60 * 60 * 1000
-    ) {
-      setState({ ...made.current, type: "ready" });
+    const hoursLeft =
+      made.current?.key === key
+        ? (made.current.expiresAt - Date.now()) / HOUR_MS
+        : 0;
+
+    if (made.current && hoursLeft > 1) {
+      setState({
+        hours: Math.floor(hoursLeft),
+        type: "ready",
+        url: made.current.url,
+      });
 
       return;
     }
@@ -125,9 +132,9 @@ export const ShareButton = ({
       if (response.ok) {
         const link = await readLink(response);
         made.current = {
+          expiresAt: Date.now() + link.hours * HOUR_MS,
           key,
-          ...link,
-          expiresAt: Date.now() + link.hours * 60 * 60 * 1000,
+          url: link.url,
         };
         setState({ ...link, type: "ready" });
       } else {
@@ -217,7 +224,8 @@ export const ShareButton = ({
             <>
               <p className="text-[14.5px] leading-relaxed text-[var(--fg-2)]">
                 Anyone with the link can read this chat and carry it on. It
-                stops working in {state.hours} hours.
+                stops working in {state.hours}{" "}
+                {state.hours === 1 ? "hour" : "hours"}.
               </p>
               <input
                 aria-label="Share link"

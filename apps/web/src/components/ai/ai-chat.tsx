@@ -290,7 +290,7 @@ export const AiChat = () => {
               onChange={setInput}
               onClose={closeComposer}
               onHelp={openTutorial}
-              onSend={() => ask(input)}
+              onSend={() => dictation.finish() || ask(input)}
               onStop={() => chat.stop()}
               onToggleVoice={toggleComposerVoice}
               textareaRef={textareaRef}

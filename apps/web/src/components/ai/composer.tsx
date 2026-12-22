@@ -164,11 +164,12 @@ export const Composer = ({
               aria-label={voiceLabel}
               aria-pressed={listening}
               className={cn(
-                "inline-flex size-11 items-center justify-center rounded-full transition-[color,background-color,transform] duration-200 ease-[var(--ease)] active:scale-[0.94] sm:size-9",
+                "inline-flex size-11 items-center justify-center rounded-full transition-[color,background-color,transform] duration-200 ease-[var(--ease)] active:scale-[0.94] disabled:opacity-30 sm:size-9",
                 listening
                   ? "bg-[var(--fg)] text-[var(--bg)]"
                   : "text-[var(--fg-2)] hover:bg-[var(--surface)] hover:text-[var(--fg)]"
               )}
+              disabled={transcribing}
               onClick={onToggleVoice}
               type="button"
             >
@@ -188,7 +189,7 @@ export const Composer = ({
             <button
               aria-label="Send"
               className="inline-flex size-11 items-center justify-center rounded-full bg-[var(--fg)] text-[var(--bg)] transition-[opacity,transform] duration-200 ease-out active:scale-[0.94] disabled:opacity-30 sm:size-9"
-              disabled={!value.trim()}
+              disabled={!value.trim() || transcribing}
               type="submit"
             >
               <HugeiconsIcon icon={ArrowUp02Icon} size={18} />

@@ -44,7 +44,13 @@ export const Message = ({
       <Suspense fallback={<PlainReply text={message.content} />}>
         <ReplyText streaming={streaming} text={message.content} />
       </Suspense>
-      {message.stopped && <p className="text-muted text-sm italic">Stopped.</p>}
+      {message.stopped && (
+        <p className="text-muted text-sm italic">
+          {message.dropped
+            ? "The connection dropped before the end. Ask again for the full answer."
+            : "Stopped."}
+        </p>
+      )}
     </div>
   );
 };

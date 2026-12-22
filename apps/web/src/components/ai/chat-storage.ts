@@ -24,6 +24,7 @@ const savedSchema = object({
   messages: array(
     object({
       content: string(),
+      dropped: optional(boolean()),
       failed: optional(boolean()),
       role: zEnum(["user", "assistant"]),
       stopped: optional(boolean()),
@@ -32,19 +33,52 @@ const savedSchema = object({
   savedAt: number(),
 });
 
-type StoredMessage = Omit<ChatMessage, "id">;
+export type StoredMessage = Omit<ChatMessage, "id">;
 
-const readRaw = () => {
+/** The saved chat, "" when there's none, or null when storage is blocked. */
+const readStorage = () => {
   try {
     return localStorage.getItem(KEY) ?? "";
   } catch {
-    return "";
+    return null;
   }
 };
 
+const readRaw = () => readStorage() ?? "";
+
 /**
- * Storage changes from other tabs. The chat is only read once per visit, so
- * this just satisfies useSyncExternalStore.
+ * Calls `onChange` with the saved chat whenever this tab may be behind it:
+ * another tab saved or cleared it, or the browser brought this page back from
+ * its back/forward cache, where it hears nothing. Returns the unsubscribe.
+ */
+export const watchSavedChat = (onChange: (raw: string) => void) => {
+  const listeners = new AbortController();
+  const { signal } = listeners;
+
+  const sync = () => {
+    const raw = readStorage();
+
+    if (raw !== null) {
+      onChange(raw);
+    }
+  };
+
+  window.addEventListener(
+    "storage",
+    // A null key means everything was cleared.
+    ({ key }) => (key === KEY || key === null) && sync(),
+    { signal }
+  );
+  window.addEventListener("pageshow", ({ persisted }) => persisted && sync(), {
+    signal,
+  });
+
+  return () => listeners.abort();
+};
+
+/**
+ * Storage changes from other tabs. The first read is all useSyncExternalStore
+ * is for here; later changes go through watchSavedChat.
  */
 const subscribeStorage = (onChange: () => void) => {
   window.addEventListener("storage", onChange);
@@ -96,12 +130,15 @@ export const saveChat = (messages: StoredMessage[]) => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
-        messages: messages.map(({ content, failed, role, stopped }) => ({
-          content,
-          failed,
-          role,
-          stopped,
-        })),
+        messages: messages.map(
+          ({ content, dropped, failed, role, stopped }) => ({
+            content,
+            dropped,
+            failed,
+            role,
+            stopped,
+          })
+        ),
         savedAt: Date.now(),
       })
     );

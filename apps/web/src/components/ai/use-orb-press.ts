@@ -23,7 +23,20 @@ export const useOrbPress = (dictation: Dictation, stopAnswer: () => void) => {
   const holding = useRef(false);
   /** Held by pointer or key, or locked hands-free. */
   const [press, setPress] = useState<"idle" | HoldSource | "locked">("idle");
-  const locked = press === "locked" && dictation.listening;
+  const recording = dictation.listening;
+  const locked = press === "locked" && recording;
+
+  // The recording ended by itself (one-minute limit, mic error, text box
+  // closed): the press ends with it, so it can't claim the next recording.
+  if (press !== "idle" && !recording) {
+    setPress("idle");
+  }
+
+  useEffect(() => {
+    if (!recording) {
+      holding.current = false;
+    }
+  }, [recording]);
 
   const holdStart = (source: HoldSource) => {
     if (locked) {
@@ -34,7 +47,7 @@ export const useOrbPress = (dictation: Dictation, stopAnswer: () => void) => {
     }
 
     // The composer mic is already recording: the orb leaves it alone.
-    if (dictation.listening || dictation.transcribing) {
+    if (recording || dictation.transcribing) {
       return;
     }
 
@@ -80,7 +93,6 @@ export const useOrbPress = (dictation: Dictation, stopAnswer: () => void) => {
   };
 
   // Escape cancels any recording, wherever focus is.
-  const recording = dictation.listening;
   const cancelDictation = dictation.cancel;
 
   useEffect(() => {
