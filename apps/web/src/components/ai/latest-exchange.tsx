@@ -10,6 +10,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
 
+import { DROPPED_TEXT } from "@/components/ai/chat-stream";
 import type { ChatMessage } from "@/components/ai/chat-stream";
 import { Message } from "@/components/ai/message-list";
 import { AnchoredScroll } from "@/components/ai/scroll-to-latest";
@@ -137,6 +138,7 @@ export const LatestExchange = ({
       {/* Streaming text would be read out chunk by chunk; announce each reply once, when it's done. */}
       <p aria-live="polite" className="sr-only">
         {finished}
+        {finished && reply?.dropped && ` ${DROPPED_TEXT}`}
       </p>
     </div>
   );

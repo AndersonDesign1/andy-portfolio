@@ -179,7 +179,7 @@ export async function submitGiveawayEntry(
       {
         from: "Anderson Joseph <contact@andersonjoseph.com>",
         react: GiveawayFeedback({ name }),
-        subject: "One quick thing...",
+        subject: "One quick thing…",
         to: [email],
       },
       { idempotencyKey: `giveaway-feedback/${entryId}` }

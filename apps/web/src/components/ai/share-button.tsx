@@ -224,7 +224,8 @@ export const ShareButton = ({
             <>
               <p className="text-[14.5px] leading-relaxed text-[var(--fg-2)]">
                 Anyone with the link can read this chat and carry it on. It
-                stops working in {state.hours}{" "}
+                stops working in {state.hours}
+                {"\u00A0"}
                 {state.hours === 1 ? "hour" : "hours"}.
               </p>
               <input
