@@ -104,7 +104,7 @@ export async function sendEmail(
   try {
     const { CONTACT_EMAIL, RESEND_API_KEY } = getResendEnv();
     const resend = new Resend(RESEND_API_KEY);
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: "Contact Form <contact@andersonjoseph.com>",
       html: `
         <h2>New Contact Form Submission</h2>
@@ -117,6 +117,16 @@ export async function sendEmail(
       subject: safeSubject,
       to: [CONTACT_EMAIL ?? "josanderson25@gmail.com"],
     });
+
+    if (error) {
+      console.error("Failed to send contact email:", error);
+      return {
+        message: BLOCKED_SUBMISSION_MESSAGE,
+        status: "error",
+        success: false,
+      };
+    }
+
     return {
       message: "Message sent! I'll get back to you soon.",
       status: "success",

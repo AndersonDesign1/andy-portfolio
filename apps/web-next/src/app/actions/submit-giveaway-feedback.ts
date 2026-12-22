@@ -80,7 +80,7 @@ export async function submitGiveawayFeedback(formData: FormData) {
 
   try {
     const resend = getResend();
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: "Giveaway Feedback <giveaway@andersonjoseph.com>",
       html: `
         <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -105,6 +105,14 @@ export async function submitGiveawayFeedback(formData: FormData) {
       subject: `📝 New Giveaway Feedback from ${safeName === "N/A" ? safeEmail : safeName}`,
       to: ["josanderson25@gmail.com"],
     });
+
+    if (error) {
+      console.error("Failed to send giveaway feedback:", error);
+      return {
+        message: "Something went wrong. Please try again.",
+        success: false,
+      };
+    }
 
     return {
       message: "Feedback sent successfully! Thank you.",
