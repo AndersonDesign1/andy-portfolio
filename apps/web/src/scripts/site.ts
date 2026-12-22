@@ -321,6 +321,10 @@ const initNowPlaying = () => {
   }
 
   let timer = 0;
+  // Focus and visibility can each start a fetch; an older reply that arrives
+  // after a newer one is dropped.
+  let asked = 0;
+  let answered = 0;
   // This page's signal: a swap cancels the fetch in flight and stops polling.
   const { signal } = page;
 
@@ -359,6 +363,8 @@ const initNowPlaying = () => {
 
   const draw = async () => {
     let playing = false;
+    asked += 1;
+    const request = asked;
 
     try {
       const response = await fetch("/api/spotify/now-playing", {
@@ -368,6 +374,12 @@ const initNowPlaying = () => {
 
       // SAFETY: our own /api/spotify/now-playing route returns this shape, and every field is checked before it's used.
       const track = (await response.json()) as NowPlaying;
+
+      if (request < answered) {
+        return;
+      }
+
+      answered = request;
 
       if (!(response.ok && track.name)) {
         line.dataset.state = "off";
@@ -389,11 +401,14 @@ const initNowPlaying = () => {
         art.src = track.albumArtUrl ?? "";
       }
 
-      if (
-        track.external_urls?.spotify?.startsWith("https://open.spotify.com/")
-      ) {
-        for (const link of links) {
-          link.href = track.external_urls.spotify;
+      const url = track.external_urls?.spotify;
+
+      // Local files have no page: don't leave the last song's link behind.
+      for (const link of links) {
+        if (url?.startsWith("https://open.spotify.com/")) {
+          link.href = url;
+        } else {
+          link.removeAttribute("href");
         }
       }
 
@@ -419,10 +434,11 @@ const initNowPlaying = () => {
         delete line.dataset.state;
       });
     } catch {
-      if (signal.aborted) {
+      if (signal.aborted || request < answered) {
         return;
       }
 
+      answered = request;
       line.dataset.state = "off";
     }
 
@@ -847,6 +863,10 @@ const initClips = () => {
 
 /* ---------- Ask pill ---------- */
 
+/** The phone menu or a zoomed picture is open over the page. */
+const pageCovered = () =>
+  $("[data-menu]")?.hidden === false || $("[data-zoom][open]") !== null;
+
 const initAsk = () => {
   const ask = $("[data-ask]");
 
@@ -952,7 +972,13 @@ const initAsk = () => {
         target?.isContentEditable ||
         ["INPUT", "SELECT", "TEXTAREA"].includes(target?.tagName ?? "");
 
-      if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey) {
+      if (
+        event.key === "/" &&
+        !typing &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !pageCovered()
+      ) {
         event.preventDefault();
         open();
       }
@@ -1419,6 +1445,15 @@ let navigationType = "push";
 document.addEventListener("astro:before-preparation", (event) => {
   ({ navigationType } = event);
   lenis?.stop();
+});
+
+// If the quick switch fails, the browser loads the new page itself, and Back
+// can bring this one out of its cache exactly as it was left: with the smooth
+// scroll stopped above and no page-load event to start it again.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted && !pageCovered()) {
+    lenis?.start();
+  }
 });
 
 // The switch captures the new page right after the swap, before init runs.

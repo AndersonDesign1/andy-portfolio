@@ -35,6 +35,8 @@ declare global {
   interface HTMLVideoElement {
     /** iPhone Safari's own full screen, for the video element only. */
     webkitEnterFullscreen?: () => void;
+    /** True while that full screen is open. */
+    webkitDisplayingFullscreen?: boolean;
   }
 }
 
@@ -107,6 +109,7 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
   let frame = 0;
   let pausedByVisitor = false;
   let inView = false;
+  let scrubbing = false;
 
   const loop = () => {
     paint(parts);
@@ -192,6 +195,11 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
       root.dataset.state = "playing";
       playButton?.setAttribute("aria-label", "Pause");
       flag(root, "held", false);
+
+      if (video.webkitDisplayingFullscreen) {
+        pausedByVisitor = false;
+      }
+
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(loop);
       wake();
@@ -203,6 +211,14 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     () => {
       root.dataset.state = "paused";
       playButton?.setAttribute("aria-label", "Play");
+
+      // Only the visitor can pause it in the iPhone's own full screen, whose
+      // buttons don't go through `toggle`.
+      if (video.webkitDisplayingFullscreen) {
+        pausedByVisitor = true;
+        flag(root, "held", true);
+      }
+
       flag(root, "idle", false);
       paint(parts);
     },
@@ -310,6 +326,8 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
   // Scrubbing: drag anywhere on the bar.
   if (track) {
     let resume = false;
+    /** The finger or mouse on the bar; any other one is ignored. */
+    let pointer = -1;
 
     const seekTo = (clientX: number) => {
       const box = track.getBoundingClientRect();
@@ -324,7 +342,13 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     track.addEventListener(
       "pointerdown",
       (event) => {
+        if (scrubbing) {
+          return;
+        }
+
         track.setPointerCapture(event.pointerId);
+        pointer = event.pointerId;
+        scrubbing = true;
         flag(root, "scrubbing", true);
         resume = !video.paused;
         video.pause();
@@ -335,21 +359,23 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
     track.addEventListener(
       "pointermove",
       (event) => {
-        if (Object.hasOwn(root.dataset, "scrubbing")) {
+        if (scrubbing && event.pointerId === pointer) {
           seekTo(event.clientX);
         }
       },
       on
     );
 
-    const release = () => {
-      if (!Object.hasOwn(root.dataset, "scrubbing")) {
+    const release = (event: PointerEvent) => {
+      if (!scrubbing || event.pointerId !== pointer) {
         return;
       }
 
+      scrubbing = false;
       flag(root, "scrubbing", false);
 
-      if (resume) {
+      // Scrolled away meanwhile: it plays again when it's back on screen.
+      if (resume && inView) {
         void play();
       }
     };
@@ -365,7 +391,7 @@ const initPlayer = (parts: Parts, signal: AbortSignal) => {
 
       if (!inView) {
         video.pause();
-      } else if (!(pausedByVisitor || reduceMotion())) {
+      } else if (!(pausedByVisitor || scrubbing || reduceMotion())) {
         void play();
       }
     },
