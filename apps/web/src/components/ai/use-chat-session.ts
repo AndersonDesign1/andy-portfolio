@@ -1,14 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import {
   CHAT_TTL_MS,
   parseSavedChat,
+  readRaw,
   saveChat,
   useSavedChatRaw,
+  watchSavedChat,
 } from "@/components/ai/chat-storage";
-import { failureText, readStream } from "@/components/ai/chat-stream";
+import type { StoredMessage } from "@/components/ai/chat-storage";
+import {
+  failureText,
+  GENERIC_FAILURE,
+  readStream,
+} from "@/components/ai/chat-stream";
 import type { ChatMessage, ChatStatus } from "@/components/ai/chat-stream";
 
 /** Recent messages sent with each question; the assistant trims to its own limit. */
@@ -21,11 +28,22 @@ const OFFLINE_TEXT =
 
 let nextId = 0;
 
+/** Saved messages with negative ids, so they can never collide with new ones. */
+let nextSeedId = 0;
+
+const seed = (messages: StoredMessage[]): ChatMessage[] =>
+  messages.map((message) => {
+    nextSeedId -= 1;
+
+    return { ...message, id: nextSeedId };
+  });
+
 /**
  * The conversation with /api/tutor: messages, streaming state, sending,
  * stopping and clearing. Failed and stopped replies stay visible but are
  * never sent back as history. The chat is kept on this device for an hour
- * (see chat-storage), so a reload picks up where the visitor left off.
+ * (see chat-storage), so a reload picks up where the visitor left off, and
+ * every open tab shows the same one.
  */
 export const useChatSession = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -35,30 +53,43 @@ export const useChatSession = () => {
   const [restored, setRestored] = useState(false);
   /** The chat as restored; saving it unchanged would renew its hour on every visit. */
   const [restoredMessages, setRestoredMessages] = useState<ChatMessage[]>();
-  /** When the restored chat was last saved, so the hour keeps counting from then. */
-  const [restoredAt, setRestoredAt] = useState(0);
+  /** The restored chat as stored. */
+  const [restoredRaw, setRestoredRaw] = useState("");
   /** When the chat last changed; a question after an hour idle starts a new chat. */
   const lastActivity = useRef(0);
   const busy = status !== "idle";
   const savedRaw = useSavedChatRaw();
 
-  // Once hydrated, load the chat saved on this device. Restored messages get
-  // negative ids so they can never collide with new ones.
+  /** The saved chat as this tab last read or wrote it; anything else came from another tab. */
+  const known = useRef("");
+
+  /** Shows a saved chat (or an empty one) as this tab's own. */
+  const adopt = (raw: string) => {
+    const seeded = seed(parseSavedChat(raw)?.messages ?? []);
+
+    setMessages(seeded);
+    setRestoredMessages(seeded);
+    setRestoredRaw(raw);
+  };
+
+  // Once hydrated, load the chat saved on this device.
   if (!restored && savedRaw !== null) {
     setRestored(true);
-    const saved = parseSavedChat(savedRaw);
 
-    if (saved) {
-      const seeded = saved.messages.map((message, index) => ({
-        ...message,
-        id: -(index + 1),
-      }));
-
-      setMessages(seeded);
-      setRestoredMessages(seeded);
-      setRestoredAt(saved.savedAt);
+    if (parseSavedChat(savedRaw)) {
+      adopt(savedRaw);
     }
   }
+
+  // Another tab saved or cleared the chat: follow it, so asking here next
+  // carries it on. While answering, the save below catches up instead.
+  const followOtherTab = useEffectEvent((raw: string) => {
+    if (!busy) {
+      adopt(raw);
+    }
+  });
+
+  useEffect(() => watchSavedChat(followOtherTab), []);
 
   // Saved once each answer settles (an empty chat clears the saved one).
   useEffect(() => {
@@ -67,14 +98,29 @@ export const useChatSession = () => {
     }
 
     if (messages === restoredMessages) {
-      lastActivity.current = restoredAt;
+      known.current = restoredRaw;
+      // The hour keeps counting from when the chat was last saved.
+      lastActivity.current = parseSavedChat(restoredRaw)?.savedAt ?? 0;
+
+      return;
+    }
+
+    const current = readRaw();
+
+    // Another tab saved or cleared the chat during this answer: add the new
+    // question and answer to what's there now, instead of overwriting it.
+    if (messages.length > 0 && current !== known.current) {
+      const theirs = parseSavedChat(current)?.messages ?? [];
+      known.current = current;
+      setMessages([...seed(theirs), ...messages.slice(-2)]);
 
       return;
     }
 
     saveChat(messages);
+    known.current = readRaw();
     lastActivity.current = Date.now();
-  }, [messages, restored, restoredAt, restoredMessages, status]);
+  }, [messages, restored, restoredMessages, restoredRaw, status]);
 
   const stream = async (
     history: { content: string; role: ChatMessage["role"] }[],
@@ -87,6 +133,7 @@ export const useChatSession = () => {
 
     const controller = new AbortController();
     abortRef.current = controller;
+    let connected = false;
     let received = false;
 
     try {
@@ -97,23 +144,38 @@ export const useChatSession = () => {
         signal: controller.signal,
       });
 
+      connected = true;
+
       if (response.ok && response.body) {
         await readStream(response.body, (text) => {
-          received = true;
-          setStatus("answering");
-          updateReply({ content: text });
+          // Blank until the first word: not an answer yet.
+          if (text.trim()) {
+            received = true;
+            setStatus("answering");
+            updateReply({ content: text });
+          }
         });
+
+        if (!received) {
+          updateReply({ content: GENERIC_FAILURE, failed: true });
+        }
       } else {
         updateReply({ content: await failureText(response), failed: true });
       }
     } catch {
-      // A stopped reply keeps any text it got; an empty one says it stopped.
-      if (!controller.signal.aborted) {
-        updateReply({ content: OFFLINE_TEXT, failed: true });
-      } else if (received) {
-        updateReply({ stopped: true });
-      } else {
+      const { aborted } = controller.signal;
+
+      // A reply cut off partway keeps the text it got; an empty one says why.
+      if (received) {
+        updateReply({ dropped: !aborted, stopped: true });
+      } else if (aborted) {
         updateReply({ content: STOPPED_TEXT, failed: true });
+      } else {
+        // The server answered but ended without a word: every model failed.
+        updateReply({
+          content: connected ? GENERIC_FAILURE : OFFLINE_TEXT,
+          failed: true,
+        });
       }
     }
 
@@ -153,7 +215,7 @@ export const useChatSession = () => {
 
     const history = [
       ...kept.flatMap(({ role, content, failed, stopped }) =>
-        failed || stopped || !content ? [] : [{ content, role }]
+        failed || stopped || !content.trim() ? [] : [{ content, role }]
       ),
       { content: question, role: "user" as const },
     ].slice(-HISTORY_SENT);

@@ -3,8 +3,10 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   failed?: boolean;
-  /** Cut off by Stop: shown, but not sent back as history. */
+  /** Cut off partway: shown, but not sent back as history. */
   stopped?: boolean;
+  /** Cut off by a dropped connection rather than by Stop. */
+  dropped?: boolean;
 }
 
 export type ChatStatus = "idle" | "thinking" | "answering";
@@ -40,7 +42,11 @@ export const readStream = (
   return pump("");
 };
 
-const GENERIC_FAILURE =
+/** Shown and read out after an answer the connection cut off. */
+export const DROPPED_TEXT =
+  "The connection dropped before the end. Ask again for the full answer.";
+
+export const GENERIC_FAILURE =
   "Andy's AI couldn't answer just now. Try again in a moment.";
 
 /**

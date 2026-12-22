@@ -221,7 +221,8 @@ export const useDictation = (callbacks: DictationCallbacks) => {
   };
 
   const start = async () => {
-    if (recorder.current || listening) {
+    // Starting again would drop the clip still being turned into text.
+    if (recorder.current || listening || transcribing) {
       return;
     }
 
@@ -380,12 +381,25 @@ export const useDictation = (callbacks: DictationCallbacks) => {
     }
   };
 
-  /** Ends everything now and drops any pending text (after send or reset). */
+  /**
+   * For Enter or Send: finishes a recording instead of losing it. True while
+   * its words are still on their way, so nothing should be sent yet.
+   */
+  const finish = () => {
+    if (listening) {
+      stop();
+    }
+
+    return listening || transcribing;
+  };
+
+  /** Ends everything now and drops any pending text or error (after send or reset). */
   const cancel = () => {
     session.current += 1;
     upload.current?.abort();
     upload.current = null;
     setTranscribing(false);
+    setErrorMessage(undefined);
 
     if (recorder.current?.state === "recording") {
       recorder.current.stop();
@@ -422,6 +436,7 @@ export const useDictation = (callbacks: DictationCallbacks) => {
   return {
     cancel,
     error: errorMessage,
+    finish,
     listening,
     recordingSince,
     start,

@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { Resend } from "resend";
 import { z } from "zod";
 import GiveawayFeedback from "@/emails/giveaway-feedback";
@@ -81,8 +82,13 @@ export async function submitGiveawayEntry(
 
   try {
     const resend = getResend();
-    // Send notification to you
-    await resend.emails.send({
+    // The same entry sent again (e.g. after a dropped connection) reuses its
+    // key, so Resend doesn't deliver it twice.
+    const entryId = createHash("sha256")
+      .update(JSON.stringify(result.data))
+      .digest("hex");
+    // Send notification to you. The SDK returns API errors, it doesn't throw.
+    const notification = {
       from: "Giveaway <giveaway@andersonjoseph.com>",
       html: `
         <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -112,10 +118,22 @@ export async function submitGiveawayEntry(
       replyTo: email,
       subject: `🎁 New Giveaway Entry: ${safeName}`,
       to: ["josanderson25@gmail.com"],
+    };
+    const { error } = await resend.emails.send(notification, {
+      idempotencyKey: `giveaway-entry/${entryId}`,
     });
 
+    if (error) {
+      console.error("Failed to send giveaway entry:", error);
+      return {
+        message: "Failed to submit entry. Please try again later.",
+        success: false,
+      };
+    }
+
+    // The entry is in: a problem with the two emails below isn't a failed entry.
     // Send confirmation to the entrant
-    await resend.emails.send({
+    const confirmation = {
       from: "Anderson Joseph <contact@andersonjoseph.com>",
       html: `
         <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -151,15 +169,28 @@ export async function submitGiveawayEntry(
       `,
       subject: "Your Giveaway Entry Has Been Received! 🎉",
       to: [email],
+    };
+    const confirmed = await resend.emails.send(confirmation, {
+      idempotencyKey: `giveaway-confirmation/${entryId}`,
     });
 
     // Send Feedback Request Email
-    await resend.emails.send({
-      from: "Anderson Joseph <contact@andersonjoseph.com>",
-      react: GiveawayFeedback({ name }),
-      subject: "One quick thing...",
-      to: [email],
-    });
+    const asked = await resend.emails.send(
+      {
+        from: "Anderson Joseph <contact@andersonjoseph.com>",
+        react: GiveawayFeedback({ name }),
+        subject: "One quick thing…",
+        to: [email],
+      },
+      { idempotencyKey: `giveaway-feedback/${entryId}` }
+    );
+
+    if (confirmed.error || asked.error) {
+      console.error(
+        "Failed to email giveaway entrant:",
+        confirmed.error ?? asked.error
+      );
+    }
 
     return {
       message:

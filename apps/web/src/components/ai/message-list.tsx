@@ -2,6 +2,7 @@
 
 import { lazy, Suspense } from "react";
 
+import { DROPPED_TEXT } from "@/components/ai/chat-stream";
 import type { ChatMessage } from "@/components/ai/chat-stream";
 import { PlainReply } from "@/components/ai/plain-reply";
 import { loadReplyText } from "@/components/ai/reply-renderer";
@@ -44,7 +45,11 @@ export const Message = ({
       <Suspense fallback={<PlainReply text={message.content} />}>
         <ReplyText streaming={streaming} text={message.content} />
       </Suspense>
-      {message.stopped && <p className="text-muted text-sm italic">Stopped.</p>}
+      {message.stopped && (
+        <p className="text-muted text-sm italic">
+          {message.dropped ? DROPPED_TEXT : "Stopped."}
+        </p>
+      )}
     </div>
   );
 };

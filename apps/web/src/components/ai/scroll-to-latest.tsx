@@ -177,7 +177,11 @@ export const AnchoredScroll = ({
     // whether to follow; the programmatic scrolls here never trigger these.
     const onUserScroll = () =>
       requestAnimationFrame(() => {
-        following.current = distanceToEnd(area) <= BOTTOM_SLACK;
+        // A short answer that fits has no end to scroll to yet, so a tap or a
+        // key press on it isn't a choice to follow the text.
+        const scrolls = area.scrollHeight - area.clientHeight > BOTTOM_SLACK;
+
+        following.current = scrolls && distanceToEnd(area) <= BOTTOM_SLACK;
       });
 
     // One abort() removes every listener.

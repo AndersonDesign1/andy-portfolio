@@ -129,11 +129,16 @@ const MAX_TRANSCRIPT_TOKENS = 400;
 const MAX_CLIP_SECONDS = 120;
 
 /**
- * When a format's length can't be read (MP4/AAC/MP3), reserve for the
- * longest audio one Gemini request accepts (~9.5 hours). Settlement then
- * records what was really billed.
+ * When a clip's length can't be read (AAC, MP3, or an unusual file), it is
+ * estimated from its size at 4 kbps, below any speech codec's usual rate, so
+ * at most ~35 minutes. Reserving for the longest audio Gemini accepts instead
+ * (~9.5 hours, over $1) let a few failed clips use up the month's cap.
+ * Settlement records what was really billed, even above the reservation.
  */
-const UNKNOWN_LENGTH_SECONDS = 9.5 * 60 * 60;
+const MIN_BYTES_PER_SECOND = 500;
+
+const secondsFromSize = (bytes: number) =>
+  Math.max(MAX_CLIP_SECONDS, bytes / MIN_BYTES_PER_SECOND);
 
 /** Gemini bills about 32 tokens per second of audio. */
 const AUDIO_TOKENS_PER_SECOND = 32;
@@ -540,7 +545,7 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
     base64: audio.toString("base64"),
     format,
     mime,
-    seconds: seconds ?? UNKNOWN_LENGTH_SECONDS,
+    seconds: seconds ?? secondsFromSize(audio.byteLength),
   };
 
   const store = budget;

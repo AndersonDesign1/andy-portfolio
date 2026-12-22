@@ -257,6 +257,49 @@ for (const [label, text, expected] of routes) {
   );
 }
 
+// 3b. An error after hidden thinking keeps the reservation: thinking is billed.
+{
+  const budget = new MemoryBudgetStore();
+
+  const thinksThenFails = new MockLanguageModelV4({
+    doStream: () =>
+      Promise.resolve({
+        stream: new ReadableStream({
+          start(controller) {
+            controller.enqueue({ type: "stream-start", warnings: [] });
+            controller.enqueue({ type: "reasoning-start", id: "r" });
+            controller.enqueue({
+              type: "reasoning-delta",
+              id: "r",
+              delta: "hmm",
+            });
+            controller.enqueue({ type: "error", error: new Error("dropped") });
+            controller.close();
+          },
+        }),
+      }),
+  });
+
+  const reply = await generateTutorReply({
+    course: EXAMPLE_COURSE,
+    messages: ask,
+    chain: ["luna", "haiku"],
+    models: {
+      luna: profile("luna", thinksThenFails),
+      haiku: profile("haiku", healthyModel()),
+    },
+    budget,
+  });
+
+  const neonSpend = await budget.spent("neon", currentPeriod());
+
+  expect(
+    "error after thinking falls back and keeps the reservation",
+    reply.model === "haiku" && neonSpend > 0,
+    `answered by ${reply.model}; neon spend $${neonSpend.toFixed(6)}`
+  );
+}
+
 // 4. Thinking that stalls before any answer text: SDK stall limit → reason timeout.
 {
   const thinksThenStalls = new MockLanguageModelV4({
@@ -432,6 +475,36 @@ for (const [label, text, expected] of routes) {
     "failing onDone keeps the delivered reply intact",
     onDoneCalled && !streamFailed && body === "Here is the answer.",
     `onDone called: ${onDoneCalled}; body "${body}", stream ${streamFailed ? "errored" : "closed normally"}`
+  );
+}
+
+// 8. With `failureNote: false`, a failure errors the stream instead of ending
+//    it with a note a client could mistake for an answer.
+{
+  const response = tutorTextResponse(
+    {
+      course: EXAMPLE_COURSE,
+      messages: ask,
+      chain: ["luna"],
+      models: { luna: profile("luna", healthyModel("")) },
+    },
+    undefined,
+    { failureNote: false }
+  );
+
+  let body = "";
+  let streamFailed = false;
+
+  try {
+    body = await response.text();
+  } catch {
+    streamFailed = true;
+  }
+
+  expect(
+    "failureNote: false errors the stream",
+    streamFailed && body === "",
+    `body "${body}", stream ${streamFailed ? "errored" : "closed normally"}`
   );
 }
 

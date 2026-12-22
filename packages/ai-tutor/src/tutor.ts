@@ -363,13 +363,15 @@ interface Finish {
 
 /**
  * Forwards answer text as events and returns how the stream finished.
- * `onFirstText` runs once, right before the first words are sent.
+ * `onFirstText` runs once, right before the first words are sent, and
+ * `onThinking` whenever hidden reasoning arrives.
  * Provider errors and aborts are rethrown.
  */
 async function* relayReply(
   fullStream: ReturnType<typeof startStream>["fullStream"],
   start: TutorEvent,
-  onFirstText: () => void
+  onFirstText: () => void,
+  onThinking: () => void
 ): AsyncGenerator<TutorEvent, { answered: boolean; finish?: Finish }> {
   let answered = false;
   let finish: Finish | undefined;
@@ -383,6 +385,8 @@ async function* relayReply(
       }
 
       yield { type: "text", text: part.text };
+    } else if (part.type === "reasoning-delta") {
+      onThinking();
     } else if (part.type === "error") {
       throw part.error;
     } else if (part.type === "abort") {
@@ -435,6 +439,10 @@ async function reserveSpend(
   }
 }
 
+/** Whether a model that failed before its first word still used tokens. */
+const probablyBilled = (reason: FallbackReason, thinking: boolean) =>
+  thinking || reason === "timeout";
+
 /**
  * Streams one model's reply. Returns a FailedAttempt when the next model should
  * be tried (nothing reached the student yet); throws once text has been sent,
@@ -442,8 +450,8 @@ async function reserveSpend(
  *
  * Spend: the worst case is reserved first and always settled. Finished
  * attempts (answered or empty) settle to their real cost; errors before any
- * output release the reservation; timeouts and mid-answer failures keep it,
- * because tokens were probably billed.
+ * output release the reservation; timeouts, failures after hidden thinking and
+ * mid-answer failures keep it, because tokens were probably billed.
  */
 async function* attemptModel(
   key: ModelKey,
@@ -495,6 +503,7 @@ async function* attemptModel(
 
   const started = performance.now();
   let answering = false;
+  let thinking = false;
   let actual = reserved;
 
   try {
@@ -511,6 +520,9 @@ async function* attemptModel(
       () => {
         answering = true;
         clearTimeout(timer);
+      },
+      () => {
+        thinking = true;
       }
     );
 
@@ -544,7 +556,7 @@ async function* attemptModel(
       ? "timeout"
       : classifyError(failure);
 
-    if (reason !== "timeout") {
+    if (!probablyBilled(reason, thinking)) {
       actual = 0;
     }
 
@@ -688,14 +700,18 @@ function studentMessageFor(
 
 /**
  * End the response after a failure: a short note for failures the student can
- * act on, otherwise an errored stream.
+ * act on, otherwise (or with no `teacherName` to write one for) an errored
+ * stream.
  */
 function endWithFailure(
   controller: ReadableStreamDefaultController<Uint8Array>,
   failure: Error,
-  teacherName: string
+  teacherName: string | undefined
 ): void {
-  const message = studentMessageFor(failure, teacherName);
+  const message =
+    teacherName === undefined
+      ? undefined
+      : studentMessageFor(failure, teacherName);
 
   if (message === undefined) {
     controller.error(failure);
@@ -712,12 +728,16 @@ function endWithFailure(
  * reported through onDone (for logging and saving the conversation), not headers,
  * because headers are sent before the fallback chain settles. A failing onDone
  * is logged and never errors the response.
+ *
+ * With `failureNote: false` a failure always errors the stream, for a client
+ * that shows its own message and must not mistake the note for an answer.
  */
 export function tutorTextResponse(
   request: TutorRequest,
   onDone?: (
     event: Extract<TutorEvent, { type: "done" }>
-  ) => void | Promise<void>
+  ) => void | Promise<void>,
+  { failureNote = true }: { failureNote?: boolean } = {}
 ): Response {
   const encoder = new TextEncoder();
   // Aborted when the client cancels the body, so the provider call stops too.
@@ -744,14 +764,16 @@ export function tutorTextResponse(
 
         controller.close();
       } catch (error) {
-        if (!cancelled.signal.aborted) {
-          // Providers throw Error subclasses; wrap anything else the same way.
-          endWithFailure(
-            controller,
-            error instanceof Error ? error : new Error(String(error)),
-            request.course.teacherName
-          );
+        if (cancelled.signal.aborted) {
+          return;
         }
+
+        // Providers throw Error subclasses; wrap anything else the same way.
+        endWithFailure(
+          controller,
+          error instanceof Error ? error : new Error(String(error)),
+          failureNote ? request.course.teacherName : undefined
+        );
       }
     },
     cancel(reason) {

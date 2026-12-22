@@ -1,4 +1,4 @@
-import { EMAIL_REGEX } from "@/lib/constants";
+import { email, string } from "zod/mini";
 
 /*
  * The contact chat's script: what I ask, in which order, and how each answer
@@ -41,6 +41,17 @@ export const MIN_MESSAGE = 10;
 export const MAX_MESSAGE = 5000;
 export const MAX_NAME = 100;
 export const MAX_TOPIC = 200;
+const MAX_EMAIL = 254;
+
+/** The longest subject the server takes (see actions/index.ts). */
+const MAX_SUBJECT = 200;
+
+/** A follow-up's subject; a long topic is cut so it still fits. */
+export const followUpSubject = (topic: string) =>
+  `Follow-up: ${topic}`.slice(0, MAX_SUBJECT);
+
+/** The same check the server makes, so a refused address is caught here. */
+const emailSchema = string().check(email());
 
 /** How long my "typing" dots show before a new question appears. */
 export const TYPING_MS = 520;
@@ -57,6 +68,19 @@ export const isLongAnswer = (step: Step) =>
 /** Steps where the mic sits beside the box: what it's about, and the long answers. */
 export const takesVoice = (step: Step) =>
   step === "topic" || isLongAnswer(step);
+
+/** The longest answer each step takes, typed or dictated. */
+export const maxLengthFor = (step: Step) => {
+  if (isLongAnswer(step)) {
+    return MAX_MESSAGE;
+  }
+
+  if (step === "name") {
+    return MAX_NAME;
+  }
+
+  return step === "topic" ? MAX_TOPIC : MAX_EMAIL;
+};
 
 export const firstName = (name: string) => name.trim().split(/\s+/u)[0] ?? "";
 
@@ -123,7 +147,7 @@ export const validate = (field: Field, value: string): string | null => {
     return "Pick one above or type what it's about.";
   }
 
-  if (field === "email" && !EMAIL_REGEX.test(clean)) {
+  if (field === "email" && !emailSchema.safeParse(clean).success) {
     return "That email doesn't look right. Check it and try again.";
   }
 
