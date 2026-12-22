@@ -6,6 +6,7 @@ import { Resend } from "resend";
 import { getDatabaseEnv, getResendEnv } from "@/lib/env";
 import { CONTACT_EMAIL as PUBLIC_EMAIL } from "@/lib/site";
 import { checkRateLimit, visitorId } from "@/lib/tutor-rate-limit";
+import type { RateLimitResult } from "@/lib/tutor-rate-limit";
 import { getTutorStore } from "@/lib/tutor-store";
 
 const BLOCKED = "We couldn't send your message. Please try again later.";
@@ -87,25 +88,19 @@ const SEND_LIMITS = [
 const CONFIRM_LIMITS = [{ max: 1, name: "hour", seconds: 3600 }];
 
 /**
- * Counts one request under `key`. Returns undefined when the limit store
+ * Counts one request under `key` and says whether it's allowed. Returns undefined when the limit store
  * can't be reached (e.g. a preview without DATABASE_URL), so each caller
  * decides whether to fail open or closed.
  */
-const underLimit = async (
+const countRequest = async (
   key: string,
   limits: typeof SEND_LIMITS
-): Promise<boolean | undefined> => {
+): Promise<RateLimitResult | undefined> => {
   try {
     const { DATABASE_URL } = getDatabaseEnv();
     const store = getTutorStore(DATABASE_URL);
 
-    const result = await checkRateLimit(
-      store,
-      visitorId(key, DATABASE_URL),
-      limits
-    );
-
-    return result.allowed;
+    return await checkRateLimit(store, visitorId(key, DATABASE_URL), limits);
   } catch (error) {
     console.error("[contact] rate limit unavailable", error);
 
@@ -123,12 +118,12 @@ const sendConfirmation = async (
   requestId: string | undefined
 ) => {
   // Fails closed: no limit store, no confirmation. My copy already went out.
-  const allowed = await underLimit(
+  const limit = await countRequest(
     `confirm:${email.trim().toLowerCase()}`,
     CONFIRM_LIMITS
   );
 
-  if (allowed !== true) {
+  if (!limit?.allowed) {
     return;
   }
 
@@ -147,12 +142,17 @@ const sendConfirmation = async (
       idempotency(requestId, "confirm")
     );
 
-    if (error) {
-      console.error("[contact] confirmation failed", error);
+    if (!error) {
+      return;
     }
+
+    console.error("[contact] confirmation failed", error);
   } catch (error) {
     console.error("[contact] confirmation failed", error);
   }
+
+  // Nothing arrived, so it doesn't use up this address's one an hour.
+  await limit.refund();
 };
 
 export const server = {
@@ -183,12 +183,12 @@ export const server = {
       }
 
       // Fails open: if the limit store is down, only my own inbox is at risk.
-      const allowed = await underLimit(
+      const limit = await countRequest(
         `send:${context.clientAddress}`,
         SEND_LIMITS
       );
 
-      if (allowed === false) {
+      if (limit && !limit.allowed) {
         throw new ActionError({
           code: "TOO_MANY_REQUESTS",
           message: "Too many messages. Please try again in a little while.",
@@ -198,7 +198,11 @@ export const server = {
       const { CONTACT_EMAIL, RESEND_API_KEY } = getResendEnv();
       const resend = new Resend(RESEND_API_KEY);
       const to = CONTACT_EMAIL ?? "josanderson25@gmail.com";
-      const subject = input.subject || "New Contact Form Submission";
+
+      // A header, not HTML: no escaping, but it has to stay on one line.
+      const subject =
+        input.subject?.replaceAll(/\s+/gu, " ").trim() ||
+        "New Contact Form Submission";
 
       const { error: sendError } = await resend.emails.send(
         {
@@ -211,7 +215,7 @@ export const server = {
           <p><b>Message:</b><br/>${escapeHtml(input.message).replaceAll("\n", "<br/>")}</p>
         `,
           replyTo: input.email,
-          subject: escapeHtml(subject),
+          subject,
           to: [to],
         },
         idempotency(input.requestId, "owner")

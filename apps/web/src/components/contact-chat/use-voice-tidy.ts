@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { object, optional, string } from "zod/mini";
 
+import { MAX_MESSAGE } from "@/components/contact-chat/model";
+
 /*
  * After a voice note is transcribed, /api/contact-assist turns the spoken
  * words into clear written text (Claude Haiku on the AI Gateway). For a draft
@@ -15,7 +17,7 @@ const assistSchema = object({
 });
 
 export interface Assist {
-  /** The tidied message, when tidying was asked for and worked. */
+  /** The tidied message, when tidying was asked for, worked and still fits. */
   message: string;
   /** My one-line reply reflecting what they asked for, when it worked. */
   reply: string;
@@ -43,8 +45,10 @@ export const requestAssist = async (body: {
 
     const parsed = assistSchema.safeParse(await response.json());
 
+    const message = parsed.success ? (parsed.data.message?.trim() ?? "") : "";
+
     return {
-      message: parsed.success ? (parsed.data.message?.trim() ?? "") : "",
+      message: message.length <= MAX_MESSAGE ? message : "",
       reply: parsed.success ? (parsed.data.reply?.trim() ?? "") : "",
     };
   } catch {

@@ -11,15 +11,13 @@ import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import {
   EDIT_LABELS,
   FIELDS,
-  MAX_MESSAGE,
-  MAX_NAME,
-  MAX_TOPIC,
   PLACEHOLDERS,
   QUESTIONS,
   TOPICS,
   firstName,
   isField,
   isLongAnswer,
+  maxLengthFor,
   stepIndex,
   takesVoice,
 } from "@/components/contact-chat/model";
@@ -325,22 +323,6 @@ const VoiceButton = ({
   </button>
 );
 
-const maxLengthFor = (step: Step) => {
-  if (isLongAnswer(step)) {
-    return MAX_MESSAGE;
-  }
-
-  if (step === "name") {
-    return MAX_NAME;
-  }
-
-  if (step === "topic") {
-    return MAX_TOPIC;
-  }
-
-  return 254;
-};
-
 const autoCompleteFor = (step: Step) =>
   step === "name" || step === "email" ? step : "off";
 
@@ -350,7 +332,7 @@ const labelFor = (step: Step) =>
 export interface ComposerProps {
   error: boolean;
   hint: string | null;
-  /** A small text button after the hint, e.g. to undo the voice tidy. */
+  /** A small text button after the hint, e.g. to cancel a change or undo the voice tidy. */
   hintAction?: { label: string; onClick: () => void };
   id: string;
   inputRef: RefObject<HTMLTextAreaElement | null>;
@@ -377,6 +359,8 @@ const HintLine = ({
   id: string;
 }) => {
   const handleAction = action?.onClick;
+  // "…save it, or cancel." reads on; after a full sentence it starts its own.
+  const newSentence = /[.…]$/u.test(hint);
 
   return (
     <p
@@ -396,7 +380,7 @@ const HintLine = ({
             onClick={handleAction}
             type="button"
           >
-            {action.label.toLowerCase()}
+            {newSentence ? action.label : action.label.toLowerCase()}
           </button>
           .
         </>
@@ -411,9 +395,6 @@ export const Composer = (props: ComposerProps) => {
 
   const long = isLongAnswer(step);
   const busy = props.pending || props.transcribing;
-
-  const showHintAction =
-    hintAction && !error && !listening && !props.transcribing;
 
   return (
     <div className="grid gap-2">
@@ -462,7 +443,7 @@ export const Composer = (props: ComposerProps) => {
       </div>
       {hint && (
         <HintLine
-          action={showHintAction ? hintAction : undefined}
+          action={hintAction}
           error={error}
           hint={hint}
           id={`${id}-hint`}

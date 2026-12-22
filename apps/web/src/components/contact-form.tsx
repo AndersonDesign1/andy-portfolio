@@ -10,9 +10,11 @@ import {
   MAX_MESSAGE,
   OTHER_TOPIC,
   TYPING_MS,
+  followUpSubject,
   isAnswering,
   isField,
   isLongAnswer,
+  maxLengthFor,
   nextStep,
   prefersReducedMotion,
   statusHint,
@@ -67,6 +69,8 @@ const useConversation = () => {
   const draftRef = useRef("");
   const stepRef = useRef<Step>("topic");
   const editingRef = useRef<Field | null>(null);
+  // What was in the composer when an edit opened, put back when it closes.
+  const asideRef = useRef("");
 
   useEffect(() => {
     draftRef.current = draft;
@@ -87,11 +91,12 @@ const useConversation = () => {
         return;
       }
 
+      const answering = editingRef.current ?? stepRef.current;
       const typed = draftRef.current.trim();
 
       const combined = (typed ? `${typed} ${said}` : said).slice(
         0,
-        MAX_MESSAGE
+        maxLengthFor(answering)
       );
 
       draftRef.current = combined;
@@ -99,7 +104,7 @@ const useConversation = () => {
       setError(null);
       requestAnimationFrame(() => inputRef.current?.focus());
 
-      if (stepRef.current !== "topic") {
+      if (answering !== "topic") {
         voice.tidy(combined);
       }
     },
@@ -236,15 +241,23 @@ const useConversation = () => {
     started.current = true;
     dictation.cancel();
     voice.forget();
+
+    if (!editing) {
+      asideRef.current = draft;
+    }
+
     setEditing(field);
     setDraft(answers[field]);
     setError(null);
     focusComposer();
   };
 
+  /** Closes the edit and puts back what they were writing before it. */
   const handleCancelEdit = () => {
+    dictation.cancel();
     setEditing(null);
-    setDraft("");
+    setDraft(asideRef.current);
+    asideRef.current = "";
     setError(null);
     voice.forget();
   };
@@ -342,7 +355,8 @@ const useConversation = () => {
   };
 
   const handleSubmitDraft = () => {
-    if (pending) {
+    // While they're still talking, this finishes the recording instead.
+    if (pending || dictation.finish()) {
       return;
     }
 
@@ -361,7 +375,7 @@ const useConversation = () => {
         return;
       }
 
-      deliver(draft.trim(), `Follow-up: ${answers.topic}`, true);
+      deliver(draft.trim(), followUpSubject(answers.topic), true);
 
       return;
     }
@@ -592,7 +606,10 @@ const composerExtras = (chat: Conversation, composerStep: Step) => {
   // From the moment a voice note stops recording until it shows as text.
   const voiceBusy =
     chat.voicePending ||
-    (step === "message" && dictation.transcribing && !chat.draft.trim());
+    (step === "message" &&
+      !editing &&
+      dictation.transcribing &&
+      !chat.draft.trim());
 
   const hint = statusHint({
     editing: editing !== null,
@@ -609,7 +626,11 @@ const composerExtras = (chat: Conversation, composerStep: Step) => {
 
   if (editing) {
     hintAction = { label: "Cancel", onClick: chat.handleCancelEdit };
-  } else if (voice.spoken !== null) {
+  } else if (
+    voice.spoken !== null &&
+    !(chat.error || dictation.error) &&
+    !(dictation.listening || dictation.transcribing)
+  ) {
     hintAction = { label: "Use my exact words", onClick: voice.restoreSpoken };
   }
 
