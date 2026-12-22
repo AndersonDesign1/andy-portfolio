@@ -5,6 +5,8 @@
  * undefined when the length can't be read, so the caller assumes the worst.
  */
 
+import { mp4Seconds } from "@/lib/mp4-duration";
+
 /** WAV: data chunk size divided by the byte rate in the fmt chunk. */
 const wavSeconds = (audio: Buffer): number | undefined => {
   if (
@@ -60,15 +62,19 @@ const oggPayloadStart = (audio: Buffer, page: number) =>
 /**
  * Ogg Opus: a page's granule position is its sample count at 48 kHz. Granules
  * restart in each logical stream of a chained file, so the largest granule is
- * taken per stream (by serial number) and the streams are added up; using
- * the largest per stream also means a forged last page can't shorten it.
+ * taken per stream and the streams are added up; using the largest per stream
+ * also means a forged last page can't shorten it. A "first page" always starts
+ * a new stream, even when it reuses an earlier serial number.
  */
 const oggSeconds = (audio: Buffer): number | undefined => {
   if (audio.toString("ascii", 0, 4) !== "OggS") {
     return undefined;
   }
 
+  /** The largest granule of each stream still being read, by serial number. */
   const perStream = new Map<number, bigint>();
+  /** Samples in streams whose serial number has since been reused. */
+  let samples = 0n;
 
   for (const page of offsetsOf(audio, "OggS")) {
     if (page + 27 <= audio.length) {
@@ -86,6 +92,9 @@ const oggSeconds = (audio: Buffer): number | undefined => {
         if (audio.toString("ascii", start, start + 8) !== "OpusHead") {
           return undefined;
         }
+
+        samples += perStream.get(serial) ?? 0n;
+        perStream.delete(serial);
       }
 
       // -1 marks a page with no completed packet.
@@ -97,8 +106,6 @@ const oggSeconds = (audio: Buffer): number | undefined => {
       }
     }
   }
-
-  let samples = 0n;
 
   for (const granule of perStream.values()) {
     samples += granule;
@@ -216,21 +223,22 @@ const webmSeconds = (audio: Buffer): number | undefined => {
     return undefined;
   }
 
-  const timecodes = offsetsOf(audio, CLUSTER_ID).flatMap((cluster) => {
-    const timecode = clusterTimecode(audio, cluster);
+  const clusters = offsetsOf(audio, CLUSTER_ID);
 
-    return timecode === undefined ? [] : [timecode];
-  });
-
-  if (timecodes.length === 0) {
+  if (clusters.length === 0) {
     return undefined;
   }
 
-  // A loop, not Math.max(...timecodes), so a huge untrusted file can't
-  // overflow the call stack.
   let largest = 0;
 
-  for (const timecode of timecodes) {
+  for (const cluster of clusters) {
+    const timecode = clusterTimecode(audio, cluster);
+
+    // One unreadable cluster could be the last one, so the length is unknown.
+    if (timecode === undefined) {
+      return undefined;
+    }
+
     largest = Math.max(largest, timecode);
   }
 
@@ -238,6 +246,7 @@ const webmSeconds = (audio: Buffer): number | undefined => {
 };
 
 const READERS = new Map([
+  ["m4a", mp4Seconds],
   ["ogg", oggSeconds],
   ["wav", wavSeconds],
   ["webm", webmSeconds],

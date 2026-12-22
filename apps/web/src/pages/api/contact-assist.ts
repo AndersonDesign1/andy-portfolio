@@ -50,11 +50,6 @@ const ATTEMPT_TIMEOUT_MS = 15_000;
 const INPUT_USD = 0.1 / 1e6;
 const OUTPUT_USD = 0.5 / 1e6;
 
-/** Instruction plus the longest input, at a pessimistic 3 characters a token. */
-const WORST_CASE_USD =
-  ((instruction(true).length + MAX_INPUT_CHARS + 200) / 3) * INPUT_USD +
-  MAX_OUTPUT_TOKENS * OUTPUT_USD;
-
 const bodySchema = z.object({
   text: z.string().trim().min(1).max(MAX_INPUT_CHARS),
   tidy: z.boolean().default(false),
@@ -62,6 +57,18 @@ const bodySchema = z.object({
 });
 
 type Body = z.infer<typeof bodySchema>;
+
+/**
+ * The most a call can cost. The instruction is plain English, at a pessimistic
+ * 3 characters a token; the visitor's text can be any language or emoji, so it
+ * counts a token for every byte.
+ */
+const worstCaseUsd = ({ text, topic }: Body) => {
+  const instructionTokens = (instruction(true).length + 200) / 3;
+  const inputTokens = instructionTokens + Buffer.byteLength(text + topic);
+
+  return inputTokens * INPUT_USD + MAX_OUTPUT_TOKENS * OUTPUT_USD;
+};
 
 const chatSchema = z.object({
   choices: z
@@ -195,6 +202,7 @@ const callModel = async (
 /** Runs one model inside a reservation against the monthly Neon cap. */
 const budgeted = async (
   store: PostgresBudgetStore,
+  reservedUsd: number,
   run: () => Promise<Attempt>,
   signal: AbortSignal
 ): Promise<Answer | undefined> => {
@@ -208,7 +216,7 @@ const budgeted = async (
   const reserved = await store.reserve(
     "neon",
     period,
-    WORST_CASE_USD,
+    reservedUsd,
     DEFAULT_CAPS.neon
   );
 
@@ -222,11 +230,11 @@ const budgeted = async (
   let spent = 0;
 
   if (attempt.billed) {
-    spent = attempt.costUsd ?? WORST_CASE_USD;
+    spent = attempt.costUsd ?? reservedUsd;
   }
 
   try {
-    await store.settle("neon", period, WORST_CASE_USD, spent);
+    await store.settle("neon", period, reservedUsd, spent);
   } catch (error) {
     // The full reservation stays counted, which errs on the safe side.
     console.error("[contact-assist] settle failed", error);
@@ -288,9 +296,12 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
     const attempt = (model: string) => () =>
       callModel(model, body, gateway, request.signal);
 
-    const answer =
-      (await budgeted(store, attempt(MODELS[0] ?? ""), request.signal)) ??
-      (await budgeted(store, attempt(MODELS[1] ?? ""), request.signal));
+    const reservedUsd = worstCaseUsd(body);
+
+    const ask = (model: string) =>
+      budgeted(store, reservedUsd, attempt(model), request.signal);
+
+    const answer = (await ask(MODELS[0] ?? "")) ?? (await ask(MODELS[1] ?? ""));
 
     return answer
       ? Response.json(answer)
