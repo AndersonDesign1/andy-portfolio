@@ -96,7 +96,7 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
 
   try {
     const { messages } = parsed.data;
-    /** Set when a model finishes; the "couldn't answer" note never sets it. */
+    /** Set when a model finishes, so only whole answers are recorded. */
     let answered = false;
 
     // The finished reply is fingerprinted so the visitor can share it later.
@@ -110,7 +110,9 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
         },
         () => {
           answered = true;
-        }
+        },
+        // The page shows its own message, and never sends it back as an answer.
+        { failureNote: false }
       ),
       budget,
       messages.at(-1)?.content ?? "",

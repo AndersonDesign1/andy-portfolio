@@ -63,7 +63,7 @@ The tutor moves to the next model when the current one:
 - sends no answer text within 10 seconds (`firstTokenTimeoutMs`); hidden thinking counts toward this wait, so with the defaults a model that is still thinking at 10 seconds is skipped. If `firstTokenTimeoutMs` is set above `stallTimeoutMs` (15 seconds), thinking that pauses longer than `stallTimeoutMs` is also skipped
 - returns an empty reply
 
-Fallback only happens before the first word reaches the student. Once a model has started answering, a pause longer than 15 seconds (`stallTimeoutMs`) or a reply longer than 60 seconds (`totalTimeoutMs`) stops the request with an error instead of switching models mid-answer. If every model fails, `tutorTextResponse` sends a short "try again or message your teacher" note; `streamTutorReply` throws `TutorUnavailableError`.
+Fallback only happens before the first word reaches the student. Once a model has started answering, a pause longer than 15 seconds (`stallTimeoutMs`) or a reply longer than 60 seconds (`totalTimeoutMs`) stops the request with an error instead of switching models mid-answer. If every model fails, `tutorTextResponse` sends a short "try again or message your teacher" note (or, with `failureNote: false`, errors the stream so the page can show its own); `streamTutorReply` throws `TutorUnavailableError`.
 
 By default only the most recent 12 messages are sent (`maxHistoryMessages`), so long chats don't grow in cost. `0` sends just the current question.
 
@@ -73,11 +73,11 @@ Caps are enforced only when the caller passes a `budget` store. Without one, not
 
 Before each provider call the tutor **reserves** that attempt's worst-case cost (full prompt uncached plus the whole output budget). The reservation is a single atomic statement that only succeeds if the total stays under the cap, so simultaneous replies can't overshoot it. Afterwards it **settles** to the real cost:
 
-| Outcome                                   | Settled to                                                            |
-| ----------------------------------------- | --------------------------------------------------------------------- |
-| Answered, or finished with an empty reply | real cost (OpenRouter's billed figure, otherwise list price × tokens) |
-| Error or rate limit before any output     | 0 (reservation released)                                              |
-| Timeout, or failure after text was sent   | the full reservation (tokens were probably billed)                    |
+| Outcome                                                | Settled to                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| Answered, or finished with an empty reply              | real cost (OpenRouter's billed figure, otherwise list price × tokens) |
+| Error or rate limit before any output                  | 0 (reservation released)                                              |
+| Timeout, or failure after hidden thinking or sent text | the full reservation (tokens were probably billed)                    |
 
 If the store can't be reached when reserving, that model is skipped (fail closed), so a database outage can't turn into unbounded spend. If settling fails after the student already has the reply, the error is logged and the reply still completes; the leftover reservation keeps the cap conservative.
 
