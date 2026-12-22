@@ -714,7 +714,6 @@ function endWithFailure(
       : studentMessageFor(failure, teacherName);
 
   if (message === undefined) {
-    console.error("ai-tutor: no answer", failure);
     controller.error(failure);
 
     return;
