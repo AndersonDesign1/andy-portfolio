@@ -2474,8 +2474,13 @@
    * plus the 20px edges from .wrap. Lines are long at that width, so the
    * text goes up a size once there is room.
    */
-  .wrap.post {
+  .wrap.post,
+  .post-foot > .wrap {
     max-width: 1000px;
+  }
+  /* Eight of twelve columns is too narrow here to keep it on one line. */
+  .post-foot .cta h2 {
+    grid-column: 1 / -1;
   }
   .post .cs-head,
   .post .cs-head .ov,
