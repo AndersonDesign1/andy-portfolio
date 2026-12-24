@@ -331,8 +331,6 @@ const layDrift = (
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   canvas.style.top = `${-headroom}px`;
-  host.classList.add("snow-host");
-  host.append(canvas);
 
   return { ...size, canvas, host, ledges, seed: Math.random() * 40 };
 };
@@ -542,6 +540,7 @@ const startSnowfall = (signal: AbortSignal) => {
   signal.addEventListener("abort", () => canvas.remove());
 
   return {
+    clear: () => canvas.remove(),
     draw,
     retint: () => {
       sprite = makeSprite();
@@ -648,7 +647,8 @@ export const startFestive = async (signal: AbortSignal) => {
     return;
   }
 
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let still = calm.matches;
   const headline = splitHeadline(title);
   const lights = hangLights(header);
   let drifts: Drift[] = [];
@@ -673,6 +673,13 @@ export const startFestive = async (signal: AbortSignal) => {
       layBox(button, button, { bite: 4, depth: 7 }),
       ...tiles.flatMap(layTile),
     ];
+
+    // Everything is measured by now, so adding the canvases costs one layout.
+    for (const { canvas, host } of drifts) {
+      host.classList.add("snow-host");
+      host.append(canvas);
+    }
+
     paint();
   };
 
@@ -762,6 +769,25 @@ export const startFestive = async (signal: AbortSignal) => {
   if (!still) {
     frame = requestAnimationFrame(tick);
   }
+
+  // Reduced motion switched on mid-visit: the snow settles where it is.
+  calm.addEventListener(
+    "change",
+    () => {
+      if (still || !calm.matches) {
+        return;
+      }
+
+      still = true;
+      amount = 1;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(greetingTimer);
+      snowfall?.clear();
+      showGreeting(false);
+      paint();
+    },
+    { signal }
+  );
 
   signal.addEventListener("abort", () => {
     document.documentElement.classList.remove("snowing");

@@ -1424,10 +1424,15 @@ const initFestive = async () => {
   }
 
   const { signal } = page;
-  const { startFestive } = await import("./festive");
 
-  if (!signal.aborted) {
-    await startFestive(signal);
+  try {
+    const { startFestive } = await import("./festive");
+
+    if (!signal.aborted) {
+      await startFestive(signal);
+    }
+  } catch {
+    // Offline or a stale deploy: the page is complete without the snow.
   }
 };
 
