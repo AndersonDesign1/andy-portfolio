@@ -2469,6 +2469,16 @@
       order: -1;
     }
   }
+  /*
+   * A post is one centred column, about 70 characters a line. The 640px
+   * includes the 20px edges from .wrap, so phones are unchanged.
+   */
+  .wrap.post {
+    max-width: 640px;
+  }
+  .post .cs-head h1 {
+    font-size: clamp(36px, 5.6vw, 44px);
+  }
   .post-fig {
     margin: 0 0 48px;
     display: grid;
