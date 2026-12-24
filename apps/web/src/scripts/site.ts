@@ -12,6 +12,7 @@ import {
   SPOTIFY_POLLING_INTERVAL_PAUSED,
   SPOTIFY_POLLING_INTERVAL_PLAYING,
 } from "../lib/constants";
+import { isFestive } from "../lib/festive";
 import { initPlayers } from "./video-player";
 
 const reduceMotion = () =>
@@ -1411,6 +1412,30 @@ const initMenu = () => {
   });
 };
 
+/* ---------- first snow: the homepage in December ---------- */
+
+/** Loaded only in season. Add ?snow to the address to see it any time. */
+const initFestive = async () => {
+  const wanted =
+    isFestive(new Date()) || new URLSearchParams(location.search).has("snow");
+
+  if (!wanted || location.pathname !== "/") {
+    return;
+  }
+
+  const { signal } = page;
+
+  try {
+    const { startFestive } = await import("./festive");
+
+    if (!signal.aborted) {
+      await startFestive(signal);
+    }
+  } catch {
+    // Offline or a stale deploy: the page is complete without the snow.
+  }
+};
+
 /* ---------- wiring ---------- */
 
 const init = () => {
@@ -1430,6 +1455,7 @@ const init = () => {
   initClips();
   initPlayers(page.signal);
   initAsk();
+  void initFestive();
 };
 
 document.addEventListener("astro:page-load", init);

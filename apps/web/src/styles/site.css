@@ -3252,3 +3252,132 @@
     transform: translateY(-2px);
   }
 }
+
+/*
+ * First snow: the homepage in December. scripts/festive.ts adds all of this
+ * in season; the bulbs are unlit by day and flicker on with the dark theme.
+ */
+
+/* A snow sky by day: a shade deeper and cooler, so white snow shows on it. */
+@property --snow-sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f0f0f0;
+}
+:root.snowing {
+  --snow-sky: #dbe1e8;
+  transition: --snow-sky 2400ms ease-out;
+}
+:root.snowing:not(.dark) {
+  --bg: var(--snow-sky);
+  --background: var(--snow-sky);
+}
+
+@layer components {
+  .snow-host {
+    position: relative;
+  }
+  .snow-drift {
+    position: absolute;
+    left: 0;
+    max-width: none;
+    pointer-events: none;
+  }
+  .snow-fall {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .snow-title {
+    position: relative;
+  }
+  .snow-line,
+  .snow-greeting {
+    transition:
+      opacity 420ms var(--ease),
+      transform 700ms var(--ease);
+  }
+  .snow-line {
+    display: block;
+  }
+  .snow-greeting {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    opacity: 0;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(16px);
+  }
+  .snow-greeting.two-lines > span {
+    display: block;
+  }
+  .snow-title.greeted .snow-line {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  .snow-title.greeted .snow-greeting {
+    opacity: 1;
+    transform: none;
+    transition-delay: 240ms;
+  }
+
+  .snow-lights {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .snow-lights .wire {
+    fill: none;
+    stroke: var(--faint);
+    stroke-width: 1;
+  }
+  .snow-lights .cap {
+    fill: var(--mute);
+  }
+  .snow-lights .glass {
+    fill: color-mix(in oklab, var(--bg) 70%, var(--mute));
+    stroke: var(--faint);
+    stroke-width: 0.6;
+  }
+  .snow-lights .lit {
+    fill: #ffe2ae;
+  }
+  .snow-lights .lit,
+  .snow-lights .halo {
+    opacity: 0;
+  }
+  .dark .snow-lights :is(.lit, .halo) {
+    opacity: 1;
+    animation: snow-light-on 620ms linear var(--on) backwards;
+  }
+}
+
+@keyframes snow-light-on {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  24% {
+    opacity: 0.1;
+  }
+  48% {
+    opacity: 0.7;
+  }
+  60% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
