@@ -2469,6 +2469,38 @@
       order: -1;
     }
   }
+  /*
+   * A post is one centred column: text and pictures share the same 960px,
+   * plus the 20px edges from .wrap. Lines are long at that width, so the
+   * text goes up a size once there is room.
+   */
+  .wrap.post,
+  .post-foot > .wrap {
+    max-width: 1000px;
+  }
+  /* Eight of twelve columns is too narrow here to keep it on one line. */
+  .post-foot .cta h2 {
+    grid-column: 1 / -1;
+  }
+  .post .cs-head,
+  .post .cs-head .ov,
+  .post .prose {
+    max-width: none;
+  }
+  /* The date, reading time and categories under the title. */
+  .cs-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 14px;
+    color: var(--mute);
+  }
+  @media (min-width: 800px) {
+    .post .cs-head .ov,
+    .post .prose {
+      font-size: 20px;
+    }
+  }
   .post-fig {
     margin: 0 0 48px;
     display: grid;

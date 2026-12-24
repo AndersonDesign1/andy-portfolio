@@ -190,7 +190,7 @@ const pageSwap = {
     <main id="content" tabindex="-1">
       <slot />
     </main>
-    {!focus && <SiteFooter hideCta={hideCta} />}
+    {!focus && <SiteFooter hideCta={hideCta} post={og?.kind === "blog"} />}
     {askPill && <AskPill />}
     {!focus && <ZoomView />}
     {/* Vercel-only beacons; skipped on the Cloudflare build (see CLOUDFLARE.md). */}

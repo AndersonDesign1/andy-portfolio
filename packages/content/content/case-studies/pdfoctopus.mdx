@@ -1,5 +1,5 @@
 ---
-seoDescription: "PDFoctopus is Anderson Joseph’s free, open-source PDF editor for the browser and desktop. Your files stay on your own device."
+seoDescription: "PDFoctopus is Anderson Joseph’s free, open-source PDF editor, at pdfoctopus.app. It edits real text and runs on your device."
 hero:
   title: "Building PDFoctopus, an Open Source PDF Editor"
   client: "PDFoctopus"
@@ -14,13 +14,13 @@ hero:
     - "Tauri"
   liveUrl: "https://pdfoctopus.app"
 challenge:
-  problem: "Most free PDF editors upload your file before you can touch it, and few can change the words on the page."
+  problem: "The staff I work with sign and compress PDFs all the time. Most of the time they don't want to pay for Adobe Acrobat, and most other tools make them upload documents they wouldn't want on someone else's server."
   constraints:
     - "Files stay on the device unless the person chooses to convert one"
     - "One codebase for the browser and the desktop app"
-  context: "PDFoctopus is my own open-source project, licensed under the AGPL."
+  context: "I started PDFoctopus because of the PDF work at the educational company I work with, and as an instructor I also find it useful for making PDFs for my students. It's my own open-source project, licensed under the AGPL."
   metrics:
-    - "Early development, not released yet"
+    - "Version 0.1.0 is out as a free web app, a Windows installer and Linux packages"
 goals:
   primary:
     - "Edit the real text in a PDF, not a box over it"
@@ -52,22 +52,29 @@ approach:
   collaboration: "My own project, built with AI coding agents."
   iterations:
     - "Accessibility, performance and offline passes"
-  userFeedback: "Not released yet."
+  userFeedback: ""
 results:
   beforeAfter: []
   metrics: []
   deliverables:
     - "Web app at pdfoctopus.app"
-    - "Windows desktop app"
+    - "Windows installer"
+    - "Linux packages (AppImage, .deb, .rpm)"
+    - "Source code on GitHub"
   achievements: []
 gallery:
   images: []
 story:
   title: "Building PDFoctopus"
-  overview: "PDFoctopus is my free, open-source PDF editor for the browser and the desktop. Files stay on your device, and edits change the real text on the page."
+  overview: "PDFoctopus is my free, open-source PDF editor, at pdfoctopus.app and on the desktop. Files stay on your device, and edits change the real text on the page."
   when: "Nov 2026, ongoing"
-  why: "Most free PDF editors upload your file first. I wanted one that keeps it on your device and still edits the real text."
-  outcome: "PDFoctopus is in early development. The editor already runs free at pdfoctopus.app, and the code is open source."
+  why: "The staff at the educational company I work with are always signing and compressing PDFs, and most of the time they don't want to pay for Adobe Acrobat. Most other tools make you upload the file first, and these are documents you wouldn't want on someone else's server. So I built one that works on your device, is fast, and is free."
+  outcome: "PDFoctopus 0.1.0 is out as a free web app at pdfoctopus.app, a Windows installer and Linux packages (AppImage, .deb and .rpm). The code is open source, on GitHub."
+  links:
+    - label: "Source code"
+      href: "https://github.com/AndersonDesign1/pdfoctopus"
+    - label: "Blog post"
+      href: "/blog/i-built-pdfoctopus"
   steps:
     - name: "Edit text"
       heading: "Changing the words, not covering them"
@@ -80,10 +87,10 @@ story:
       body: "Six jobs sit in one bar at the bottom, and Ctrl K finds any action by name."
     - name: "Everywhere"
       heading: "Browser, desktop and phone"
-      body: "The same code runs in the browser, as a Windows app built with Tauri, and on a phone."
+      body: "The same code runs in the browser, as a Windows and Linux app built with Tauri, and on a phone."
     - name: "Under the hood"
       heading: "How it's built"
-      body: "MuPDF does the PDF work in the browser, and a Rust crate turns PDFs into Word files on the desktop."
+      body: "MuPDF does the PDF work on your device. Turning a PDF into a Word file runs in the app's own PDF engine too, in both the web and desktop apps."
   problems:
     - heading: "A second save broke the file"
       problem: "After a second save, a file needed repair to open, or didn't open at all."

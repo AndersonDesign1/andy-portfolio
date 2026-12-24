@@ -308,6 +308,21 @@ export const caseStudies = defineCollection({
       description:
         "The case study as told on the page, in Anderson's own voice. Optional: studies without it fall back to hero, challenge and results.",
       fields: {
+        links: field.array({
+          description:
+            "Extra links shown next to the website, e.g. source code or a blog post.",
+          maxItems: 4,
+          of: field.object({
+            fields: {
+              href: pathString("Full URL, or an in-site path like /blog/x."),
+              label: field.string({
+                description: "Link text, e.g. Source code.",
+                maxLength: MAX_LABEL_LENGTH,
+              }),
+            },
+          }),
+          optional: true,
+        }),
         media: field.array({
           description:
             "Short looping videos for the page. Slot `hero` sits under the brief; `steps` sits at the end of the last step; `step` sits inside the step its `step` number names. With no src, the poster shows instead, or nothing.",

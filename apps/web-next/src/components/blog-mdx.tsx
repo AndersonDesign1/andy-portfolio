@@ -80,12 +80,14 @@ export const blogMdxComponents = {
     );
   },
   ol: ({ children }: JSX.IntrinsicElements["ol"]): JSX.Element => (
-    <ol className="text-secondary flex list-outside list-decimal flex-col gap-2 pl-4 text-lg">
+    <ol className="text-secondary flex list-outside list-decimal flex-col gap-2 pl-4 text-lg min-[800px]:text-xl">
       {children}
     </ol>
   ),
   p: ({ children }: JSX.IntrinsicElements["p"]): JSX.Element => (
-    <p className="text-secondary text-lg leading-relaxed">{children}</p>
+    <p className="text-secondary text-lg leading-relaxed min-[800px]:text-xl">
+      {children}
+    </p>
   ),
   pre: ({ children }: JSX.IntrinsicElements["pre"]): JSX.Element => (
     <pre className="border-subtle bg-secondary/10 overflow-x-auto rounded-sm border p-4">
@@ -96,7 +98,7 @@ export const blogMdxComponents = {
     <strong className="text-primary font-semibold">{children}</strong>
   ),
   ul: ({ children }: JSX.IntrinsicElements["ul"]): JSX.Element => (
-    <ul className="text-secondary flex list-outside list-disc flex-col gap-2 pl-4 text-lg">
+    <ul className="text-secondary flex list-outside list-disc flex-col gap-2 pl-4 text-lg min-[800px]:text-xl">
       {children}
     </ul>
   ),

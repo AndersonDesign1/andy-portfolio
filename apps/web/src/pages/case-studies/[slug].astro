@@ -123,6 +123,24 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
             </div>
           )
         }
+        {
+          story.links && story.links.length > 0 && (
+            <div>
+              <dt>Links</dt>
+              <dd class="flex flex-wrap gap-x-5 gap-y-1">
+                {story.links.map((link) =>
+                  link.href.startsWith("/") ? (
+                    <a class="u" href={link.href}>{link.label}</a>
+                  ) : (
+                    <a class="u" href={link.href} rel="noopener" target="_blank">
+                      {link.label} <span class="arr"><Icon icon={ArrowUpRight01Icon} /></span>
+                    </a>
+                  )
+                )}
+              </dd>
+            </div>
+          )
+        }
       </dl>
     </header>
 

@@ -7,9 +7,11 @@ import CopyEmail from "./copy-email.astro";
 interface Props {
   /** Leave out the "Got a project?" block (the contact page already is one). */
   hideCta?: boolean;
+  /** Follow a blog post's narrower column instead of the site width. */
+  post?: boolean;
 }
 
-const { hideCta = false } = Astro.props;
+const { hideCta = false, post = false } = Astro.props;
 
 // Build time: the site is static, so this is the year it was last published.
 const builtAt = () => new Date();
@@ -22,7 +24,7 @@ const iconFor = {
 } as const;
 ---
 
-<footer class:list={["site-foot", { "no-cta": hideCta }]}>
+<footer class:list={["site-foot", { "no-cta": hideCta, "post-foot": post }]}>
   <div class="wrap">
     {
       !hideCta && (

@@ -29,7 +29,7 @@ const BlogPost = ({ post }: { post: BlogPostView }) => {
 
   return (
     <section className="bg-primary min-h-screen pt-40 pb-24 md:pt-48">
-      <div className="mx-auto max-w-screen-md px-6">
+      <div className="mx-auto max-w-[1008px] px-6">
         <Link
           className="text-muted hover:text-primary inline-flex items-center gap-2 font-mono text-sm transition-colors"
           href="/blog"

@@ -1,0 +1,41 @@
+---
+title: "Why I made PDFoctopus, a free PDF editor"
+excerpt: "At work we're always signing and compressing PDFs, and most free tools want you to upload them first. So I made PDFoctopus, which works on your own device."
+publishedAt: "2026-12-24T12:00:00.000Z"
+mainImage:
+  src: /blog/i-built-pdfoctopus/hero.webp
+  alt: PDFoctopus with a two-page contract open and the Edit text tool on. Each line of text has a thin outline, and one line under Fees is highlighted.
+  caption: Every outlined line is real text you can click and change.
+seoTitle: "PDFoctopus: the free, open-source PDF editor I built"
+seoDescription: "Why I made PDFoctopus, a free, open-source PDF editor at pdfoctopus.app that works on your device, so PDFs stay with you."
+---
+
+I ended my last post with "See you in the next blog. Hopefully sooner than five months." It took a little longer than that, but I actually did it. Here's the next one.
+
+It's about PDFs, because at the company I work with, we deal with them all the time. It's an educational company, so there's always an agreement to sign, a form to fill in, or notes to turn into a PDF for students. Then there are the worksheets, the handouts, the letters, and the file that's too big to send until someone compresses it. If you work with documents, you know how it goes.
+
+Adobe Acrobat does all of that, but most of the time the staff I work with don't want to pay for it, just because of the cost. So they're left with the free tools, and most of those want you to upload the file first.
+
+That's the part that didn't sit right with me. These are documents you wouldn't want on someone else's server. Once you've uploaded one, all you can do is trust that they'll delete it.
+
+What I wanted was simple enough to describe. Something that works on your own device, just like Acrobat, that's fast and nice to use, but free. I started building it in November, with a lot of help from AI, and it's called [PDFoctopus](https://pdfoctopus.app).
+
+You open a PDF in your browser and it stays with you. After the first visit it even works with the internet off. The one exception is turning a Word, Excel or PowerPoint file into a PDF in the web app. That can use PDFoctopus's server, and it asks you before it sends each file.
+
+Signing is there, of course. You can draw your signature, type it, upload a picture of it, or use a digital ID.
+
+![PDFoctopus showing a design services agreement with a typed signature, Alex Morgan, placed on the client signature line](/blog/i-built-pdfoctopus/figure-1.webp)
+
+*A typed signature, dropped onto the line*
+
+Compressing is there too, along with filling in forms, leaving notes, merging files, moving pages around and adding a password. If you black something out, the text underneath is really removed. And you can turn a PDF into a Word file.
+
+You can also change the words. A lot of free editors put a white box over the old text and let you type on top of it. In PDFoctopus you click a line and type, and the text itself changes, in the font it was already in.
+
+I'm an instructor as well, and I've found it useful for making resources for my own students.
+
+If you want to try it, open [pdfoctopus.app](https://pdfoctopus.app) and pick a file. It's free and open source, there's no account to make, and it won't put a watermark on your file. If you'd rather have it as an app, version 0.1.0 has a Windows installer and Linux packages on the [download page](https://pdfoctopus.app/download/). The Windows installer isn't signed yet, so Windows may warn you about an unknown publisher. There's no Mac app yet, but the web app works there.
+
+The code is [on GitHub](https://github.com/AndersonDesign1/pdfoctopus) under AGPL-3.0, and there's a [case study](/case-studies/pdfoctopus) if you're curious how it was made.
+
+If something doesn't work the way you'd expect, tell me.

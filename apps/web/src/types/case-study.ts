@@ -19,6 +19,8 @@ export type CaseStoryMedia = CaseStoryMediaBase &
 
 /** The case study as told on the page, in Anderson's own voice. */
 export interface CaseStory {
+  /** Extra links beside the website: source code, a blog post. */
+  links?: { href: string; label: string }[];
   media?: CaseStoryMedia[];
   /** Where it landed, in a short paragraph. */
   outcome?: string;
