@@ -2470,11 +2470,27 @@
     }
   }
   /*
-   * A post is one centred column, about 70 characters a line. The 640px
+   * A post is one centred column, under 80 characters a line. The 720px
    * includes the 20px edges from .wrap, so phones are unchanged.
    */
   .wrap.post {
-    max-width: 640px;
+    max-width: 720px;
+  }
+  .post .prose {
+    max-width: none;
+  }
+  /* Pictures break out of the column, evenly on both sides, up to 960px. */
+  @media (min-width: 800px) {
+    .post .post-fig,
+    .post .prose p:has(> img) {
+      margin-inline: calc((100% - min(960px, 100vw - 80px)) / 2);
+    }
+    /* The hero's caption stays in line with the text. */
+    .post .post-fig figcaption {
+      width: 100%;
+      max-width: 680px;
+      margin-inline: auto;
+    }
   }
   .post .cs-head h1 {
     font-size: clamp(36px, 5.6vw, 44px);

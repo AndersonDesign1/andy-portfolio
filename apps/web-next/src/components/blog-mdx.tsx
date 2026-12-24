@@ -65,7 +65,7 @@ export const blogMdxComponents = {
       return null;
     }
     return (
-      <figure className="flex flex-col gap-4 py-6 md:py-10">
+      <figure className="flex flex-col gap-4 py-6 min-[800px]:mx-[calc((100%-min(960px,100vw-80px))/2)] md:py-10">
         <div className="bg-secondary/5 relative w-full overflow-hidden rounded-sm">
           <Image
             alt={alt ?? ""}

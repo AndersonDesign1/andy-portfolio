@@ -29,7 +29,7 @@ const BlogPost = ({ post }: { post: BlogPostView }) => {
 
   return (
     <section className="bg-primary min-h-screen pt-40 pb-24 md:pt-48">
-      <div className="mx-auto max-w-2xl px-6">
+      <div className="mx-auto max-w-[728px] px-6">
         <Link
           className="text-muted hover:text-primary inline-flex items-center gap-2 font-mono text-sm transition-colors"
           href="/blog"
@@ -61,7 +61,7 @@ const BlogPost = ({ post }: { post: BlogPostView }) => {
             </div>
 
             {mainImage ? (
-              <figure className="pt-16 pb-12 md:pb-16">
+              <figure className="pt-16 pb-12 min-[800px]:mx-[calc((100%-min(960px,100vw-80px))/2)] md:pb-16">
                 <div className="bg-secondary/5 relative w-full overflow-hidden rounded-sm">
                   <Image
                     alt={mainImage.alt || title}
