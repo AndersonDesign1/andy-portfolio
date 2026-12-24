@@ -1,6 +1,6 @@
 /**
  * First Snow: the homepage in December. Snow falls and settles on the real
- * page (the headline's letters, the button, the first project's picture),
+ * page (the headline's letters, the button, the project pictures),
  * and string lights hang under the header, unlit by day. Switching to dark
  * turns them on and wishes a merry Christmas for a few seconds.
  *
@@ -356,6 +356,20 @@ const layBox = (
   );
 };
 
+/** Snow along the top of a project's picture, deeper on a big one. */
+const layTile = (tile: HTMLElement) => {
+  const shot = tile.querySelector<HTMLElement>(".proj-shot");
+
+  if (!shot) {
+    return [];
+  }
+
+  const size =
+    tile.offsetWidth > 600 ? { bite: 9, depth: 20 } : { bite: 6, depth: 13 };
+
+  return [layBox(tile, shot, size)];
+};
+
 /* ---------- the greeting that takes the headline's place ---------- */
 
 interface Headline {
@@ -617,13 +631,12 @@ export const startFestive = async (signal: AbortSignal) => {
   const header = document.querySelector<HTMLElement>(".site-top");
   const title = document.querySelector<HTMLElement>(".hero h1");
   const button = document.querySelector<HTMLElement>(".hero .btn");
-  const tile = document.querySelector<HTMLElement>(".proj-tile");
-  const shot = tile?.querySelector<HTMLElement>(".proj-shot");
+  const tiles = [...document.querySelectorAll<HTMLElement>(".proj-tile")];
 
   // The letters can only be measured once Inter is in.
   await document.fonts.ready;
 
-  if (signal.aborted || !(header && title && button && tile && shot)) {
+  if (signal.aborted || !(header && title && button)) {
     return;
   }
 
@@ -646,17 +659,11 @@ export const startFestive = async (signal: AbortSignal) => {
 
     fitGreeting(headline);
 
-    const wide = tile.offsetWidth > 600;
-
     drifts = [
       layText(headline.text),
       layText(headline.greeting),
       layBox(button, button, { bite: 4, depth: 7 }),
-      layBox(
-        tile,
-        shot,
-        wide ? { bite: 9, depth: 20 } : { bite: 6, depth: 13 }
-      ),
+      ...tiles.flatMap(layTile),
     ];
     paint();
   };
