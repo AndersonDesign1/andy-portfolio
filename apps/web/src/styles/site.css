@@ -2482,6 +2482,14 @@
   .post .prose {
     max-width: none;
   }
+  /* The date, reading time and categories under the title. */
+  .cs-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 14px;
+    color: var(--mute);
+  }
   @media (min-width: 800px) {
     .post .cs-head .ov,
     .post .prose {
