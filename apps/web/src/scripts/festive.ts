@@ -1,18 +1,26 @@
 /**
  * First Snow: the homepage in December. Snow falls and settles on the real
  * page (the headline's letters, the button, the project pictures),
- * and string lights hang under the header, unlit by day. Switching to dark
- * turns them on and wishes a merry Christmas for a few seconds.
+ * and string lights hang under the header, unlit by day. The headline takes
+ * turns with "Merry Christmas.", and switching to dark turns the lights on.
  *
  * site.ts imports this only in season (see lib/festive.ts), so it costs
  * nothing the rest of the year. The styles are "first snow" in site.css.
- * With reduced motion the snow has already settled and nothing falls.
+ * With reduced motion the snow has already settled and nothing falls,
+ * and the greeting shows once, when the lights come on.
  */
 
 const SVG = "http://www.w3.org/2000/svg";
 const GREETING = "Merry Christmas.";
 const LIGHTS_ON_MS = 1300;
-const GREETING_MS = 6000;
+
+/**
+ * The headline and the greeting take turns: three seconds of one, two of the
+ * other. Each turn adds the time its fade takes to finish.
+ */
+const FIRST_GREETING_MS = 3000;
+const HEADLINE_MS = 3000 + 700;
+const GREETING_MS = 2000 + 940;
 const RESIZE_MS = 180;
 
 /** Snow starts to lie after a moment, then builds to its full depth. */
@@ -697,6 +705,22 @@ export const startFestive = async (signal: AbortSignal) => {
   const showGreeting = (shown: boolean) =>
     title.classList.toggle("greeted", shown);
 
+  /** After `wait`, shows the greeting or the headline, then keeps swapping. */
+  const takeTurns = (greeting: boolean, wait: number) => {
+    window.clearTimeout(greetingTimer);
+    greetingTimer = window.setTimeout(() => {
+      showGreeting(greeting);
+
+      if (greeting || !still) {
+        takeTurns(!greeting, greeting ? GREETING_MS : HEADLINE_MS);
+      }
+    }, wait);
+  };
+
+  if (!still) {
+    takeTurns(true, FIRST_GREETING_MS);
+  }
+
   // Night falls: the lights come on (in CSS), then the greeting.
   const themeWatcher = new MutationObserver(() => {
     if (isDark() === dark) {
@@ -706,17 +730,9 @@ export const startFestive = async (signal: AbortSignal) => {
     dark = isDark();
     snowfall?.retint();
     paint();
-    window.clearTimeout(greetingTimer);
-    showGreeting(false);
 
     if (dark) {
-      greetingTimer = window.setTimeout(() => {
-        showGreeting(true);
-        greetingTimer = window.setTimeout(
-          () => showGreeting(false),
-          GREETING_MS
-        );
-      }, LIGHTS_ON_MS);
+      takeTurns(true, LIGHTS_ON_MS);
     }
   });
 
