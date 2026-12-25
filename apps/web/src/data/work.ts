@@ -85,10 +85,10 @@ export const FEATURED_WORK: FeaturedWork[] = [
       alt: "The Flik homepage on a display, on a pale desk",
       src: "/desk/flik.webp",
     },
-    line: "Storefronts, a site builder and analytics for African creators.",
+    line: "Storefronts, checkout and a live dashboard for African creators.",
     name: "Flik",
     outcome:
-      "Flik lets African creators sell from their own branded store, with no technical setup. I built Flik's <b>storefronts</b>, <b>site builder</b>, and <b>analytics</b>.",
+      "Flik lets African creators sell from their own branded store, with no technical setup. I built Flik's <b>storefronts</b>, <b>payments</b> and <b>live dashboard</b>.",
     title: "Flik",
     year: "Dec 2025 – now",
   },
