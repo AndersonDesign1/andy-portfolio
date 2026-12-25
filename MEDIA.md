@@ -14,7 +14,7 @@ poster) instead, or nothing when it has neither.
 | PromptEarn    | `steps`        | browser | Rankings and traffic climbing in Search Console |
 | Graft         | `step` 1 to 4  | plain   | One clip in each of steps 1 to 4 (of five)      |
 | Flik          | `hero`         | plain   | Scrolling Flik's home page to the first sale    |
-| Flik          | `step` 1, 2, 4 | plain   | Buying on a phone, store layouts, the dashboard |
+| Flik          | `step` 3, 4, 7 | plain   | Buying on a phone, store layouts, the dashboard |
 
 `hero` sits under the brief. `steps` sits at the end of the last step. `step`
 sits inside the step its `step` number names.
