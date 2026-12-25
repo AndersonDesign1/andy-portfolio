@@ -66,6 +66,7 @@ const heroFallback = study.hero.heroImage
   : cardImage;
 
 const galleryImages = study.gallery.images.filter((image) => Boolean(image.src));
+
 const live = study.hero.liveUrl ? new URL(study.hero.liveUrl) : null;
 const liveHost = live?.hostname.replace(/^www\./u, "");
 
@@ -73,6 +74,12 @@ const liveHost = live?.hostname.replace(/^www\./u, "");
 // browser-and-phone frame) moves down to "More from the build". Each step
 // then gets the next picture, and whatever is left joins the end.
 const opener = cardImage ?? heroFallback;
+
+// The still under the hero clip. A poster hosted on the site always loads, so
+// it beats repeating the opener that already sits above the Brief.
+const heroStill =
+  galleryImages[0] ?? (heroMedia?.poster?.startsWith("/") ? undefined : opener);
+
 const stepFigures = story.steps.map((_, stepIndex) => galleryImages[stepIndex + 1]);
 
 const shown = new Set([
@@ -170,7 +177,7 @@ const outcomeNumber = pad(story.steps.length + (problems.length > 0 ? 3 : 2));
           <div class="cs-body">
             <h2 id="brief-h">Brief</h2>
             <p class="cs-lead"><b>{whyLead}</b>{whyRest}</p>
-            {heroMedia && <MediaSlot fallback={galleryImages[0] ?? opener} media={heroMedia} />}
+            {heroMedia && <MediaSlot fallback={heroStill} media={heroMedia} />}
           </div>
         </section>
 
