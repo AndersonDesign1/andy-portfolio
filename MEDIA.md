@@ -6,13 +6,15 @@ poster) instead, or nothing when it has neither.
 
 ## The slots
 
-| Study         | Slot          | Frame   | What it shows                                   |
-| ------------- | ------------- | ------- | ----------------------------------------------- |
-| Welup Digital | `hero`        | plain   | Scrolling the rebuilt Welup Digital site        |
-| Welup Digital | `steps`       | phone   | Editing a Welup landing page in Sanity          |
-| PromptEarn    | `hero`        | browser | PromptEarn's pages loading after the speed work |
-| PromptEarn    | `steps`       | browser | Rankings and traffic climbing in Search Console |
-| Graft         | `step` 1 to 4 | plain   | One clip in each of steps 1 to 4 (of five)      |
+| Study         | Slot           | Frame   | What it shows                                   |
+| ------------- | -------------- | ------- | ----------------------------------------------- |
+| Welup Digital | `hero`         | plain   | Scrolling the rebuilt Welup Digital site        |
+| Welup Digital | `steps`        | phone   | Editing a Welup landing page in Sanity          |
+| PromptEarn    | `hero`         | browser | PromptEarn's pages loading after the speed work |
+| PromptEarn    | `steps`        | browser | Rankings and traffic climbing in Search Console |
+| Graft         | `step` 1 to 4  | plain   | One clip in each of steps 1 to 4 (of five)      |
+| Flik          | `hero`         | plain   | Scrolling Flik's home page to the first sale    |
+| Flik          | `step` 3, 4, 7 | plain   | Buying on a phone, store layouts, the dashboard |
 
 `hero` sits under the brief. `steps` sits at the end of the last step. `step`
 sits inside the step its `step` number names.
@@ -23,12 +25,13 @@ sits inside the step its `step` number names.
 - **Phone frame:** 1080 × 2340 (9:19.5).
 - **Length:** 6 to 12 seconds, made to loop cleanly.
 - **Plain frame:** 1920 × 1080 (16:9), a film with its own background.
-- **Files:** MP4 (H.264) is required. A WebM (VP9 or AV1) is optional and is
-  offered first when present.
+- **Files:** WebM (VP9) is enough on its own: leave `src` out and fill in
+  `webm`. An MP4 (H.264) is optional, for older browsers that can't play WebM;
+  with both, the WebM is offered first.
 - **Audio:** none. The clips play muted.
 - **Poster:** a still of the first frame (WebP or JPG, same size), shown
   before the clip starts and when it can't play.
-- Keep each MP4 under about 2 MB.
+- Keep each file under about 2 MB.
 
 The clips play when they scroll into view and pause when they leave. With
 reduced motion turned on they stay paused behind a play button. The poster
