@@ -15,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const document = await getGraft().getContent("case-studies", slug);
+  const document = await getGraft().getDocument("case-studies", slug);
 
   return constructMetadata({
     description: document?.data.hero.overview || "Anderson Joseph Case Study",
@@ -32,7 +32,7 @@ export default async function CaseStudyPageComponent({
 }) {
   const { slug } = await params;
   const graft = getGraft();
-  const document = await graft.getContent("case-studies", slug);
+  const document = await graft.getDocument("case-studies", slug);
 
   if (!document) {
     notFound();

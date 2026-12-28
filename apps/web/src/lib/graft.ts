@@ -15,7 +15,7 @@ type SiteGraft = Graft<typeof collections>;
 
 type SiteGraftReads = Pick<
   SiteGraft,
-  "getContent" | "listContent" | "searchContent"
+  "getDocument" | "listContent" | "searchContent"
 >;
 
 let cached: SiteGraft | null = null;
@@ -44,10 +44,10 @@ const openGraft = async (): Promise<SiteGraft> => {
  * Methods are async; the SQLite artifact opens once.
  */
 export const getGraft = (): SiteGraftReads => ({
-  getContent: async (collection, slug, options) => {
+  getDocument: async (collection, slug, options) => {
     const graft = await openGraft();
 
-    return graft.getContent(collection, slug, options);
+    return graft.getDocument(collection, slug, options);
   },
   listContent: async (collection, options) => {
     const graft = await openGraft();

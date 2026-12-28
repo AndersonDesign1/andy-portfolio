@@ -10,7 +10,7 @@ async function getPost(slug: string) {
   cacheLife("days");
   cacheTag("post");
 
-  return getGraft().getContent("posts", slug);
+  return getGraft().getDocument("posts", slug);
 }
 
 export async function generateMetadata({

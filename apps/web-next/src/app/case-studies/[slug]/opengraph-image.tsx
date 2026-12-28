@@ -14,7 +14,7 @@ export default async function Image({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const document = await getGraft().getContent("case-studies", slug);
+  const document = await getGraft().getDocument("case-studies", slug);
 
   const title = document?.data.hero.title || "Case Study";
   const subtitle = document?.data.hero.client
