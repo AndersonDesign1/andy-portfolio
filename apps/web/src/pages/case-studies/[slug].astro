@@ -19,7 +19,7 @@ export const getStaticPaths = async () => {
 
 const { slug } = Astro.params;
 const graft = getGraft();
-const document = slug ? await graft.getContent("case-studies", slug) : null;
+const document = slug ? await graft.getDocument("case-studies", slug) : null;
 
 if (!(document && slug)) {
   throw new Error(

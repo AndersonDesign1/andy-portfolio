@@ -34,7 +34,7 @@ const WORDS_PER_MINUTE = 230;
 
 const { slug } = Astro.params;
 const graft = getGraft();
-const post = slug ? await graft.getContent("posts", slug) : null;
+const post = slug ? await graft.getDocument("posts", slug) : null;
 const entry = slug ? await getEntry("posts", slug) : undefined;
 
 if (!(post && entry && slug)) {

@@ -27,7 +27,9 @@ versions: Astro (`apps/web`, live) and Next (`apps/web-next`, local archive).
 - Next reads with `getGraft()` in apps/web-next/src/lib/graft.ts and renders
   blog bodies with `@usegraft/sdk-next` `MdxBody`.
 - Branches here are just **git branches**: each checkout compiles its own artifact.
-- Studio, operational data, typed functions, and database branching need the
-  Postgres tier. Adding one fails with NEEDS_DATABASE.
+- `graft studio` can edit these files without a database. Its media library,
+  approvals, branches and accounts, plus operational data, typed functions and
+  database branching, need the Postgres tier. Adding one fails with
+  NEEDS_DATABASE.
 - Primitives: `graft add <item>` lands under graft/. Run `graft add` to list.
 - Every Graft error carries a `fix` — do what it says, then retry.

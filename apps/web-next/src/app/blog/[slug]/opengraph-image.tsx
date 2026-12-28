@@ -14,7 +14,7 @@ export default async function Image({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getGraft().getContent("posts", slug);
+  const post = await getGraft().getDocument("posts", slug);
   const title = post?.data.title || "Blog Post";
 
   return new ImageResponse(
