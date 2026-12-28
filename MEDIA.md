@@ -114,6 +114,7 @@ S3_SECRET_KEY=...
 S3_PUBLIC_URL=https://media.andersonjoseph.com
 ```
 
-As of @usegraft/assets 1.0.0-beta.9 it sends videos as
-`application/octet-stream` and sets no cache header, so use the script above
-for clips until Graft knows video types.
+Since @usegraft/assets 1.0.0-beta.11 it sends MP4 and WebM files with their
+video type and a year-long cache header for a new key, so it works for clips as
+well as the script above. Set all of the `S3_*` variables: with none set, Graft
+saves the file in a local `public/` folder instead of the bucket.
