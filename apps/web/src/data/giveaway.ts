@@ -139,3 +139,6 @@ export const QUESTIONS = [
  * secret is TURNSTILE_SECRET_KEY, on the Worker and on its previews.
  */
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAHLAx-Vh2ZJfHBg-";
+
+/** Named on each check, so a token from another form can't be used here. */
+export const TURNSTILE_ACTION = "giveaway";

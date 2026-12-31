@@ -85,7 +85,12 @@ const enter = defineAction({
     }
 
     return guarded("entry", async () => {
-      if (!(await passedCheck(input.check, context.clientAddress))) {
+      if (
+        !(await passedCheck(input.check, {
+          hostname: context.url.hostname,
+          visitor: context.clientAddress,
+        }))
+      ) {
         throw new ActionError({
           code: "FORBIDDEN",
           message: "The spam check didn't pass. Please send it again.",

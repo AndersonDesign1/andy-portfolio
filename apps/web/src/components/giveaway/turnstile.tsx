@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 
-import { TURNSTILE_SITE_KEY } from "@/data/giveaway";
+import { TURNSTILE_ACTION, TURNSTILE_SITE_KEY } from "@/data/giveaway";
 
 interface TurnstileOptions {
+  action: string;
   callback: (token: string) => void;
   "error-callback": () => boolean;
   "expired-callback": () => void;
@@ -80,6 +81,7 @@ export const Turnstile = ({
       }
 
       widget = window.turnstile?.render(box.current, {
+        action: TURNSTILE_ACTION,
         callback: (token) => handlers.current.onToken(token),
         "error-callback": () => {
           handlers.current.onFail();

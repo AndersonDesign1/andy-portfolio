@@ -1,16 +1,32 @@
 import { z } from "zod";
 
+import { TURNSTILE_ACTION } from "@/data/giveaway";
 import { getTurnstileSecret } from "@/lib/env";
 
 const VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
+/** Cloudflare's own limit; anything longer isn't one of its tokens. */
+const MAX_TOKEN = 2048;
+
 const verdictSchema = z.object({
+  action: z.string().optional(),
   "error-codes": z.array(z.string()).optional(),
+  hostname: z.string().optional(),
   success: z.boolean(),
 });
 
-/** Whether Cloudflare says a person sent this form. Each token works once. */
-export const passedCheck = async (token: string, visitor: string) => {
+/**
+ * Whether Cloudflare says a person sent this form, on this site. Each token
+ * works once, and anything that goes wrong here counts as not passing.
+ */
+export const passedCheck = async (
+  token: string,
+  { hostname, visitor }: { hostname: string; visitor: string }
+) => {
+  if (!token || token.length > MAX_TOKEN) {
+    return false;
+  }
+
   const response = await fetch(VERIFY, {
     body: new URLSearchParams({
       remoteip: visitor,
@@ -27,9 +43,14 @@ export const passedCheck = async (token: string, visitor: string) => {
 
   const verdict = verdictSchema.parse(await response.json());
 
-  if (!verdict.success) {
-    console.warn("[giveaway] turnstile", verdict["error-codes"]);
+  const passed =
+    verdict.success &&
+    verdict.action === TURNSTILE_ACTION &&
+    verdict.hostname === hostname;
+
+  if (!passed) {
+    console.warn("[giveaway] turnstile", verdict);
   }
 
-  return verdict.success;
+  return passed;
 };
