@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 type Step = "conditions" | "questions" | "sent";
 
 const FIELD =
-  "w-full rounded-[14px] bg-[var(--surface)] px-4 py-3 text-[16px] leading-normal text-[var(--fg)] placeholder:text-[var(--mute)]";
+  "w-full rounded-[14px] bg-[var(--give-field)] px-4 py-3 text-[16px] leading-normal text-[var(--fg)] placeholder:text-[var(--mute)]";
 
 const PRIMARY =
   "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--fg)] px-6 text-[15px] font-medium text-[var(--bg)] transition-[transform,opacity] duration-150 ease-[var(--ease)] active:scale-[0.97] disabled:opacity-60";
@@ -51,7 +51,7 @@ const TickRow = ({
 }) => (
   <label
     className={cn(
-      "relative flex cursor-pointer items-start gap-4 rounded-[16px] bg-[var(--surface)] p-4 text-[16px] leading-[1.5] text-[var(--fg)]",
+      "relative flex cursor-pointer items-start gap-4 rounded-[16px] bg-[var(--give-field)] p-4 text-[16px] leading-[1.5] text-[var(--fg)]",
       missing && "shadow-[inset_0_0_0_1.5px_var(--fg)]"
     )}
   >
@@ -193,7 +193,7 @@ const DomainQuestion = () => {
           ] as const
         ).map(([value, label]) => (
           <label
-            className="relative flex cursor-pointer items-center gap-3 rounded-[14px] bg-[var(--surface)] px-4 py-3 text-[16px] has-checked:bg-[var(--fg)] has-checked:text-[var(--bg)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-[var(--fg)]"
+            className="relative flex cursor-pointer items-center gap-3 rounded-[14px] bg-[var(--give-field)] px-4 py-3 text-[16px] has-checked:bg-[var(--fg)] has-checked:text-[var(--bg)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-[var(--fg)]"
             key={value}
           >
             <input
@@ -343,9 +343,7 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
       </Question>
       <DomainQuestion />
       <div className="grid gap-2">
-        <p className="text-[15px] font-medium text-[var(--fg)]">
-          Optional, and it won&apos;t affect your entry
-        </p>
+        <p className="text-[15px] font-medium text-[var(--fg)]">Optional</p>
         <TickRow name="offers">{OFFERS_LABEL}</TickRow>
       </div>
 

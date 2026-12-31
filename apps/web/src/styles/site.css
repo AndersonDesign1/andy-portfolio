@@ -1093,6 +1093,10 @@
   }
 
   /* ---------- giveaway ---------- */
+  /* Fields sit on raised panels, where --surface is too faint in the dark. */
+  .site {
+    --give-field: color-mix(in oklab, var(--fg) 9%, transparent);
+  }
   .give-strip {
     display: flex;
     align-items: center;
@@ -1289,7 +1293,7 @@
     margin-bottom: 16px;
     padding: 14px 16px;
     border-radius: 14px;
-    background: var(--surface);
+    background: var(--give-field);
     font-size: 15px;
   }
   .adm-body .adm-note {
@@ -1324,7 +1328,7 @@
     min-height: 48px;
     padding: 0 16px;
     border-radius: 14px;
-    background: var(--surface);
+    background: var(--give-field);
     cursor: pointer;
   }
   .adm-choices label:has(:disabled) {
@@ -1351,7 +1355,7 @@
     width: 100%;
     padding: 12px 16px;
     border-radius: 14px;
-    background: var(--surface);
+    background: var(--give-field);
     font-size: 16px;
     font-weight: 400;
   }
