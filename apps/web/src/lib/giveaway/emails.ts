@@ -92,7 +92,7 @@ export const newEntryMail = (entry: Entry, dashboard: string) =>
       `${entry.name} confirmed an entry for ${entry.business}.`,
       `Email: ${entry.email}\nFind them: ${entry.presence}\nDomain: ${domainLine(entry)}\nDiscount emails: ${entry.offers_opt_in ? "yes" : "no"}`,
       `The business:\n${entry.about}`,
-      `What the website should do:\n${entry.goal}`,
+      `Why they need a website:\n${entry.goal}`,
     ],
     { href: dashboard, label: "Open the dashboard" }
   );
