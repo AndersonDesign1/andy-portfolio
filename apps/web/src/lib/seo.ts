@@ -2,6 +2,8 @@ export type OgVariant =
   | { kind: "home" }
   /** A short heading and line for the preview image, like the home page's. */
   | { heading: string; kind: "page"; line: string }
+  /** A picture of its own, in public/og, for a page that gets shared a lot. */
+  | { alt: string; kind: "picture"; path: `/og/${string}.png` }
   | { kind: "blog"; title: string }
   | { client?: string; kind: "case-study"; title: string };
 
@@ -60,10 +62,14 @@ export const buildPageMeta = ({
     ogUrl.searchParams.set("description", description);
   }
 
+  const fullTitle = curly(withSiteName(title));
+  const picture = og?.kind === "picture" ? og : null;
+
   return {
     canonical: baseUrl,
     description: curly(description),
-    ogImage: ogUrl.toString(),
-    title: curly(withSiteName(title)),
+    ogAlt: picture ? curly(picture.alt) : fullTitle,
+    ogImage: picture ? `${baseUrl}${picture.path}` : ogUrl.toString(),
+    title: fullTitle,
   };
 };

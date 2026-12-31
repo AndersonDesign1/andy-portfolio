@@ -2,10 +2,10 @@
 import AskAi from "../../components/giveaway/ask-ai.astro";
 import Countdown from "../../components/giveaway/countdown.astro";
 import { EntryForm } from "../../components/giveaway/entry-form.tsx";
-import { DATES } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
 import { giveawayNow } from "../../lib/giveaway/clock";
 import { currentPhase } from "../../lib/giveaway/phase";
+import { GIVEAWAY_PICTURE } from "../../lib/giveaway/seo";
 
 export const prerender = false;
 
@@ -16,7 +16,7 @@ if (currentPhase(giveawayNow(Astro)) !== "open") {
 ---
 
 <BaseLayout
-  og={{ heading: "Ask for a discount.", kind: "page", line: `For startups, apps and bigger businesses, ${DATES}.` }}
+  og={GIVEAWAY_PICTURE}
   description="Building a startup or an app, or running a bigger business? Tell me about it and ask for a discount before January 15."
   noindex
   title="Ask for a New Year Discount | Anderson Joseph"
