@@ -1416,6 +1416,14 @@ const initMenu = () => {
 
 /** Loaded only in season. Add ?snow to the address to see it any time. */
 const initFestive = async () => {
+  // While the 2027 look is being picked, this branch's homepage compares them.
+  if (location.pathname === "/" && !location.search.includes("snow")) {
+    const { startCompare } = await import("./new-year/compare");
+    startCompare(page.signal);
+
+    return;
+  }
+
   const wanted =
     isFestive(new Date()) || new URLSearchParams(location.search).has("snow");
 

@@ -3381,3 +3381,155 @@
     opacity: 1;
   }
 }
+
+/*
+ * Welcome to 2027: three looks to pick from (scripts/new-year). What isn't
+ * picked goes, along with .ny-bar.
+ */
+@layer components {
+  .ny-letter {
+    display: inline-block;
+  }
+  .ny-year {
+    font-variant-numeric: tabular-nums;
+  }
+  .ny-slot {
+    position: relative;
+  }
+  .ny-seven {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+  .ny-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 26;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .site:has(.ny-layer) {
+    position: relative;
+  }
+  .ny-six {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.03;
+    color: var(--fg);
+    visibility: hidden;
+    pointer-events: auto;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    will-change: transform;
+  }
+  .ny-six:active {
+    cursor: grabbing;
+  }
+
+  .ny-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 calc(100% - 320px), transparent);
+  }
+  .ny-glow {
+    position: absolute;
+    inset: 0;
+  }
+  .ny-sun {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+  }
+  .ny-shadow {
+    position: absolute;
+    top: calc(100% - 0.4em);
+    left: 0;
+    width: 100%;
+    color: #1c1020;
+    opacity: var(--ny-shade, 0);
+    filter: blur(1.6px);
+    pointer-events: none;
+    transform: skewX(calc(var(--ny-lean) * 1)) scaleY(calc(var(--ny-long) * -1));
+    transform-origin: 0 0;
+    mask-image: linear-gradient(transparent 20%, #000);
+  }
+  .snow-line {
+    position: relative;
+  }
+  .snow-greeting.two-lines .ny-shadow > span {
+    display: block;
+  }
+  .ny-night .mark img {
+    filter: invert(1);
+  }
+
+  .midnight.dark {
+    --ny-dim: #8c8984;
+  }
+  .midnight.dark :is(.snow-line, .snow-greeting) {
+    color: transparent;
+    background-clip: text;
+  }
+  .ny-light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .midnight .proj-shot {
+    position: relative;
+  }
+
+  .ny-bar {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    z-index: 60;
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: #171717;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 28%);
+    transform: translateX(-50%);
+  }
+  .ny-bar button {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #b8b8b8;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ny-bar button[aria-pressed="true"] {
+    background: #f0f0f0;
+    color: #171717;
+  }
+  .ny-comparing .ask-dock {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .ny-bar button {
+      padding: 0 10px;
+      font-size: 13px;
+    }
+  }
+}
+
+:root.first-light,
+:root.first-light body {
+  transition: none;
+}
+:root.first-light body {
+  background: transparent;
+}
