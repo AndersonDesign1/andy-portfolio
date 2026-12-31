@@ -162,6 +162,25 @@ const pageSwap = {
     </script>
     <script is:inline>
       (() => {
+        if (!new URLSearchParams(location.search).has("fps")) return;
+        const real = window.requestAnimationFrame.bind(window);
+        let work = [], gaps = [], last = 0;
+        window.requestAnimationFrame = (cb) => real((t) => { const a = performance.now(); cb(t); work.push(performance.now() - a); });
+        const tick = (t) => { if (last) gaps.push(t - last); last = t; real(tick); };
+        real(tick);
+        const pct = (l, p) => l.length ? [...l].sort((a, b) => a - b)[Math.floor(l.length * p)].toFixed(1) : "-";
+        setTimeout(() => { gaps = []; work = []; setTimeout(() => {
+          const box = document.createElement("p");
+          box.id = "fps";
+          box.style.cssText = "position:fixed;left:0;bottom:0;z-index:999;background:#000;color:#fff;padding:8px";
+          const total = work.reduce((a, b) => a + b, 0);
+          box.textContent = `PROBE frames ${gaps.length} in 15s, gap median ${pct(gaps, .5)} p95 ${pct(gaps, .95)}, drawn ${work.length}, script median ${pct(work, .5)} p95 ${pct(work, .95)}, script total ${total.toFixed(0)}ms`;
+          document.body.append(box);
+        }, 15000); }, 10000);
+      })();
+    </script>
+    <script is:inline>
+      (() => {
         const at = new URLSearchParams(location.search).get("at");
         if (!at) return;
         const Real = Date;
