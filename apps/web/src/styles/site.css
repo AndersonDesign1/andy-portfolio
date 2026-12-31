@@ -3466,6 +3466,10 @@
   .snow-greeting.two-lines .ny-shadow > span {
     display: block;
   }
+  /* The long shadows lean past the edge of a phone. */
+  .first-light main {
+    overflow-x: clip;
+  }
   .first-light:not(.ny-scrolled) .site-top {
     background: transparent;
   }
