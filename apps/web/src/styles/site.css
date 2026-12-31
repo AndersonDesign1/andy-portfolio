@@ -1135,6 +1135,10 @@
     color: transparent;
   }
 
+  /* Sparks fly past the edges; without this they'd widen the page. */
+  .give {
+    overflow-x: clip;
+  }
   .give-hero {
     padding-bottom: 72px;
   }
