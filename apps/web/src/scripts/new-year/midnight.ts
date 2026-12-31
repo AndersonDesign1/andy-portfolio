@@ -22,7 +22,7 @@ const GREETING_IN_MS = 400;
 const YEAR_IN_MS = 900;
 const MIDNIGHT_MS = 3700;
 
-/** At least half a second apart, so the page never flickers. */
+/** The sky keeps bursts half a second apart, whatever is sent up when. */
 const VOLLEY = [
   { across: 0.24, at: 0 },
   { across: 0.8, at: 520 },
@@ -32,7 +32,7 @@ const VOLLEY = [
   { across: 0.9, at: 3040 },
 ];
 
-/** The same for clicks, however fast they come. */
+/** One rocket per click, but not for every tap of a fast finger. */
 const CLICK_REST_MS = 500;
 
 const YEAR_HOLDS_MS = 5200;
@@ -139,21 +139,18 @@ const sparkSize = (size: number) =>
 /* ---------- the light on the page ---------- */
 
 const gradients = (
-  element: HTMLElement,
+  box: DOMRect,
   glows: readonly Glow[],
   reach: number,
   strength: number
-) => {
-  const box = element.getBoundingClientRect();
-
-  return glows.map((glow) => {
+) =>
+  glows.map((glow) => {
     const rgb = glow.color.join(" ");
     const alpha = clamp(glowLevel(glow) * strength);
     const at = `${glow.x - box.left}px ${glow.y - box.top}px`;
 
     return `radial-gradient(circle ${reach}px at ${at}, rgb(${rgb} / ${alpha}), rgb(${rgb} / 0))`;
   });
-};
 
 const lightUp = (headline: Headline, shots: readonly HTMLElement[]) => {
   const panes = shots.slice(0, 3).map((shot) => {
@@ -170,21 +167,30 @@ const lightUp = (headline: Headline, shots: readonly HTMLElement[]) => {
         ? all.toSorted((a, b) => glowLevel(b) - glowLevel(a)).slice(0, 3)
         : [];
 
-      for (const words of [headline.line, headline.greeting]) {
+      // Every place is read before anything is painted, so layout runs once.
+      const lines = [headline.line, headline.greeting].map((words) => ({
+        box: words.getBoundingClientRect(),
+        words,
+      }));
+
+      const lit = panes.map((pane) => ({
+        box: pane.getBoundingClientRect(),
+        pane,
+      }));
+
+      for (const { box, words } of lines) {
         words.classList.toggle("ny-lit", glows.length > 0);
         words.style.backgroundImage =
           glows.length > 0
             ? [
-                ...gradients(words, glows, 620, 1),
+                ...gradients(box, glows, 620, 1),
                 "linear-gradient(var(--ny-ink), var(--ny-ink))",
               ].join(",")
             : "";
       }
 
-      for (const pane of panes) {
-        pane.style.backgroundImage = gradients(pane, glows, 760, 0.28).join(
-          ","
-        );
+      for (const { box, pane } of lit) {
+        pane.style.backgroundImage = gradients(box, glows, 760, 0.28).join(",");
       }
     },
     remove: () => {

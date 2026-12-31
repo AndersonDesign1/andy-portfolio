@@ -12,7 +12,7 @@ import {
   SPOTIFY_POLLING_INTERVAL_PAUSED,
   SPOTIFY_POLLING_INTERVAL_PLAYING,
 } from "../lib/constants";
-import { msUntilShow, seasonOn } from "../lib/festive";
+import { isBare, msUntilChange, seasonOn } from "../lib/festive";
 import type { Season } from "../lib/festive";
 import { initPlayers } from "./video-player";
 
@@ -1424,9 +1424,6 @@ const initMenu = () => {
 /** The look someone asked to see with ?snow or ?2027, kept between pages. */
 let askedFor: Season | null = null;
 
-/** The countdown to 2027 plays once per visit, not on every return home. */
-let countedDown = false;
-
 /** Loaded only in season. Add ?snow or ?2027 to the address to see it any time. */
 const initFestive = async () => {
   const season = new AbortController();
@@ -1444,8 +1441,13 @@ const initFestive = async () => {
   const wearing = askedFor ?? seasonOn(new Date());
   const home = location.pathname === "/";
 
+  if (wearing !== "new-year") {
+    delete document.documentElement.dataset.season;
+  }
+
   // Open at midnight on 31 December: the snow stops and the countdown is live.
-  const left = askedFor ? null : msUntilShow(new Date());
+  // Open when 15 January ends: the fireworks stop.
+  const left = askedFor ? null : msUntilChange(new Date());
 
   if (left !== null) {
     const timer = window.setTimeout(() => {
@@ -1465,15 +1467,12 @@ const initFestive = async () => {
       }
     }
 
-    // The AI page is a full-screen tool: nothing over it.
-    if (wearing === "new-year" && !/^\/ai(?:\/|$)/u.test(location.pathname)) {
+    if (wearing === "new-year" && !isBare(location.pathname)) {
       const { startNewYear } = await import("./new-year");
 
       if (!signal.aborted) {
         document.documentElement.dataset.season = wearing;
-        const countdown = home && !countedDown;
-        countedDown ||= home;
-        await startNewYear(signal, countdown);
+        await startNewYear(signal);
       }
     }
   } catch {

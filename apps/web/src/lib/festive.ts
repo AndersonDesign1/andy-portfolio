@@ -31,9 +31,17 @@ export const seasonOn = (now: Date): Season | null => {
   return now.getMonth() === DECEMBER ? "snow" : null;
 };
 
-/** How long until the countdown to 2027 starts, if that's within a day. */
-export const msUntilShow = (now: Date): number | null => {
-  const ms = welcomeStarts() - now.getTime();
+/** A timer can't wait longer than this (2^31 ms, near 25 days). */
+const LONGEST_WAIT_MS = 2_147_483_647;
 
-  return ms > 0 && ms < 86_400_000 ? ms : null;
+/** How long until the welcome starts or ends, for a page that stays open. */
+export const msUntilChange = (now: Date): number | null => {
+  const ends = new Date(...WELCOME.until).getTime();
+  const next = [welcomeStarts(), ends].find((time) => time > now.getTime());
+  const ms = next === undefined ? null : next - now.getTime();
+
+  return ms !== null && ms <= LONGEST_WAIT_MS ? ms : null;
 };
+
+/** The AI page is a full-screen tool: nothing over it, and no button for it. */
+export const isBare = (pathname: string) => /^\/ai(?:\/|$)/u.test(pathname);
