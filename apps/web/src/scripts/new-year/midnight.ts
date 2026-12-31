@@ -302,7 +302,7 @@ export const startMidnight = async (signal: AbortSignal) => {
       const speed = 140 + Math.random() * 520;
       sparks.push({
         age: 0,
-        color: isDark() ? GOLD : pick(INK, GOLD),
+        color: isDark() ? GOLD : [23, 23, 23],
         drag: 3,
         home,
         life: 60,
