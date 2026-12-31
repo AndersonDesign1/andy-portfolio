@@ -2,7 +2,7 @@
 import { CLOSES_ON } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
 import { withDatabase } from "../../lib/giveaway/database";
-import { newEntryMail } from "../../lib/giveaway/emails";
+import { confirmedMail, newEntryMail } from "../../lib/giveaway/emails";
 import { confirmEntry } from "../../lib/giveaway/entries";
 import type { Confirmation } from "../../lib/giveaway/entries";
 import { ownerEmail, sendMail } from "../../lib/giveaway/send-mail";
@@ -27,6 +27,13 @@ if (token) {
 
 if (confirmation?.first) {
   const { entry } = confirmation;
+
+  try {
+    await sendMail(entry.email, confirmedMail(entry), `giveaway-confirmed/${entry.id}`);
+  } catch (error) {
+    // This page has already told them; only the copy for their inbox is missing.
+    console.error("[giveaway] their confirmation", error);
+  }
 
   try {
     await sendMail(
@@ -65,9 +72,11 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
       {
         confirmation ? (
           <>
-            <h1>You're in.</h1>
+            <h1>{confirmation.entry.route === "free" ? "You're in." : "I've got it."}</h1>
             <p>
-              I've got your entry for {confirmation.entry.business}. I'll email you after {CLOSES_ON}, so keep an eye on your inbox.
+              {confirmation.entry.route === "free"
+                ? `I've got your entry for ${confirmation.entry.business}. I'll email you after ${CLOSES_ON}, so keep an eye on your inbox.`
+                : `Thanks for telling me about ${confirmation.entry.business}. I'll read it and email you back.`}
             </p>
             <div class="actions">
               <a class="btn solid" href="/projects">See my work</a>

@@ -1,7 +1,8 @@
 ---
+import AskAi from "../../components/giveaway/ask-ai.astro";
 import Countdown from "../../components/giveaway/countdown.astro";
 import { EntryForm } from "../../components/giveaway/entry-form.tsx";
-import { CLOSES_ON } from "../../data/giveaway";
+import { CLOSES_ON, CONDITIONS } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
 import { currentPhase } from "../../lib/giveaway/phase";
 
@@ -22,11 +23,12 @@ if (currentPhase() !== "open") {
   <div class="wrap">
     <div class="head field12">
       <h1>Let's get you in.</h1>
-      <p>Six things to agree on first, then a few questions about your business.</p>
+      <p>{CONDITIONS.length} things to agree on first, then a few questions about your business.</p>
       <span class="small"><Countdown /></span>
     </div>
     <div class="pb-24">
       <EntryForm client:load />
+      <AskAi line />
     </div>
   </div>
 </BaseLayout>

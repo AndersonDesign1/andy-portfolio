@@ -51,7 +51,7 @@ const { pathname } = Astro.url;
 const focus = /^\/ai\/?$/u.test(pathname);
 
 // These pages are already forms, and on phones the pill sat over the button.
-const isForm = /^\/(?:contact|giveaway\/(?:admin|enter))(?:\/|$)/u.test(
+const isForm = /^\/(?:contact|giveaway\/(?:admin|discount|enter))(?:\/|$)/u.test(
   pathname
 );
 
@@ -195,7 +195,7 @@ const pageSwap = {
       <slot />
     </main>
     {!focus && <SiteFooter hideCta={isForm} post={og?.kind === "blog"} />}
-    {askPill && <AskPill />}
+    {askPill && <AskPill giveaway={/^\/giveaway\/?$/u.test(pathname)} />}
     {!focus && <ZoomView />}
     {/* Vercel-only beacons; skipped on the Cloudflare build (see CLOUDFLARE.md). */}
     {import.meta.env.PUBLIC_DEPLOY_TARGET !== "cloudflare" && (

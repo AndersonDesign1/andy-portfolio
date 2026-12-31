@@ -64,6 +64,9 @@ export const getDatabaseEnv = () =>
 export const getGiveawayDatabaseUrl = () =>
   z.string().min(1).parse(readEnv("GIVEAWAY_DATABASE_URL"));
 
+/** Checks the giveaway forms' spam test; absent where it hasn't been set. */
+export const getTurnstileSecret = () => readEnv("TURNSTILE_SECRET_KEY");
+
 const tutorEnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   NEON_AI_GATEWAY_BASE_URL: z.url(),

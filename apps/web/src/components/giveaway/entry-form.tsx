@@ -1,99 +1,40 @@
 "use client";
 
-import {
-  ArrowRight02Icon,
-  Loading03Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { actions, isInputError } from "astro:actions";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { ReactNode, SubmitEvent } from "react";
 
+import {
+  Choice,
+  Problem,
+  Radios,
+  TextField,
+} from "@/components/giveaway/fields";
+import { Turnstile } from "@/components/giveaway/turnstile";
 import { CONDITIONS, DOMAIN_PROMISE, OFFERS_LABEL } from "@/data/giveaway";
+import {
+  LENGTHS,
+  MAINTENANCE,
+  NO_ANSWERS,
+  QUESTIONS_ASKED,
+  problemsIn,
+} from "@/lib/giveaway/form";
+import type { Answers, Question, Route } from "@/lib/giveaway/form";
 import { cn } from "@/lib/utils";
 
 /*
  * Entering takes two steps. First every condition, each with its own tick, so
- * nobody finds out later what they agreed to. Then the questions. An entry
- * only counts once they open the link sent to their email.
+ * nobody finds out later what they agreed to. Then the questions. Asking for
+ * a discount skips straight to a shorter set of questions. Either way, it only
+ * counts once they open the link sent to their email.
  */
 
 type Step = "conditions" | "questions" | "sent";
 
-const FIELD =
-  "w-full rounded-[14px] bg-[var(--give-field)] px-4 py-3 text-[16px] leading-normal text-[var(--fg)] placeholder:text-[var(--mute)]";
-
 const PRIMARY =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--fg)] px-6 text-[15px] font-medium text-[var(--bg)] transition-[transform,opacity] duration-150 ease-[var(--ease)] active:scale-[0.97] disabled:opacity-60";
-
-const Tick = () => (
-  <span
-    aria-hidden="true"
-    className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-[8px] bg-[var(--bg)] text-[var(--bg)] shadow-[inset_0_0_0_1.5px_var(--faint)] transition-[background-color,box-shadow] duration-150 peer-checked:bg-[var(--fg)] peer-checked:shadow-none peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-[var(--fg)]"
-  >
-    <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.4} />
-  </span>
-);
-
-const TickRow = ({
-  checked,
-  children,
-  missing = false,
-  name,
-  onChange,
-  required = false,
-}: {
-  checked?: boolean;
-  children: ReactNode;
-  missing?: boolean;
-  name?: string;
-  onChange?: (checked: boolean) => void;
-  required?: boolean;
-}) => (
-  <label
-    className={cn(
-      "relative flex cursor-pointer items-start gap-4 rounded-[16px] bg-[var(--give-field)] p-4 text-[16px] leading-[1.5] text-[var(--fg)]",
-      missing && "shadow-[inset_0_0_0_1.5px_var(--fg)]"
-    )}
-  >
-    <input
-      aria-invalid={missing || undefined}
-      checked={checked}
-      className="peer sr-only"
-      name={name}
-      onChange={(event) => onChange?.(event.target.checked)}
-      required={required}
-      type="checkbox"
-    />
-    <Tick />
-    <span>{children}</span>
-  </label>
-);
-
-const Question = ({
-  children,
-  hint,
-  id,
-  label,
-}: {
-  children: ReactNode;
-  hint?: string;
-  id: string;
-  label: string;
-}) => (
-  <div className="grid gap-2">
-    <label className="text-[15px] font-medium text-[var(--fg)]" htmlFor={id}>
-      {label}
-    </label>
-    {hint && (
-      <p className="text-[14px] text-[var(--mute)]" id={`${id}-hint`}>
-        {hint}
-      </p>
-    )}
-    {children}
-  </div>
-);
+  "give-send inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--fg)] px-6 text-[15px] font-medium text-[var(--bg)]";
 
 const Heading = ({ children }: { children: ReactNode }) => {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -117,16 +58,13 @@ const Heading = ({ children }: { children: ReactNode }) => {
 
 const Conditions = ({ onAgree }: { onAgree: () => void }) => {
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
-  const [tried, setTried] = useState(false);
-  const missing = CONDITIONS.length - ticked.size;
+  const ready = ticked.size === CONDITIONS.length;
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (missing === 0) {
+    if (ready) {
       onAgree();
-    } else {
-      setTried(true);
     }
   };
 
@@ -147,229 +85,317 @@ const Conditions = ({ onAgree }: { onAgree: () => void }) => {
     <form className="grid gap-6" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-2">
         <h2 className="text-[24px] leading-tight">First, be honest with me.</h2>
-        <p className="text-[16px] text-[var(--fg-2)]">
-          Tick what&apos;s true for you. You need all {CONDITIONS.length} to go
-          on.
+        <p className="text-[16px] text-[var(--fg-2)]" id="give-all">
+          Tick all {CONDITIONS.length} to continue. If one isn&apos;t true for
+          you, please don&apos;t enter.
         </p>
       </div>
       <div className="grid gap-2">
         {CONDITIONS.map(({ agree }) => (
-          <TickRow
+          <Choice
             checked={ticked.has(agree)}
             key={agree}
-            missing={tried && !ticked.has(agree)}
             onChange={(checked) => toggle(agree, checked)}
           >
             {agree}
-          </TickRow>
+          </Choice>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <button className={PRIMARY} type="submit">
-          Continue
-          <HugeiconsIcon icon={ArrowRight02Icon} size={18} />
-        </button>
-        <output className="text-[14.5px] text-[var(--fg-2)]">
-          {tried && missing > 0
-            ? `${missing} left. If one isn't true for you, please don't enter.`
-            : ""}
-        </output>
-      </div>
+      {/* Still reachable by keyboard, so a screen reader can say why it waits. */}
+      <button
+        aria-describedby={ready ? undefined : "give-all"}
+        aria-disabled={!ready}
+        className={cn(PRIMARY, "w-max")}
+        type="submit"
+      >
+        Continue
+        <HugeiconsIcon
+          className="give-send-arrow"
+          icon={ArrowRight02Icon}
+          size={18}
+        />
+      </button>
     </form>
   );
 };
 
-const DomainQuestion = () => {
-  const [plan, setPlan] = useState<"buy" | "have" | null>(null);
+const WORDS = {
+  discount: {
+    about: {
+      hint: "What it does, who it's for, and how far along you are.",
+      label: "What are you building?",
+    },
+    business: { label: "What's it called?" },
+    goal: {
+      hint: "A website, an app, a redesign. Tell me what you have in mind.",
+      label: "What do you need from me?",
+    },
+    heading: "Tell me what you're working on.",
+    presence: {
+      hint: "A link to the website, the app or the page people know you by.",
+      label: "Where can I see it?",
+    },
+    send: "Send it to me",
+  },
+  free: {
+    about: {
+      hint: "What you sell, who buys it, and how long you've been at it.",
+      label: "What do you do?",
+    },
+    business: { label: "What's the business called?" },
+    goal: {
+      hint: "This is where you convince me. Tell me what it would change for you.",
+      label: "Why do you need a website?",
+    },
+    heading: "Now tell me about your business.",
+    presence: {
+      hint: "The website you have now, Instagram, Google Maps, a WhatsApp catalogue, or just the address.",
+      label: "Where can I find the business right now?",
+    },
+    send: "Send my entry",
+  },
+} as const;
 
-  return (
-    <fieldset className="grid gap-2">
-      <legend className="mb-2 text-[15px] font-medium text-[var(--fg)]">
-        Do you have a domain?
-      </legend>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {(
-          [
-            ["have", "Yes, I have one"],
-            ["buy", "Not yet"],
-          ] as const
-        ).map(([value, label]) => (
-          <label
-            className="relative flex cursor-pointer items-center gap-3 rounded-[14px] bg-[var(--give-field)] px-4 py-3 text-[16px] has-checked:bg-[var(--fg)] has-checked:text-[var(--bg)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-[var(--fg)]"
-            key={value}
-          >
-            <input
-              className="sr-only"
-              name="domainPlan"
-              onChange={() => setPlan(value)}
-              required
-              type="radio"
-              value={value}
-            />
-            {label}
-          </label>
-        ))}
-      </div>
-      {plan === "have" && (
-        <input
-          aria-label="Your domain"
-          autoCapitalize="none"
-          className={FIELD}
-          maxLength={120}
-          name="domain"
-          placeholder="yourbusiness.com"
-          required
-          type="text"
-        />
-      )}
-      {plan === "buy" && (
-        <div className="grid gap-2">
-          <p className="py-2 text-[15px] text-[var(--fg-2)]">
-            That&apos;s okay, you can buy one. I&apos;ll check that you have it
-            before I start building.
-          </p>
-          <TickRow name="gettingDomain" required>
-            {DOMAIN_PROMISE}
-          </TickRow>
-          <input
-            aria-label="The domain you want, if you know it"
-            autoCapitalize="none"
-            className={FIELD}
-            maxLength={120}
-            name="domain"
-            placeholder="The one you want, if you know it"
-            type="text"
-          />
-        </div>
-      )}
-    </fieldset>
-  );
-};
+const FAILED = "That didn't go through. Check your connection and try again.";
 
-const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
+const goTo = (question: Question) =>
+  document.querySelector<HTMLElement>(`#${question}`)?.focus();
+
+const Questions = ({
+  onSent,
+  route,
+}: {
+  onSent: (email: string) => void;
+  route: Route;
+}) => {
+  const words = WORDS[route];
+  const free = route === "free";
+  const [answers, setAnswers] = useState<Answers>(NO_ANSWERS);
+  const [offers, setOffers] = useState(false);
+  const [visited, setVisited] = useState<ReadonlySet<Question>>(new Set());
+  const [tried, setTried] = useState(false);
+
+  /** What the server said about an answer, until that answer changes. */
+  const [refused, setRefused] = useState<Partial<Record<Question, string>>>({});
   const [error, setError] = useState("");
+  /** The spam check's token, which works once. */
+  const check = useRef("");
+  const [checkRound, setCheckRound] = useState(0);
   const [pending, startTransition] = useTransition();
+  const trap = useRef<HTMLInputElement>(null);
+  const problems = problemsIn(route, answers);
+
+  const problemWith = (question: Question) =>
+    refused[question] ??
+    (tried || visited.has(question)
+      ? problems.find((problem) => problem.question === question)?.message
+      : undefined);
+
+  const answer = <Q extends Question>(question: Q, value: Answers[Q]) => {
+    setAnswers((current) => ({ ...current, [question]: value }));
+    setRefused((current) => ({ ...current, [question]: undefined }));
+  };
+
+  const field = (question: Exclude<Question, "gettingDomain">) => ({
+    id: question,
+    onBlur: () => {
+      // Tabbing past an empty field isn't a mistake yet.
+      if (answers[question].trim()) {
+        setVisited((current) => new Set(current).add(question));
+      }
+    },
+    onChange: (value: string) => answer(question, value),
+    problem: problemWith(question),
+    value: answers[question],
+  });
+
+  const send = async () => {
+    const payload = new FormData();
+
+    for (const [question, value] of Object.entries(answers)) {
+      if (value === true) {
+        payload.set(question, "on");
+      } else if (value) {
+        payload.set(question, value);
+      }
+    }
+
+    if (offers) {
+      payload.set("offers", "on");
+    }
+
+    payload.set("agreed", String(free ? CONDITIONS.length : 0));
+    payload.set("check", check.current);
+    payload.set("projectMilestone", trap.current?.value ?? "");
+    payload.set("route", route);
+    const result = await actions.giveaway.enter(payload);
+
+    if (!result.error) {
+      onSent(result.data.email);
+
+      return;
+    }
+
+    // The spam check's token is spent, so get another for the next try.
+    check.current = "";
+    setCheckRound((round) => round + 1);
+
+    if (!isInputError(result.error)) {
+      setError(result.error.message);
+
+      return;
+    }
+
+    const { fields } = result.error;
+
+    const wrong = QUESTIONS_ASKED.flatMap((question) => {
+      const [message] = fields[question] ?? [];
+
+      return message ? [[question, message] as const] : [];
+    });
+
+    setRefused(Object.fromEntries(wrong));
+    const [first] = wrong;
+
+    if (first) {
+      goTo(first[0]);
+    } else {
+      setError(FAILED);
+    }
+  };
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const payload = new FormData(event.currentTarget);
-    payload.set("agreed", String(CONDITIONS.length));
+    setTried(true);
     setError("");
+    const [first] = problems;
+
+    if (first) {
+      goTo(first.question);
+
+      return;
+    }
+
+    if (!check.current) {
+      setError("Wait for the spam check to finish, then send it again.");
+
+      return;
+    }
 
     startTransition(async () => {
       try {
-        const result = await actions.giveaway.enter(payload);
-
-        if (result.error) {
-          // Astro joins every problem into one message; the first is enough.
-          const [problem] = isInputError(result.error)
-            ? Object.values(result.error.fields).flat()
-            : [result.error.message];
-
-          setError(problem ?? "That didn't go through. Please try again.");
-
-          return;
-        }
-
-        onSent(result.data.email);
+        await send();
       } catch {
-        setError(
-          "That didn't go through. Check your connection and try again."
-        );
+        check.current = "";
+        setCheckRound((round) => round + 1);
+        setError(FAILED);
       }
     });
   };
 
+  const count = tried ? problems.length : 0;
+  const promise = problemWith("gettingDomain");
+
   return (
-    <form className="grid gap-7" onSubmit={handleSubmit}>
-      <Heading>Now tell me about your business.</Heading>
-      <div className="grid gap-7 sm:grid-cols-2 sm:gap-4">
-        <Question id="name" label="What's your name?">
-          <input
-            autoComplete="name"
-            className={FIELD}
-            id="name"
-            maxLength={100}
-            minLength={2}
-            name="name"
-            required
-          />
-        </Question>
-        <Question id="email" label="An email you actually check">
-          <input
-            autoComplete="email"
-            className={FIELD}
-            id="email"
-            maxLength={254}
-            name="email"
-            required
-            type="email"
-          />
-        </Question>
-      </div>
-      <Question id="business" label="What's the business called?">
-        <input
-          autoComplete="organization"
-          className={FIELD}
-          id="business"
-          maxLength={120}
-          minLength={2}
-          name="business"
-          required
-        />
-      </Question>
-      <Question
-        hint="Instagram, Google Maps, a WhatsApp catalogue, or just the address."
-        id="presence"
-        label="Where can I find the business right now?"
-      >
-        <input
-          aria-describedby="presence-hint"
-          className={FIELD}
-          id="presence"
-          maxLength={300}
-          minLength={3}
-          name="presence"
-          required
-        />
-      </Question>
-      <Question
-        hint="What you sell, who buys it, and how long you've been at it."
-        id="about"
-        label="What do you do?"
-      >
-        <textarea
-          aria-describedby="about-hint"
-          className={cn(FIELD, "min-h-32 resize-y")}
-          id="about"
-          maxLength={2000}
-          minLength={40}
-          name="about"
-          required
-        />
-      </Question>
-      <Question
-        hint="This is where you convince me. Tell me what it would change for you."
-        id="goal"
-        label="Why do you need a website?"
-      >
-        <textarea
-          aria-describedby="goal-hint"
-          className={cn(FIELD, "min-h-32 resize-y")}
-          id="goal"
-          maxLength={2000}
-          minLength={20}
-          name="goal"
-          required
-        />
-      </Question>
-      <DomainQuestion />
+    <form className="grid gap-7" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-2">
-        <p className="text-[15px] font-medium text-[var(--fg)]">
-          One more, if you want
+        <Heading>{words.heading}</Heading>
+        <p className="text-[15px] text-[var(--fg-2)]">
+          Fill in everything marked{" "}
+          <span className="text-[var(--give-bad)]">*</span>.
         </p>
-        <TickRow name="offers">{OFFERS_LABEL}</TickRow>
       </div>
+      <div className="grid gap-7 sm:grid-cols-2 sm:gap-4">
+        <TextField
+          {...field("name")}
+          autoComplete="name"
+          label="What's your name?"
+        />
+        <TextField
+          {...field("email")}
+          autoComplete="email"
+          label="An email you actually check"
+          type="email"
+        />
+      </div>
+      <TextField
+        {...field("business")}
+        {...words.business}
+        autoComplete="organization"
+      />
+      <TextField {...field("presence")} {...words.presence} required={free} />
+      <TextField {...field("about")} {...words.about} lengths={LENGTHS.about} />
+      <TextField {...field("goal")} {...words.goal} lengths={LENGTHS.goal} />
+
+      {free && (
+        <>
+          <Radios
+            hint="That's your address online, like yourshop.com."
+            id="domainPlan"
+            label="Do you have a domain?"
+            onChange={(value) => answer("domainPlan", value)}
+            options={[
+              { label: "Yes, I have one", value: "have" },
+              { label: "Not yet, but I'm getting one", value: "buy" },
+            ]}
+            problem={problemWith("domainPlan")}
+            value={answers.domainPlan}
+          >
+            {answers.domainPlan === "have" && (
+              <div className="pt-3">
+                <TextField
+                  {...field("domain")}
+                  autoCapitalize="none"
+                  label="What is it?"
+                />
+              </div>
+            )}
+            {answers.domainPlan === "buy" && (
+              <div className="grid gap-3 pt-3">
+                <p className="text-[15px] text-[var(--fg-2)]">
+                  That&apos;s okay, you can buy one. I&apos;ll check that you
+                  have it before I start building.
+                </p>
+                <Choice
+                  checked={answers.gettingDomain}
+                  describedBy={promise ? "gettingDomain-problem" : undefined}
+                  id="gettingDomain"
+                  onChange={(checked) => answer("gettingDomain", checked)}
+                  wrong={Boolean(promise)}
+                >
+                  {DOMAIN_PROMISE}
+                </Choice>
+                {promise && (
+                  <Problem id="gettingDomain-problem">{promise}</Problem>
+                )}
+                <TextField
+                  {...field("domain")}
+                  autoCapitalize="none"
+                  label="Do you know which one you want?"
+                  required={false}
+                />
+              </div>
+            )}
+          </Radios>
+          <Radios
+            hint="The first 3 months are on me. After that it isn't part of the giveaway, so we'd agree on it separately."
+            id="maintenance"
+            label="Do you want me to keep maintaining it after 3 months?"
+            onChange={(value) => answer("maintenance", value)}
+            options={MAINTENANCE}
+            problem={problemWith("maintenance")}
+            value={answers.maintenance}
+          />
+          <div className="grid gap-2">
+            <p className="text-[15px] font-medium text-[var(--fg)]">
+              One more, if you want
+            </p>
+            <Choice checked={offers} onChange={setOffers}>
+              {OFFERS_LABEL}
+            </Choice>
+          </div>
+        </>
+      )}
 
       <div
         aria-hidden="true"
@@ -379,46 +405,69 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
         <input
           autoComplete="off"
           id="project-milestone"
-          name="projectMilestone"
+          ref={trap}
           tabIndex={-1}
         />
       </div>
 
       <div className="grid justify-items-start gap-4">
+        <Turnstile
+          key={checkRound}
+          onFail={() =>
+            setError(
+              "The spam check didn't load. Reload the page, or turn off your ad blocker for it."
+            )
+          }
+          onToken={(token) => {
+            check.current = token;
+            setError("");
+          }}
+        />
         <button
           aria-busy={pending}
           className={PRIMARY}
           disabled={pending}
           type="submit"
         >
-          {pending ? "Sending" : "Send my entry"}
+          {pending ? "Sending" : words.send}
           <HugeiconsIcon
-            className={cn(pending && "animate-spin motion-reduce:animate-none")}
+            className={cn(
+              "give-send-arrow",
+              pending && "animate-spin motion-reduce:animate-none"
+            )}
             icon={pending ? Loading03Icon : ArrowRight02Icon}
             size={18}
           />
         </button>
-        {error && (
-          <p className="text-[15px] font-medium" role="alert">
-            {error}
-          </p>
-        )}
+        <div role="alert">
+          {error && <Problem id="give-error">{error}</Problem>}
+          {!error && count > 0 && (
+            <Problem id="give-error">
+              {count === 1
+                ? "One answer above still needs a look."
+                : `${count} answers above still need a look.`}
+            </Problem>
+          )}
+        </div>
         <p className="max-w-[34em] text-[14px] text-[var(--mute)]">
-          I&apos;m only using this for the giveaway. If you want it deleted,
-          just email me.
+          I&apos;m only using this{" "}
+          {free ? "for the giveaway" : "to reply to you"}. If you want it
+          deleted, just email me.
         </p>
       </div>
     </form>
   );
 };
 
-const Sent = ({ email }: { email: string }) => (
+const Sent = ({ email, route }: { email: string; route: Route }) => (
   <div className="grid gap-3">
-    <Heading>Check your email.</Heading>
+    <Heading>I&apos;ve got it. Now check your email.</Heading>
     <p className="max-w-[32em] text-[17px] [overflow-wrap:anywhere] text-[var(--fg-2)]">
       I sent a link to <b className="font-medium text-[var(--fg)]">{email}</b>.
-      Open it before the timer runs out, because that&apos;s what makes your
-      entry count.
+      Open it{" "}
+      {route === "free"
+        ? "before the timer runs out, because that's what makes your entry count."
+        : "so I know the email works, and I'll read what you sent."}
     </p>
     <p className="max-w-[32em] text-[15px] text-[var(--mute)]">
       Can&apos;t find it? Check your spam, or wait two minutes and send the form
@@ -427,8 +476,11 @@ const Sent = ({ email }: { email: string }) => (
   </div>
 );
 
-export const EntryForm = () => {
-  const [step, setStep] = useState<Step>("conditions");
+export const EntryForm = ({ route = "free" }: { route?: Route }) => {
+  const [step, setStep] = useState<Step>(
+    route === "free" ? "conditions" : "questions"
+  );
+
   const [email, setEmail] = useState("");
 
   return (
@@ -442,9 +494,10 @@ export const EntryForm = () => {
             setEmail(address);
             setStep("sent");
           }}
+          route={route}
         />
       )}
-      {step === "sent" && <Sent email={email} />}
+      {step === "sent" && <Sent email={email} route={route} />}
     </div>
   );
 };

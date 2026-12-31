@@ -1,7 +1,7 @@
 ---
 /** One entry on the dashboard: what they wrote, my decision, and its email. */
 import { actions } from "astro:actions";
-import { domainLine, resultMail } from "../../lib/giveaway/emails";
+import { domainLine, maintenanceLine, resultMail } from "../../lib/giveaway/emails";
 import type { ListedEntry } from "../../lib/giveaway/entries";
 
 interface Props {
@@ -19,21 +19,27 @@ const when = new Intl.DateTimeFormat("en-GB", {
 
 const mail = resultMail(entry);
 const sent = entry.result_sent_at;
+const free = entry.route === "free";
 const canDecide = Boolean(entry.confirmed_at) && !sent;
 
 const choices = [
   { label: "Not decided", value: "undecided" },
-  { label: "Winner", value: "winner" },
+  ...(free ? [{ label: "Winner", value: "winner" }] : []),
   { label: "Offer a discount", value: "offer" },
   { label: "Not this time", value: "declined" },
-] as const;
+];
 
 const facts = [
   { label: "Name", value: entry.name },
   { label: "Email", value: entry.email },
-  { label: "Where to find them", value: entry.presence },
-  { label: "Domain", value: domainLine(entry) },
-  { label: "Discount emails", value: entry.offers_opt_in ? "Yes, they asked" : "No" },
+  { label: "Where to find them", value: entry.presence || "They didn't say" },
+  ...(free
+    ? [
+        { label: "Domain", value: domainLine(entry) },
+        { label: "Maintenance after 3 months", value: maintenanceLine(entry) },
+        { label: "Discount emails", value: entry.offers_opt_in ? "Yes, they asked" : "No" },
+      ]
+    : []),
 ];
 ---
 
@@ -53,9 +59,9 @@ const facts = [
         </div>
       ))}
     </dl>
-    <h3>The business</h3>
+    <h3>{free ? "The business" : "What they're building"}</h3>
     <p class="adm-words">{entry.about}</p>
-    <h3>Why they need a website</h3>
+    <h3>{free ? "Why they need a website" : "What they need from you"}</h3>
     <p class="adm-words">{entry.goal}</p>
 
     {!entry.confirmed_at && <p class="adm-note">They haven't opened their confirmation link, so this doesn't count yet.</p>}

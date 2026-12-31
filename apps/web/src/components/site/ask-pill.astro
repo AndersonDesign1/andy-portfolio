@@ -8,12 +8,24 @@
  * still reaches /ai without it.
  */
 import { ArrowUp02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { QUESTIONS } from "../../data/giveaway";
+import { currentPhase } from "../../lib/giveaway/phase";
 import { ASK_SUGGESTIONS, ASK_TYPED } from "../../lib/site";
 import Icon from "./icon.astro";
+
+interface Props {
+  /** On the giveaway's page it suggests questions about the giveaway. */
+  giveaway?: boolean;
+}
+
+const { giveaway = false } = Astro.props;
+const about = giveaway && currentPhase() === "open";
+const suggestions = about ? QUESTIONS : ASK_SUGGESTIONS;
+const typed = about ? QUESTIONS : ASK_TYPED;
 ---
 
 <div class="ask-dock">
-  <div class="ask" data-ask data-ask-lines={JSON.stringify(ASK_TYPED)}>
+  <div class="ask" data-ask data-ask-lines={JSON.stringify(typed)}>
     <button aria-controls="ask-panel" aria-expanded="false" aria-label="Ask my AI" class="ask-closed" data-ask-open type="button">
       <span aria-hidden="true" class="mini-orb"></span>
       <span class="ask-label">Ask my AI</span>
@@ -31,11 +43,11 @@ import Icon from "./icon.astro";
         aria-label="Your question"
         maxlength="2000"
         name="q"
-        placeholder="Ask about my work, products, code, or AI agents…"
+        placeholder={about ? "Ask about the giveaway…" : "Ask about my work, products, code, or AI agents…"}
         rows="3"></textarea>
       <div class="ask-foot">
         <div class="sugg">
-          {ASK_SUGGESTIONS.map((suggestion) => <button type="button">{suggestion}</button>)}
+          {suggestions.map((suggestion) => <button type="button">{suggestion}</button>)}
         </div>
         <button aria-label="Ask" class="ask-send" disabled type="submit">
           <Icon icon={ArrowUp02Icon} strokeWidth={1.8} />

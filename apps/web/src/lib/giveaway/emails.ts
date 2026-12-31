@@ -1,6 +1,8 @@
-import { CLOSES_ON, CLOSES_TIME } from "@/data/giveaway";
+import { CLOSES_ON, CLOSES_TIME, CONDITIONS } from "@/data/giveaway";
 import { escapeHtml, greetingName } from "@/lib/email-text";
 import type { Entry } from "@/lib/giveaway/entries";
+import { MAINTENANCE } from "@/lib/giveaway/form";
+import type { Route } from "@/lib/giveaway/form";
 
 export interface Mail {
   html: string;
@@ -44,25 +46,54 @@ const compose = (
   };
 };
 
+/** For a subject: a header has to stay on one line. */
+const oneLine = (text: string) => text.replaceAll(/\s+/gu, " ");
+
 const hello = (name: string) => {
   const first = greetingName(name);
 
   return first ? `Hi ${first},` : "Hi,";
 };
 
-/** Repeats nothing they typed except a first name, like the contact reply. */
-export const confirmMail = (name: string, href: string) =>
-  compose(
-    "Confirm your giveaway entry",
+/**
+ * Goes out the moment someone sends the form. It repeats nothing they typed
+ * except a first name, like the contact reply, because the address isn't
+ * proven to be theirs yet.
+ */
+export const receivedMail = (route: Route, name: string, href: string) => {
+  const free = route === "free";
+
+  return compose(
+    free
+      ? "I've got your giveaway entry, one last step"
+      : "I've got your message, one last step",
     [
       hello(name),
-      "Thanks for entering the giveaway. One last thing: press the button so I know this email works, because your entry doesn't count until you do.",
-      `It closes on ${CLOSES_ON} at ${CLOSES_TIME}. After that I'll go through everything and email you, picked or not.`,
+      `${free ? "Your entry just came in, thank you" : "Your project just came in, thank you"}. Press the button so I know this email works, because ${free ? "your entry doesn't count" : "I won't see it"} until you do.`,
+      `The giveaway closes on ${CLOSES_ON} at ${CLOSES_TIME}. ${free ? "After that I'll go through everything and email you, picked or not." : "I'll read yours and reply by email."}`,
       "If this wasn't you, just ignore it.",
       "Anderson",
     ],
-    { href, label: "Confirm my entry" }
+    { href, label: free ? "Confirm my entry" : "Confirm my email" }
   );
+};
+
+/** Once they've opened the link: it's in, and here's what they agreed to. */
+export const confirmedMail = (entry: Entry) =>
+  entry.route === "free"
+    ? compose(`You're in: ${oneLine(entry.business)}`, [
+        hello(entry.name),
+        `Your entry for ${entry.business} is confirmed, so there's nothing else to do. I'll email you after ${CLOSES_ON}, picked or not.`,
+        `Here's what you agreed to, so you have it:\n${CONDITIONS.map(({ agree }) => `- ${agree}`).join("\n")}`,
+        "If something changes, just reply to this email.",
+        "Anderson",
+      ])
+    : compose(`I've got it: ${oneLine(entry.business)}`, [
+        hello(entry.name),
+        `Thanks for telling me about ${entry.business}. I'll read it properly and email you back.`,
+        "If you want to add anything, just reply to this email.",
+        "Anderson",
+      ]);
 
 export const signInMail = (href: string) =>
   compose(
@@ -83,34 +114,41 @@ export const domainLine = ({ domain, domain_plan: plan }: Entry) => {
   return domain ? `Has ${domain}` : "Has one";
 };
 
+/** What they said about maintenance after the free 3 months. */
+export const maintenanceLine = ({ maintenance }: Entry) =>
+  MAINTENANCE.find(({ value }) => value === maintenance)?.label ?? "";
+
 /** What I get once someone confirms. Replying writes to them. */
 export const newEntryMail = (entry: Entry, dashboard: string) =>
   compose(
-    // A header, not HTML: it has to stay on one line.
-    `Giveaway entry: ${entry.business.replaceAll(/\s+/gu, " ")}`,
+    `${entry.route === "free" ? "Giveaway entry" : "Discount request"}: ${oneLine(entry.business)}`,
     [
-      `${entry.name} confirmed an entry for ${entry.business}.`,
-      `Email: ${entry.email}\nFind them: ${entry.presence}\nDomain: ${domainLine(entry)}\nDiscount emails: ${entry.offers_opt_in ? "yes" : "no"}`,
-      `The business:\n${entry.about}`,
-      `Why they need a website:\n${entry.goal}`,
+      entry.route === "free"
+        ? `${entry.name} confirmed an entry for ${entry.business}.`
+        : `${entry.name} is asking for a discount for ${entry.business}.`,
+      entry.route === "free"
+        ? `Email: ${entry.email}\nFind them: ${entry.presence}\nDomain: ${domainLine(entry)}\nMaintenance after 3 months: ${maintenanceLine(entry)}\nDiscount emails: ${entry.offers_opt_in ? "yes" : "no"}`
+        : `Email: ${entry.email}${entry.presence ? `\nSee it: ${entry.presence}` : ""}`,
+      `What they do:\n${entry.about}`,
+      `What they need:\n${entry.goal}`,
     ],
     { href: dashboard, label: "Open the dashboard" }
   );
 
 const winnerMail = (entry: Entry) =>
-  compose(`You got it: a free website for ${entry.business}`, [
+  compose(`You got it: a free website for ${oneLine(entry.business)}`, [
     hello(entry.name),
     `I went through every entry, and I picked ${entry.business}. I'm building your website.`,
     entry.personal_line,
     entry.domain_plan === "have"
       ? "Reply to this email with a good time to talk this week, and we'll get started."
       : "You told me you're getting a domain, so that comes first. Once you've bought it, reply with the name and a good time to talk, and we'll get started.",
-    "Quick reminder of what we agreed: I'm covering the build, the backend and the hosting for one year. You're covering your domain, any extras like business email, and everything after that first year.",
+    "Quick reminder of what we agreed: I'm covering the build, the backend, the hosting for one year and the maintenance for the first 3 months. You're covering your domain, any extras like business email, and everything after that.",
     "Anderson",
   ]);
 
 const offerMail = (entry: Entry) =>
-  compose(`${entry.discount}% off a website for ${entry.business}`, [
+  compose(`${entry.discount}% off a website for ${oneLine(entry.business)}`, [
     hello(entry.name),
     `I didn't pick ${entry.business} for the free website this time. I'd still like to build it with you though, so here's ${entry.discount}% off.`,
     entry.personal_line,
@@ -128,6 +166,25 @@ const declinedMail = (entry: Entry) =>
     "Anderson",
   ]);
 
+/** The same two answers, for people who came asking for a discount. */
+const discountMail = (entry: Entry) =>
+  compose(`${entry.discount}% off for ${oneLine(entry.business)}`, [
+    hello(entry.name),
+    `I read about ${entry.business}, and I'd like to work on it with you. Here's ${entry.discount}% off.`,
+    entry.personal_line,
+    "If you want it, reply to this email and I'll send you a price.",
+    "Anderson",
+  ]);
+
+const passMail = (entry: Entry) =>
+  compose(`About ${oneLine(entry.business)}`, [
+    hello(entry.name),
+    `I read about ${entry.business}, and I can't take it on right now.`,
+    entry.personal_line,
+    "Thanks for telling me about it. I hope it goes well this year.",
+    "Anderson",
+  ]);
+
 /** The email an entry's decision would send, or null while it's undecided. */
 export const resultMail = (entry: Entry): Mail | null => {
   switch (entry.decision) {
@@ -136,11 +193,15 @@ export const resultMail = (entry: Entry): Mail | null => {
     }
 
     case "offer": {
-      return entry.discount ? offerMail(entry) : null;
+      if (!entry.discount) {
+        return null;
+      }
+
+      return entry.route === "free" ? offerMail(entry) : discountMail(entry);
     }
 
     case "declined": {
-      return declinedMail(entry);
+      return entry.route === "free" ? declinedMail(entry) : passMail(entry);
     }
 
     default: {

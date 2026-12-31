@@ -1,6 +1,7 @@
 ---
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Share08Icon } from "@hugeicons/core-free-icons";
 import GiveawayEnded from "../../components/giveaway-ended.astro";
+import AskAi from "../../components/giveaway/ask-ai.astro";
 import Countdown from "../../components/giveaway/countdown.astro";
 import Icon from "../../components/site/icon.astro";
 import {
@@ -8,6 +9,8 @@ import {
   CLOSES_TIME,
   CONDITIONS,
   I_COVER,
+  OTHER_WAYS,
+  STEPS,
   YOU_COVER,
 } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
@@ -17,40 +20,6 @@ import { currentPhase } from "../../lib/giveaway/phase";
 export const prerender = false;
 
 const phase = currentPhase();
-
-const built = [
-  {
-    alt: "The Tare Gems homepage, The Hidden Gems of Anime Fashion",
-    height: 960,
-    href: "/case-studies/tare-gems",
-    line: "Tare Gems sold anime fashion through WhatsApp. Now the store takes orders on its own.",
-    src: "/tare-gems.webp",
-    width: 1920,
-  },
-  {
-    alt: "The Grandheat Garden homepage, dark with gold buttons",
-    height: 750,
-    href: "https://www.thegrandheat.com/",
-    line: "Grandheat Garden is a restaurant and hotel in Abuja. People can book from the site.",
-    src: "/grandheat.webp",
-    width: 1200,
-  },
-];
-
-const steps = [
-  {
-    line: "Fill in the form, then open the link I send to your email. If you don't open it, your entry doesn't count.",
-    title: "You enter",
-  },
-  {
-    line: "There's no fixed number of winners. If what you need is simple enough, I'll take on as many as I can.",
-    title: "I go through them",
-  },
-  {
-    line: "Picked or not, you'll hear from me. If it's a no, I might still have a discount for you, if you ticked that box on the form.",
-    title: "I email you",
-  },
-];
 ---
 
 {
@@ -83,7 +52,7 @@ const steps = [
         <section aria-labelledby="give-terms" class="give-terms">
           <div class="wrap">
             <div class="give-lead">
-              <h2 id="give-terms">Six things before you enter.</h2>
+              <h2 id="give-terms">{CONDITIONS.length} things to know before you enter.</h2>
               <p>You'll tick each one on the form, so please read them properly. If one of them isn't true for you, please don't enter.</p>
             </div>
             <ol>
@@ -115,24 +84,48 @@ const steps = [
           </div>
         </section>
 
-        <section aria-labelledby="give-built" class="wrap give-built">
-          <h2 id="give-built">Two I've built before.</h2>
-          <ul>
-            {built.map(({ alt, height, href, line, src, width }) => (
-              <li>
-                <a href={href}>
-                  <span class="give-shot"><img alt={alt} height={height} loading="lazy" src={src} width={width}></span>
-                  <p>{line}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="give-ways" class="wrap give-ways">
+          <h2 id="give-ways">Other ways in.</h2>
+          <div>
+            <div class="give-way-main">
+              <h3>{OTHER_WAYS.discount.title}</h3>
+              <p>{OTHER_WAYS.discount.line}</p>
+              <a class="btn solid give-open" href="/giveaway/discount">
+                Ask for a discount <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+              </a>
+            </div>
+            <div class="give-way">
+              <h3>{OTHER_WAYS.redesign.title}</h3>
+              <p>{OTHER_WAYS.redesign.line}</p>
+            </div>
+            <div class="give-way">
+              <h3>{OTHER_WAYS.share.title}</h3>
+              <p>{OTHER_WAYS.share.line}</p>
+              <button class="btn soft" data-give-share type="button">
+                <Icon icon={Share08Icon} size={17} />
+                <span aria-live="polite" data-give-share-label>Share this</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="give-me" class="wrap give-me">
+          <h2 id="give-me">Who's building it?</h2>
+          <div>
+            <p>
+              I'm Anderson, a developer in Nigeria. Since 2020 I've built stores and
+              websites for businesses in energy, finance, property and retail.
+            </p>
+            <a class="btn soft" href="/projects">
+              See everything I've worked on <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+            </a>
+          </div>
         </section>
 
         <section aria-labelledby="give-next" class="wrap give-next">
           <h2 id="give-next">So how does it work?</h2>
           <ol>
-            {steps.map(({ line, title }) => (
+            {STEPS.map(({ line, title }) => (
               <li>
                 <h3>{title}</h3>
                 <p>{line}</p>
@@ -145,6 +138,7 @@ const steps = [
             </a>
             <span class="small"><Countdown /></span>
           </div>
+          <AskAi />
         </section>
       </div>
     </BaseLayout>
@@ -166,3 +160,7 @@ const steps = [
     </BaseLayout>
   )
 }
+
+<script>
+  import "../../scripts/giveaway/share.ts";
+</script>

@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ANDERSON_FACTS } from "@/lib/ai-knowledge";
 import { getTutorEnv } from "@/lib/env";
+import { giveawayFacts } from "@/lib/giveaway/facts";
 import { MAX_MESSAGE_CHARS } from "@/lib/message-limit";
 import { plain, readCapped } from "@/lib/read-capped";
 import { SITE_COURSE } from "@/lib/tutor-course";
@@ -14,8 +15,11 @@ import { getTutorStore } from "@/lib/tutor-store";
 
 export const prerender = false;
 
-/** Andy's AI, with everything the site says about Anderson. */
-const COURSE = { ...SITE_COURSE, about: ANDERSON_FACTS };
+/** Andy's AI, with everything the site says about Anderson right now. */
+const siteCourse = () => ({
+  ...SITE_COURSE,
+  about: [ANDERSON_FACTS, giveawayFacts()].filter(Boolean).join("\n\n"),
+});
 
 /** The page sends its last 20 messages. */
 const MAX_HISTORY_MESSAGES = 20;
@@ -134,7 +138,7 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
       tutorTextResponse(
         {
           budget,
-          course: COURSE,
+          course: siteCourse(),
           messages,
           signal: request.signal,
         },

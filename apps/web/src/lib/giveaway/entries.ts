@@ -2,6 +2,8 @@ import type { Client } from "pg";
 import { z } from "zod";
 
 import { EDITION } from "@/data/giveaway";
+import { ROUTES } from "@/lib/giveaway/form";
+import type { Route } from "@/lib/giveaway/form";
 import { hashToken, newToken } from "@/lib/giveaway/tokens";
 
 export const DECISIONS = ["undecided", "winner", "offer", "declined"] as const;
@@ -13,12 +15,14 @@ export interface NewEntry {
   agreedTerms: string[];
   business: string;
   domain: string | null;
-  domainPlan: "buy" | "have";
+  domainPlan: "buy" | "have" | null;
   email: string;
   goal: string;
+  maintenance: "no" | "unsure" | "yes" | null;
   name: string;
   offersOptIn: boolean;
   presence: string;
+  route: Route;
   visitor: string;
 }
 
@@ -71,19 +75,19 @@ export const saveEntry = async (client: Client, entry: NewEntry) => {
     `INSERT INTO giveaway_entries AS e (
        edition, email, email_key, name, business, business_key, presence,
        about, goal, domain_plan, domain, agreed_terms, offers_opt_in, visitor,
-       confirm_token_hash, confirm_sent_at, confirm_sends
+       confirm_token_hash, route, maintenance, confirm_sent_at, confirm_sends
      ) VALUES (
        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
-       $15, now(), 1
+       $15, $16, $17, now(), 1
      )
-     ON CONFLICT (edition, email_key) DO UPDATE SET
+     ON CONFLICT (edition, route, email_key) DO UPDATE SET
        email = EXCLUDED.email, name = EXCLUDED.name,
        business = EXCLUDED.business, business_key = EXCLUDED.business_key,
        presence = EXCLUDED.presence, about = EXCLUDED.about,
        goal = EXCLUDED.goal, domain_plan = EXCLUDED.domain_plan,
        domain = EXCLUDED.domain, agreed_terms = EXCLUDED.agreed_terms,
        agreed_at = now(), offers_opt_in = EXCLUDED.offers_opt_in,
-       visitor = EXCLUDED.visitor,
+       visitor = EXCLUDED.visitor, maintenance = EXCLUDED.maintenance,
        confirm_token_hash = EXCLUDED.confirm_token_hash,
        confirm_sent_at = now(), confirm_sends = e.confirm_sends + 1,
        updated_at = now()
@@ -106,6 +110,8 @@ export const saveEntry = async (client: Client, entry: NewEntry) => {
       entry.offersOptIn,
       entry.visitor,
       hash,
+      entry.route,
+      entry.maintenance,
     ]
   );
 
@@ -130,15 +136,17 @@ const entryRow = z.object({
   decision: z.enum(DECISIONS),
   discount: z.number().nullable(),
   domain: z.string().nullable(),
-  domain_plan: z.enum(["have", "buy"]),
+  domain_plan: z.enum(["have", "buy"]).nullable(),
   email: z.string(),
   goal: z.string(),
   id: z.string(),
+  maintenance: z.enum(["yes", "no", "unsure"]).nullable(),
   name: z.string(),
   offers_opt_in: z.boolean(),
   personal_line: z.string(),
   presence: z.string(),
   result_sent_at: z.date().nullable(),
+  route: z.enum(ROUTES),
 });
 
 export type Entry = z.infer<typeof entryRow>;
@@ -188,7 +196,7 @@ export const confirmEntry = async (
 export const listEntries = async (client: Client): Promise<ListedEntry[]> => {
   const { rows } = await client.query(
     `SELECT ${ENTRY_COLUMNS},
-       count(*) OVER (PARTITION BY business_key) > 1 AS same_business
+       count(*) OVER (PARTITION BY route, business_key) > 1 AS same_business
      FROM giveaway_entries WHERE edition = $1
      ORDER BY created_at DESC`,
     [EDITION]
@@ -216,7 +224,8 @@ export const decideEntry = async (
     `UPDATE giveaway_entries
      SET decision = $2, discount = $3, personal_line = $4, updated_at = now()
      WHERE id = $1 AND confirmed_at IS NOT NULL AND result_sent_at IS NULL
-       AND ($2 <> 'offer' OR offers_opt_in)`,
+       AND ($2 <> 'offer' OR offers_opt_in)
+       AND ($2 <> 'winner' OR route = 'free')`,
     [id, decision, discount, personalLine]
   );
 

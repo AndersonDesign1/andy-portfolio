@@ -14,7 +14,14 @@ const lists = [
   {
     label: "To read",
     path: undefined,
-    takes: (entry: ListedEntry) => entry.confirmed_at !== null && entry.decision === "undecided",
+    takes: (entry: ListedEntry) =>
+      entry.route === "free" && entry.confirmed_at !== null && entry.decision === "undecided",
+  },
+  {
+    label: "Bigger projects",
+    path: "projects",
+    takes: (entry: ListedEntry) =>
+      entry.route === "discount" && entry.confirmed_at !== null && entry.decision === "undecided",
   },
   {
     label: "Winners",
@@ -22,7 +29,7 @@ const lists = [
     takes: (entry: ListedEntry) => entry.decision === "winner",
   },
   {
-    label: "Discounts",
+    label: "Discounts offered",
     path: "discounts",
     takes: (entry: ListedEntry) => entry.decision === "offer",
   },

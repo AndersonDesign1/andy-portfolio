@@ -13,8 +13,12 @@ CREATE TABLE IF NOT EXISTS giveaway_entries (
   presence text NOT NULL,
   about text NOT NULL,
   goal text NOT NULL,
-  domain_plan text NOT NULL CHECK (domain_plan IN ('have', 'buy')),
+  -- 'free' is the giveaway; 'discount' asks for a price on a bigger project.
+  route text NOT NULL DEFAULT 'free' CHECK (route IN ('free', 'discount')),
+  -- Only the free route asks about a domain and about later maintenance.
+  domain_plan text CHECK (domain_plan IN ('have', 'buy')),
   domain text,
+  maintenance text CHECK (maintenance IN ('yes', 'no', 'unsure')),
   -- The conditions they ticked, word for word, and when.
   agreed_terms text[] NOT NULL,
   agreed_at timestamptz NOT NULL DEFAULT now(),
@@ -31,8 +35,20 @@ CREATE TABLE IF NOT EXISTS giveaway_entries (
   result_sent_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (edition, email_key)
+  UNIQUE (edition, route, email_key)
 );
+
+-- Brings a table made before the discount route up to date.
+ALTER TABLE giveaway_entries
+  ADD COLUMN IF NOT EXISTS route text NOT NULL DEFAULT 'free'
+    CHECK (route IN ('free', 'discount')),
+  ADD COLUMN IF NOT EXISTS maintenance text
+    CHECK (maintenance IN ('yes', 'no', 'unsure')),
+  ALTER COLUMN domain_plan DROP NOT NULL,
+  DROP CONSTRAINT IF EXISTS giveaway_entries_edition_email_key_key;
+
+CREATE UNIQUE INDEX IF NOT EXISTS giveaway_entries_edition_route_email_key_key
+  ON giveaway_entries (edition, route, email_key);
 
 CREATE INDEX IF NOT EXISTS giveaway_entries_visitor
   ON giveaway_entries (visitor, updated_at);

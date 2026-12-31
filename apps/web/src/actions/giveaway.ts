@@ -6,7 +6,7 @@ import { CONDITIONS } from "@/data/giveaway";
 import { getResendEnv } from "@/lib/env";
 import { createSignInToken, isSignedIn, signOut } from "@/lib/giveaway/admin";
 import { withDatabase } from "@/lib/giveaway/database";
-import { confirmMail, resultMail, signInMail } from "@/lib/giveaway/emails";
+import { receivedMail, resultMail, signInMail } from "@/lib/giveaway/emails";
 import {
   DECISIONS,
   claimResult,
@@ -16,9 +16,15 @@ import {
   saveEntry,
   tooManyEntries,
 } from "@/lib/giveaway/entries";
+import { ROUTES, problemsIn } from "@/lib/giveaway/form";
 import { currentPhase } from "@/lib/giveaway/phase";
 import { ownerEmail, sendMail } from "@/lib/giveaway/send-mail";
 import { visitorKey } from "@/lib/giveaway/tokens";
+import { passedCheck } from "@/lib/giveaway/turnstile";
+
+const planSchema = z.enum(["buy", "have"]);
+
+const maintenanceSchema = z.enum(["no", "unsure", "yes"]);
 
 const TROUBLE = "That didn't go through. Please try again in a minute.";
 
@@ -63,8 +69,8 @@ const asOwner = <T>(
     })
   );
 
-const text = (min: number, max: number, message: string) =>
-  z.string().trim().min(min, message).max(max, "That's a little too long.");
+/** A question left out reads as an empty answer, which problemsIn() catches. */
+const answer = z.string().default("");
 
 const enter = defineAction({
   accept: "form",
@@ -75,8 +81,15 @@ const enter = defineAction({
       throw new ActionError({ code: "BAD_REQUEST", message: TROUBLE });
     }
 
-    return guarded("entry", () =>
-      withDatabase(async (client) => {
+    return guarded("entry", async () => {
+      if (!(await passedCheck(input.check, context.clientAddress))) {
+        throw new ActionError({
+          code: "FORBIDDEN",
+          message: "The spam check didn't pass. Please send it again.",
+        });
+      }
+
+      return withDatabase(async (client) => {
         const { RESEND_API_KEY } = getResendEnv();
         const visitor = visitorKey(context.clientAddress, RESEND_API_KEY);
 
@@ -87,17 +100,24 @@ const enter = defineAction({
           });
         }
 
+        const free = input.route === "free";
+
         const token = await saveEntry(client, {
           about: input.about,
-          agreedTerms: CONDITIONS.map((condition) => condition.agree),
+          agreedTerms: free
+            ? CONDITIONS.map((condition) => condition.agree)
+            : [],
           business: input.business,
-          domain: input.domain || null,
-          domainPlan: input.domainPlan,
+          domain: free ? input.domain || null : null,
+          domainPlan: free ? planSchema.parse(input.domainPlan) : null,
           email: input.email,
           goal: input.goal,
+          maintenance: free ? maintenanceSchema.parse(input.maintenance) : null,
           name: input.name,
-          offersOptIn: input.offers,
+          // Asking for a discount is asking to be emailed about one.
+          offersOptIn: free ? input.offers : true,
           presence: input.presence,
+          route: input.route,
           visitor,
         });
 
@@ -110,7 +130,7 @@ const enter = defineAction({
           try {
             await sendMail(
               input.email,
-              confirmMail(input.name, link.href),
+              receivedMail(input.route, input.name, link.href),
               `giveaway-confirm/${token.slice(0, 24)}`
             );
           } catch (error) {
@@ -120,37 +140,60 @@ const enter = defineAction({
         }
 
         return { email: input.email };
-      })
-    );
+      });
+    });
   },
   input: z
     .object({
-      about: text(40, 2000, "Tell me a bit more about what you do."),
-      agreed: z.coerce.number().refine((count) => count === CONDITIONS.length, {
-        message: "Agree to every condition first.",
-      }),
-      business: text(2, 120, "What's the business called?"),
-      domain: z.string().trim().max(120).optional(),
-      domainPlan: z.enum(["have", "buy"], {
-        message: "Tell me about your domain.",
-      }),
-      email: z.email("Check your email address.").max(254),
-      /** Without a domain yet, they have to say they're getting one. */
+      about: answer,
+      /** How many conditions they ticked; only the giveaway has any. */
+      agreed: z.coerce.number().default(0),
+      business: answer,
+      /** Turnstile's token. */
+      check: answer,
+      domain: answer,
+      domainPlan: answer,
+      email: answer,
       gettingDomain: z.boolean().default(false),
-      goal: text(20, 2000, "Tell me why you need a website."),
-      name: text(2, 100, "What's your name?"),
+      goal: answer,
+      maintenance: answer,
+      name: answer,
       offers: z.boolean().default(false),
-      presence: text(3, 300, "Where can I find the business right now?"),
+      presence: answer,
       /** The honeypot: people never see it, and bots fill it in. */
       projectMilestone: z.string().optional(),
+      route: z.enum(ROUTES),
     })
-    .refine((entry) => entry.domainPlan === "buy" || Boolean(entry.domain), {
-      message: "What's your domain?",
-      path: ["domain"],
-    })
-    .refine((entry) => entry.domainPlan === "have" || entry.gettingDomain, {
-      message: "Tick the box to say you're getting a domain.",
-      path: ["gettingDomain"],
+    .transform((entry) => ({
+      ...entry,
+      about: entry.about.trim(),
+      business: entry.business.trim(),
+      domain: entry.domain.trim(),
+      email: entry.email.trim(),
+      goal: entry.goal.trim(),
+      name: entry.name.trim(),
+      presence: entry.presence.trim(),
+    }))
+    .superRefine((entry, context) => {
+      for (const { message, question } of problemsIn(entry.route, entry)) {
+        context.addIssue({ code: "custom", message, path: [question] });
+      }
+
+      if (!z.email().safeParse(entry.email).success) {
+        context.addIssue({
+          code: "custom",
+          message: "That doesn't look like an email address.",
+          path: ["email"],
+        });
+      }
+
+      if (entry.route === "free" && entry.agreed !== CONDITIONS.length) {
+        context.addIssue({
+          code: "custom",
+          message: "Agree to every condition first.",
+          path: ["agreed"],
+        });
+      }
     }),
 });
 

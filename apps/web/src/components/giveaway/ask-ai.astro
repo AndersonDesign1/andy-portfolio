@@ -1,0 +1,30 @@
+---
+/** Sends people with a question to the site's AI, which knows the giveaway. */
+import { QUESTIONS } from "../../data/giveaway";
+
+interface Props {
+  /** Next to a form: one line, opened in a new tab so nothing typed is lost. */
+  line?: boolean;
+}
+
+const { line = false } = Astro.props;
+const ask = (question: string) => `/ai?q=${encodeURIComponent(question)}`;
+---
+
+{
+  line ? (
+    <p class="give-ask-line">
+      Got a question first? <a href="/ai" rel="noopener" target="_blank">Ask my AI</a>, it knows how the giveaway works.
+    </p>
+  ) : (
+    <div class="give-ask">
+      <h3>Still have a question?</h3>
+      <p>Ask my AI. It knows how the giveaway works.</p>
+      <ul>
+        {QUESTIONS.map((question) => (
+          <li><a href={ask(question)}>{question}</a></li>
+        ))}
+      </ul>
+    </div>
+  )
+}

@@ -1096,6 +1096,12 @@
   /* Fields sit on raised panels, where --surface is too faint in the dark. */
   .site {
     --give-field: color-mix(in oklab, var(--fg) 9%, transparent);
+    --give-edge: color-mix(in oklab, var(--fg) 45%, transparent);
+    --give-bad: #c2321a;
+  }
+  .dark .site,
+  .dark.site {
+    --give-bad: #ff8a66;
   }
   .give-strip {
     display: flex;
@@ -1203,7 +1209,7 @@
     display: grid;
     gap: 16px;
   }
-  .give :is(.give-lead, .give-next, .give-built) > h2 {
+  .give :is(.give-lead, .give-next, .give-ways, .give-me) > h2 {
     font-size: clamp(32px, 5vw, 52px);
     line-height: 1.06;
     letter-spacing: -0.045em;
@@ -1276,42 +1282,128 @@
     text-wrap: balance;
   }
 
-  .give-built ul {
+  .give-ways {
+    padding-block: 24px 88px;
+  }
+  .give-ways > div {
+    display: grid;
+    gap: 56px;
+    margin-top: 40px;
+  }
+  .give-ways :is(.btn) {
+    margin-top: 24px;
+  }
+  .give-way-main h3 {
+    font-size: clamp(25px, 3.2vw, 34px);
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+  }
+  .give-way h3 {
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+  .give-ways p {
+    margin-top: 12px;
+    max-width: 30em;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  .give-way p {
+    margin-top: 6px;
+  }
+
+  .give-me {
+    display: grid;
+    gap: 24px;
+  }
+  .give-me p {
+    max-width: 24em;
+    margin-bottom: 28px;
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 520;
+    line-height: 1.32;
+    letter-spacing: -0.028em;
+    text-wrap: pretty;
+  }
+
+  .give-ask {
+    margin-top: 88px;
+  }
+  .give-ask > p {
+    margin-top: 6px;
+    font-size: 17px;
+    color: var(--fg-2);
+  }
+  .give-ask ul {
     list-style: none;
-    margin: 32px 0 0;
+    margin: 20px 0 0;
     padding: 0;
-    display: grid;
-    gap: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  .give-built a {
-    display: grid;
-    gap: 16px;
-  }
-  .give-shot {
+  .give-ask a {
     display: block;
-    overflow: hidden;
-    border-radius: 16px;
-    box-shadow: 0 0 0 1px var(--hatch);
-    transition: transform 420ms var(--ease);
+    padding: 11px 18px;
+    border-radius: 22px;
+    background: var(--surface);
+    font-size: 15.5px;
+    line-height: 1.4;
+    transition: background-color 150ms var(--ease);
   }
-  .give-shot img {
-    /* A little over, so a screenshot's own scrollbar falls outside. */
-    width: 102%;
-    max-width: none;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: top;
+  .give-ask-line {
+    max-width: 720px;
+    margin-top: 20px;
+    padding-inline: 4px;
+    font-size: 15.5px;
+    color: var(--fg-2);
+  }
+  .give-ask-line a {
+    color: var(--fg);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--faint);
+    text-underline-offset: 3px;
+  }
+
+  /* The forms' choices and buttons (components/giveaway). */
+  .give-choice {
+    background: var(--give-field);
+    transition: background-color 150ms var(--ease);
+  }
+  .give-send {
+    transition:
+      transform 150ms var(--ease),
+      background-color 150ms var(--ease),
+      opacity 200ms var(--ease);
+  }
+  .give-send-arrow {
+    transition: transform 200ms var(--ease);
+  }
+  .give-send:active {
+    transform: scale(0.97);
+  }
+  .give-send:is(:disabled, [aria-disabled="true"]) {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
   }
   @media (hover: hover) {
-    .give-built a:hover .give-shot {
-      transform: translateY(-6px);
+    .give-ask a:hover,
+    .give-choice:hover {
+      background: color-mix(in oklab, var(--fg) 14%, transparent);
     }
-  }
-  .give-built p {
-    max-width: 27em;
-    font-size: 17px;
-    line-height: 1.5;
-    color: var(--fg-2);
+    .give-ask-line a:hover {
+      text-decoration-color: currentColor;
+    }
+    .give-send:not(:disabled, [aria-disabled="true"]):hover {
+      background: color-mix(in oklab, var(--fg) 82%, var(--bg));
+    }
+    .give-send:not(:disabled, [aria-disabled="true"]):hover .give-send-arrow {
+      transform: translateX(3px);
+    }
   }
 
   .give-next {
@@ -1397,13 +1489,24 @@
     .give-split > :last-child h2 {
       padding-left: 112px;
     }
-    .give-built ul {
-      grid-template-columns: 7fr 5fr;
-      gap: 24px;
-      margin-top: 48px;
+    .give-ways {
+      padding-block: 0 128px;
     }
-    .give-built li:last-child {
-      margin-top: 96px;
+    .give-ways > div {
+      grid-template-columns: 7fr 5fr;
+      gap: 56px 48px;
+      margin-top: 56px;
+    }
+    .give-way-main {
+      grid-row: span 2;
+      max-width: 520px;
+    }
+    .give-me {
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+    }
+    .give-me > div {
+      padding-left: 112px;
     }
     .give-next {
       padding-block: 128px 112px;
