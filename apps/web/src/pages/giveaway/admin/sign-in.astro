@@ -4,13 +4,24 @@
  * apps open links by themselves and each one only works once.
  */
 import BaseLayout from "../../../layouts/base-layout.astro";
-import { signIn } from "../../../lib/giveaway/auth";
+import { ownerActor, signIn } from "../../../lib/giveaway/auth";
 import { withDatabase } from "../../../lib/giveaway/database";
 
 export const prerender = false;
 
 const token = Astro.url.searchParams.get("token") ?? "";
 let failed = "";
+
+/** A second press, or opening an old link, while already signed in. */
+const signedIn = async () => {
+  try {
+    return Boolean(await withDatabase((db) => ownerActor(db, Astro)));
+  } catch (error) {
+    console.error("[giveaway] sign-in check", error);
+
+    return false;
+  }
+};
 
 if (Astro.request.method === "POST") {
   try {
@@ -36,6 +47,10 @@ if (Astro.request.method === "POST") {
   }
 }
 
+if ((Astro.request.method === "GET" || failed) && (await signedIn())) {
+  return Astro.redirect("/giveaway/admin", 303);
+}
+
 Astro.response.headers.set("Cache-Control", "private, no-store");
 
 Astro.response.headers.set("Referrer-Policy", "no-referrer");
@@ -56,7 +71,7 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
           failed ? (
             <a class="btn solid" href="/giveaway/admin">Ask for a new link</a>
           ) : (
-            <form method="POST">
+            <form data-once="Signing in" method="POST">
               <button class="btn solid" type="submit">Sign in</button>
             </form>
           )
@@ -65,3 +80,7 @@ Astro.response.headers.set("Referrer-Policy", "no-referrer");
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import "../../../scripts/giveaway/once.ts";
+</script>

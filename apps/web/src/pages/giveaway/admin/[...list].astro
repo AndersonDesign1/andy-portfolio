@@ -153,7 +153,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
         asked && !asked.error ? (
           <p class="adm-note" role="status">Check your email for the newest link. It works once, for 15 minutes, and older ones have stopped working.</p>
         ) : (
-          <form action={actions.giveaway.requestSignIn} class="adm-sign-in" method="POST">
+          <form action={actions.giveaway.requestSignIn} class="adm-sign-in" data-once="Sending" method="POST">
             <label class="adm-field">
               Your email
               <input autocomplete="email" name="email" required type="email">
@@ -167,18 +167,5 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
 </BaseLayout>
 
 <script>
-  // One press, one email. The form is read first, then the button rests.
-  document.addEventListener("astro:page-load", () => {
-    const form = document.querySelector<HTMLFormElement>(".adm-sign-in");
-    const button = form?.querySelector<HTMLButtonElement>("button");
-
-    form?.addEventListener("submit", () => {
-      window.setTimeout(() => {
-        if (button) {
-          button.disabled = true;
-          button.textContent = "Sending";
-        }
-      }, 0);
-    });
-  });
+  import "../../../scripts/giveaway/once.ts";
 </script>
