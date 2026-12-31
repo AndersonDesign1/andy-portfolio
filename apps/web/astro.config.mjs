@@ -1,4 +1,6 @@
 // @ts-check
+import { fileURLToPath } from "node:url";
+
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -28,17 +30,39 @@ const loadCloudflareAdapter = async () => {
 
 const adapter = isCloudflare ? await loadCloudflareAdapter() : vercel();
 
+// Workers Builds names the branch it's building; anything but master is a
+// preview, where the giveaway can be tried before it opens.
+const previewBranch = process.env.WORKERS_CI_BRANCH;
+
+const isBranchPreview = Boolean(previewBranch) && previewBranch !== "master";
+
 /** @type {NonNullable<import("astro").AstroUserConfig["vite"]>} */
-const viteConfig = { plugins: [tailwindcss()] };
+const viteConfig = {
+  define: {
+    "import.meta.env.PUBLIC_BRANCH_PREVIEW": JSON.stringify(
+      String(isBranchPreview)
+    ),
+  },
+  plugins: [tailwindcss()],
+};
 
 if (isCloudflare) {
   // Lets the base layout skip Vercel Analytics / Speed Insights off Vercel.
   viteConfig.define = {
+    ...viteConfig.define,
     "import.meta.env.PUBLIC_DEPLOY_TARGET": JSON.stringify("cloudflare"),
   };
   // @vercel/og's edge build fetches its bundled font at module scope, which
   // workerd forbids; workers-og is the API-compatible Workers port.
-  viteConfig.resolve = { alias: { "@vercel/og": "workers-og" } };
+  // Hyperdrive's binding only exists on Workers, so only this build reads it.
+  viteConfig.resolve = {
+    alias: {
+      "@/lib/giveaway/hyperdrive": fileURLToPath(
+        new URL("src/lib/giveaway/hyperdrive.cloudflare.ts", import.meta.url)
+      ),
+      "@vercel/og": "workers-og",
+    },
+  };
 }
 
 /** @type {import("astro").AstroUserConfig} */

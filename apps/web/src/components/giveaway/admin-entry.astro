@@ -1,0 +1,112 @@
+---
+/** One entry on the dashboard: what they wrote, my decision, and its email. */
+import { actions } from "astro:actions";
+import { domainLine, resultMail } from "../../lib/giveaway/emails";
+import type { ListedEntry } from "../../lib/giveaway/entries";
+
+interface Props {
+  entry: ListedEntry;
+  open: boolean;
+}
+
+const { entry, open } = Astro.props;
+
+const when = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Africa/Lagos",
+});
+
+const mail = resultMail(entry);
+const sent = entry.result_sent_at;
+const canDecide = Boolean(entry.confirmed_at) && !sent;
+
+const choices = [
+  { label: "Not decided", value: "undecided" },
+  { label: "Winner", value: "winner" },
+  { label: "Offer a discount", value: "offer" },
+  { label: "Not this time", value: "declined" },
+] as const;
+
+const facts = [
+  { label: "Name", value: entry.name },
+  { label: "Email", value: entry.email },
+  { label: "Where to find them", value: entry.presence },
+  { label: "Domain", value: domainLine(entry) },
+  { label: "Discount emails", value: entry.offers_opt_in ? "Yes, they asked" : "No" },
+];
+---
+
+<details class="adm-entry" id={`entry-${entry.id}`} open={open}>
+  <summary>
+    <b>{entry.business}</b>
+    <span>{entry.name}</span>
+    <span class="tnum">{when.format(entry.created_at)}</span>
+  </summary>
+  <div class="adm-body">
+    {entry.same_business && <p class="adm-note">Another entry uses this business name.</p>}
+    <dl>
+      {facts.map(({ label, value }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+    <h3>The business</h3>
+    <p class="adm-words">{entry.about}</p>
+    <h3>What the website should do</h3>
+    <p class="adm-words">{entry.goal}</p>
+
+    {!entry.confirmed_at && <p class="adm-note">They haven't opened their confirmation link, so this doesn't count yet.</p>}
+
+    {canDecide && (
+      <form action={actions.giveaway.decide} class="adm-decide" method="POST">
+        <input name="id" type="hidden" value={entry.id}>
+        <fieldset>
+          <legend>Your decision</legend>
+          <div class="adm-choices">
+            {choices.map(({ label, value }) => (
+              <label>
+                <input
+                  checked={entry.decision === value}
+                  disabled={value === "offer" && !entry.offers_opt_in}
+                  name="decision"
+                  type="radio"
+                  value={value}
+                >
+                {label}
+              </label>
+            ))}
+          </div>
+          {!entry.offers_opt_in && <p class="small">They didn't ask for discount emails, so you can't send them one.</p>}
+        </fieldset>
+        {entry.offers_opt_in && (
+          <label class="adm-field">
+            Discount, in percent
+            <input inputmode="numeric" max="100" min="1" name="discount" type="number" value={entry.discount ?? ""}>
+          </label>
+        )}
+        <label class="adm-field">
+          A line of your own for the email, if you like
+          <textarea maxlength="600" name="personalLine" rows="3" set:text={entry.personal_line} />
+        </label>
+        <button class="btn soft" type="submit">Save decision</button>
+      </form>
+    )}
+
+    {mail && canDecide && (
+      <section aria-label="The email" class="adm-mail">
+        <h3>This is the email</h3>
+        <p><b>{mail.subject}</b></p>
+        <p class="adm-words">{mail.text}</p>
+        <form action={actions.giveaway.sendResult} method="POST">
+          <input name="id" type="hidden" value={entry.id}>
+          <button class="btn solid" type="submit">Send to {entry.email}</button>
+        </form>
+      </section>
+    )}
+
+    {sent && <p class="adm-note">Emailed on {when.format(sent)}.</p>}
+  </div>
+</details>

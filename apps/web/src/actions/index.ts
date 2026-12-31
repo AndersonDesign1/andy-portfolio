@@ -3,6 +3,8 @@ import { ActionError, defineAction } from "astro:actions";
 import { checkBotId } from "botid/server";
 import { Resend } from "resend";
 
+import { giveawayActions } from "@/actions/giveaway";
+import { escapeHtml, greetingName } from "@/lib/email-text";
 import { getDatabaseEnv, getResendEnv } from "@/lib/env";
 import { CONTACT_EMAIL as PUBLIC_EMAIL } from "@/lib/site";
 import { checkRateLimit, visitorId } from "@/lib/tutor-rate-limit";
@@ -10,47 +12,6 @@ import type { RateLimitResult } from "@/lib/tutor-rate-limit";
 import { getTutorStore } from "@/lib/tutor-store";
 
 const BLOCKED = "We couldn't send your message. Please try again later.";
-
-const escapeHtml = (text: string): string =>
-  text.replaceAll(/[&<>"']/gu, (character) => {
-    switch (character) {
-      case '"': {
-        return "&quot;";
-      }
-
-      case "&": {
-        return "&amp;";
-      }
-
-      case "'": {
-        return "&#039;";
-      }
-
-      case "<": {
-        return "&lt;";
-      }
-
-      case ">": {
-        return "&gt;";
-      }
-
-      default: {
-        return character;
-      }
-    }
-  });
-
-/**
- * The visitor's first name for the reply's greeting, only when it looks like
- * a name: letters, apostrophes and hyphens, 30 characters at most. Anything
- * else (a link, a sentence) falls back to a plain "Hi", so the site never
- * mails a stranger's words to an address they typed in.
- */
-const greetingName = (name: string): string => {
-  const first = name.trim().split(/\s+/u)[0] ?? "";
-
-  return /^[\p{L}'-]{1,30}$/u.test(first) ? first : "";
-};
 
 /**
  * The note each sender gets back, in my words. It repeats nothing they wrote
@@ -156,6 +117,7 @@ const sendConfirmation = async (
 };
 
 export const server = {
+  giveaway: giveawayActions,
   sendEmail: defineAction({
     accept: "form",
     handler: async (input, context) => {

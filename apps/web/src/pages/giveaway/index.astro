@@ -1,13 +1,119 @@
 ---
+import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import GiveawayEnded from "../../components/giveaway-ended.astro";
+import Icon from "../../components/site/icon.astro";
+import { CLOSES_ON, CONDITIONS, I_COVER, YOU_COVER } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
+import { currentPhase, daysLeft } from "../../lib/giveaway/phase";
+
+// Rendered on each visit, so it closes itself on time.
+export const prerender = false;
+
+const phase = currentPhase();
+const days = daysLeft();
+
+const steps = [
+  {
+    title: "Enter and confirm",
+    line: "Fill in the form, then open the link I email you. Your entry only counts once you do.",
+  },
+  {
+    title: "I read every entry",
+    line: `I'll go through them after ${CLOSES_ON}. I'm looking for businesses a website would really help.`,
+  },
+  {
+    title: "You hear from me",
+    line: "Everyone who confirms gets an email. If you're not picked, I may offer you a discount, if you ask for that when you enter.",
+  },
+];
 ---
 
-<BaseLayout
-  og={{ heading: "New Year Giveaway", kind: "page", line: "This giveaway has ended." }}
-  description="Anderson Joseph’s New Year Giveaway has ended. Thanks to everyone who entered. His work, case studies and blog are here."
-  noindex
-  title="New Year Giveaway by Anderson Joseph, Product Engineer"
->
-  <GiveawayEnded />
-</BaseLayout>
+{
+  phase === "open" ? (
+    <BaseLayout
+      og={{ heading: "A free website for your small business", kind: "page", line: `Free for one year. Enter by ${CLOSES_ON}.` }}
+      description="Win a website for your small business, built by Anderson Joseph and hosted free for one year. Enter before January 15 ends."
+      noindex
+      title="Win a Free Website for Your Business | Anderson Joseph"
+    >
+      <div class="wrap give">
+        <div class="head field12">
+          <h1>A free website for your small business.</h1>
+          <p>
+            I'll build it and cover the hosting for one year.
+            Enter by {CLOSES_ON}.
+          </p>
+          <div class="actions">
+            <a class="btn solid" href="/giveaway/enter">
+              Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+            </a>
+            <span class="small">{days === 1 ? "Last day to enter" : `${days} days left`}</span>
+          </div>
+        </div>
+
+        <section aria-labelledby="give-ready" class="give-rules">
+          <h2 id="give-ready">Only enter if all {CONDITIONS.length} are true.</h2>
+          <ul>
+            {CONDITIONS.map(({ detail, title }) => (
+              <li>
+                <span class="give-tick"><Icon icon={Tick02Icon} size={18} strokeWidth={2.2} /></span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-label="Who pays for what" class="give-split">
+          <div>
+            <h2>I pay for</h2>
+            <ul>
+              {I_COVER.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+          <div>
+            <h2>You pay for</h2>
+            <ul>
+              {YOU_COVER.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="give-next" class="give-next says field12">
+          <h2 class="big" id="give-next">What happens next</h2>
+          <ol class="prs">
+            {steps.map(({ line, title }) => (
+              <li class="pr">
+                <h3>{title}</h3>
+                <p>{line}</p>
+              </li>
+            ))}
+          </ol>
+          <div class="actions">
+            <a class="btn solid" href="/giveaway/enter">
+              Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </BaseLayout>
+  ) : (
+    <BaseLayout
+      og={{ heading: "New Year Giveaway", kind: "page", line: "This giveaway has ended." }}
+      description="Anderson Joseph’s New Year Giveaway has ended. Thanks to everyone who entered. His work, case studies and blog are here."
+      noindex
+      title="New Year Giveaway by Anderson Joseph, Product Engineer"
+    >
+      {phase === "closed" ? (
+        <GiveawayEnded
+          heading="Entries are closed."
+          line="Thank you to everyone who entered. If you confirmed your entry, I'll email you once I've read them all."
+        />
+      ) : (
+        <GiveawayEnded />
+      )}
+    </BaseLayout>
+  )
+}

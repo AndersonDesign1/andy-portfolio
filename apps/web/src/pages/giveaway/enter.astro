@@ -1,13 +1,30 @@
 ---
-import GiveawayEnded from "../../components/giveaway-ended.astro";
+import { EntryForm } from "../../components/giveaway/entry-form.tsx";
+import { CLOSES_ON } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
+import { currentPhase } from "../../lib/giveaway/phase";
+
+export const prerender = false;
+
+// The giveaway's own page says why there's nothing to fill in.
+if (currentPhase() !== "open") {
+  return Astro.redirect("/giveaway");
+}
 ---
 
 <BaseLayout
-  og={{ heading: "New Year Giveaway", kind: "page", line: "This giveaway has ended." }}
-  description="Anderson Joseph’s New Year Giveaway has ended. Thanks to everyone who entered. His work, case studies and blog are here."
+  og={{ heading: "A free website for your small business", kind: "page", line: `Free for one year. Enter by ${CLOSES_ON}.` }}
+  description="Enter Anderson Joseph’s giveaway for a small business website, built for you and hosted free for one year. Closes January 15."
   noindex
-  title="New Year Giveaway Entry | Anderson Joseph, Product Engineer"
+  title="Enter the Free Website Giveaway | Anderson Joseph"
 >
-  <GiveawayEnded />
+  <div class="wrap">
+    <div class="head field12">
+      <h1>Enter the giveaway.</h1>
+      <p>Agree to six things, then answer a few questions about your business.</p>
+    </div>
+    <div class="pb-24">
+      <EntryForm client:load />
+    </div>
+  </div>
 </BaseLayout>

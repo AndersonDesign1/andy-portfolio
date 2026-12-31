@@ -1,0 +1,29 @@
+---
+/** One line above the header while the giveaway is open. */
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { CLOSES_AT, CLOSES_ON } from "../../data/giveaway";
+import { currentPhase } from "../../lib/giveaway/phase";
+import Icon from "../site/icon.astro";
+
+const open = currentPhase() === "open";
+---
+
+{
+  open && (
+    <a class="give-strip" data-give-strip={CLOSES_AT.getTime()} href="/giveaway">
+      <span>Free websites for small businesses, until {CLOSES_ON}.</span>
+      <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+    </a>
+  )
+}
+
+<script>
+  // Most pages are built ahead of time, so the line checks the date itself.
+  document.addEventListener("astro:page-load", () => {
+    const strip = document.querySelector<HTMLElement>("[data-give-strip]");
+
+    if (strip && Date.now() > Number(strip.dataset.giveStrip)) {
+      strip.remove();
+    }
+  });
+</script>

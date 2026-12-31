@@ -1,0 +1,60 @@
+---
+/**
+ * Where a sign-in link lands. It takes a press to sign in, because some mail
+ * apps open links by themselves and each one only works once.
+ */
+import BaseLayout from "../../../layouts/base-layout.astro";
+import { signIn } from "../../../lib/giveaway/admin";
+import { withDatabase } from "../../../lib/giveaway/database";
+
+export const prerender = false;
+
+const token = Astro.url.searchParams.get("token") ?? "";
+let failed = "";
+
+if (Astro.request.method === "POST") {
+  try {
+    const signedIn = await withDatabase((client) =>
+      signIn(client, Astro.cookies, token, Astro.url.protocol === "https:")
+    );
+
+    if (signedIn) {
+      return Astro.redirect("/giveaway/admin", 303);
+    }
+
+    failed = "That link has been used or has run out. Ask for a new one.";
+  } catch (error) {
+    console.error("[giveaway] sign-in link", error);
+    failed = "That didn't work. Try again in a minute.";
+  }
+}
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+---
+
+<BaseLayout
+  og={{ heading: "Private page", kind: "page", line: "This page is for Anderson." }}
+  description="A private page for Anderson Joseph, where he reads the entries in his small business website giveaway. Sign in to open it."
+  noindex
+  title="Sign In to the Giveaway Dashboard | Anderson Joseph"
+>
+  <div class="wrap err">
+    <div class="head field12">
+      <h1>Sign in</h1>
+      <p>{failed || "Press the button to open your giveaway entries."}</p>
+      <div class="actions">
+        {
+          failed ? (
+            <a class="btn solid" href="/giveaway/admin">Ask for a new link</a>
+          ) : (
+            <form method="POST">
+              <button class="btn solid" type="submit">Sign in</button>
+            </form>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>

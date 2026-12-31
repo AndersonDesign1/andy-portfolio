@@ -4,6 +4,7 @@ import SpeedInsights from "@vercel/speed-insights/astro";
 import { ClientRouter } from "astro:transitions";
 import "@fontsource-variable/inter/wght.css";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import GiveawayStrip from "../components/giveaway/strip.astro";
 import AskPill from "../components/site/ask-pill.astro";
 import SiteFooter from "../components/site/site-footer.astro";
 import SiteHeader from "../components/site/site-header.astro";
@@ -186,6 +187,7 @@ const pageSwap = {
     >
       Skip to content
     </a>
+    {!(focus || pathname.startsWith("/giveaway")) && <GiveawayStrip />}
     <SiteHeader pathname={pathname} />
     <main id="content" tabindex="-1">
       <slot />

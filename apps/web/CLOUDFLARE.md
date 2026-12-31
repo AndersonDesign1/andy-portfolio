@@ -32,6 +32,8 @@ A **Cloudflare Worker with Static Assets** (not Pages). Prerendered pages and `/
 - `DATABASE_URL` (Neon Postgres: shared /ai chats + tutor budget)
 - `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN`, `OPENROUTER_API_KEY`
 
+The giveaway uses `RESEND_API_KEY` and `CONTACT_EMAIL` too, and reaches its database through Hyperdrive (below), so it needs no secret of its own.
+
 `nodejs_compat` (set in `wrangler.jsonc`) makes these readable via `process.env`, which is what `src/lib/env.ts` uses.
 
 **Previews have their own secrets.** Branch previews (Worker Previews, built with `npx wrangler preview`) do not inherit production variables or secrets. Without them the preview still works, but the contact chat falls back to plain replies, voice notes aren't tidied or transcribed, and Spotify stays hidden. To give previews the same keys:
@@ -66,6 +68,20 @@ bunx wrangler deploy --dry-run   # bundle size (~1.8 MB gzip)
 - **OG image caching**: on Vercel the `s-maxage` header let the CDN keep each `/api/og` image. On Workers the Worker runs in front of the cache, so every request renders the image again. That is fine on Paid; add a Cache API lookup in `src/pages/api/og.ts` later if it ever shows up in CPU time.
 - **Images**: optimised with sharp at build time (`imageService: "compile"`), no Cloudflare Images binding needed.
 - **Trailing slashes**: `assets.html_handling = "drop-trailing-slash"` keeps `/about` (not `/about/`) as on Vercel.
+
+## Giveaway database (Hyperdrive)
+
+The giveaway's entries live in their own Neon project, `portfolio-giveaway`, apart from the AI chat's database. The Worker reaches it through a Hyperdrive binding named `GIVEAWAY_DB`, with the `pg` driver (Neon's HTTP driver can't use Hyperdrive).
+
+|                 | Hyperdrive configuration     | Neon branch |
+| --------------- | ---------------------------- | ----------- |
+| Live site       | `portfolio-giveaway`         | `main`      |
+| Branch previews | `portfolio-giveaway-preview` | `preview`   |
+
+- Make each configuration from Neon's **unpooled** connection string, with **caching off**: a cached read would hide an entry that was just confirmed.
+- The ids go in `wrangler.jsonc`, under `hyperdrive` and `previews.hyperdrive`. They aren't secret; the connection strings are.
+- Without a binding, the code connects straight to `GIVEAWAY_DATABASE_URL` if that's set (local work, or another host).
+- The tables are in `db/giveaway.sql`. Run it on each branch as the database owner; it's safe to run again.
 
 ## File storage (R2)
 

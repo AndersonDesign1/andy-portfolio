@@ -1,0 +1,145 @@
+---
+/** My private dashboard: read the entries, decide, and send each email myself. */
+import { actions } from "astro:actions";
+import AdminEntry from "../../../components/giveaway/admin-entry.astro";
+import BaseLayout from "../../../layouts/base-layout.astro";
+import { hasSessionCookie, isSignedIn } from "../../../lib/giveaway/admin";
+import { withDatabase } from "../../../lib/giveaway/database";
+import { listEntries } from "../../../lib/giveaway/entries";
+import type { ListedEntry } from "../../../lib/giveaway/entries";
+
+export const prerender = false;
+
+const lists = [
+  {
+    label: "To read",
+    path: undefined,
+    takes: (entry: ListedEntry) => entry.confirmed_at !== null && entry.decision === "undecided",
+  },
+  {
+    label: "Winners",
+    path: "winners",
+    takes: (entry: ListedEntry) => entry.decision === "winner",
+  },
+  {
+    label: "Discounts",
+    path: "discounts",
+    takes: (entry: ListedEntry) => entry.decision === "offer",
+  },
+  {
+    label: "Not this time",
+    path: "declined",
+    takes: (entry: ListedEntry) => entry.decision === "declined",
+  },
+  {
+    label: "Not confirmed",
+    path: "unconfirmed",
+    takes: (entry: ListedEntry) => entry.confirmed_at === null,
+  },
+];
+
+const list = lists.find(({ path }) => path === Astro.params.list);
+
+if (!list) {
+  return Astro.redirect("/giveaway/admin");
+}
+
+const asked = Astro.getActionResult(actions.giveaway.requestSignIn);
+const decided = Astro.getActionResult(actions.giveaway.decide);
+const mailed = Astro.getActionResult(actions.giveaway.sendResult);
+const left = Astro.getActionResult(actions.giveaway.leave);
+
+// A finished press goes back to a plain address, so reloading repeats nothing.
+const changed = decided?.data ?? mailed?.data;
+
+if (changed) {
+  const back = new URL(Astro.url.pathname, Astro.url.origin);
+  back.searchParams.set("entry", changed.id);
+  back.hash = `entry-${changed.id}`;
+
+  return Astro.redirect(back.pathname + back.search + back.hash, 303);
+}
+
+const problem = asked?.error ?? decided?.error ?? mailed?.error;
+
+let entries: ListedEntry[] | null = null;
+let unavailable = false;
+
+if (hasSessionCookie(Astro.cookies) && !left) {
+  try {
+    entries = await withDatabase(async (client) =>
+      (await isSignedIn(client, Astro.cookies)) ? listEntries(client) : null
+    );
+  } catch (error) {
+    console.error("[giveaway] dashboard", error);
+    unavailable = true;
+  }
+}
+
+const opened = Astro.url.searchParams.get("entry");
+
+// The one just changed stays in view, even if it has moved to another list.
+const shown = (entries ?? []).filter((entry) => list.takes(entry) || entry.id === opened);
+
+if (unavailable) {
+  Astro.response.status = 503;
+}
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<BaseLayout
+  og={{ heading: "Private page", kind: "page", line: "This page is for Anderson." }}
+  description="A private page for Anderson Joseph, where he reads the entries in his small business website giveaway. Sign in to open it."
+  noindex
+  title="Giveaway Dashboard, Private Page | Anderson Joseph"
+>
+  <div class="wrap adm">
+    <div class="head field12">
+      <h1>Giveaway entries</h1>
+      {entries && <p>{entries.filter((entry) => entry.confirmed_at).length} confirmed, {entries.length} in total.</p>}
+    </div>
+
+    {problem && <p class="adm-note" role="alert">{problem.message}</p>}
+
+    {unavailable && <p class="adm-note" role="alert">The entries didn't load. Try again in a minute.</p>}
+
+    {
+      entries && (
+        <>
+          <nav aria-label="Lists" class="adm-lists">
+            {lists.map(({ label, path, takes }) => (
+              <a aria-current={path === list.path ? "page" : undefined} href={path ? `/giveaway/admin/${path}` : "/giveaway/admin"}>
+                {label} <span class="tnum">{entries.filter(takes).length}</span>
+              </a>
+            ))}
+          </nav>
+          {shown.length > 0 ? (
+            shown.map((entry) => <AdminEntry entry={entry} open={entry.id === opened} />)
+          ) : (
+            <p class="adm-empty">Nothing here yet.</p>
+          )}
+          <form action={actions.giveaway.leave} class="adm-leave" method="POST">
+            <button class="btn soft" type="submit">Sign out</button>
+          </form>
+        </>
+      )
+    }
+
+    {
+      !(entries || unavailable) && (
+        asked && !asked.error ? (
+          <p class="adm-note" role="status">If that's my address, a sign-in link is on its way. It works for 15 minutes.</p>
+        ) : (
+          <form action={actions.giveaway.requestSignIn} class="adm-sign-in" method="POST">
+            <label class="adm-field">
+              Your email
+              <input autocomplete="email" name="email" required type="email">
+            </label>
+            <button class="btn solid" type="submit">Email me a sign-in link</button>
+          </form>
+        )
+      )
+    }
+  </div>
+</BaseLayout>
