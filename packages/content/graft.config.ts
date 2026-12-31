@@ -562,7 +562,7 @@ export const giveaways = defineCollection({
       maxLength: MAX_LINE_LENGTH,
     }),
     offersLabel: field.string({
-      description: "The optional box that allows a discount email.",
+      description: "The yes or no question about a discount email.",
       maxLength: MAX_LINE_LENGTH,
     }),
     otherWays: field.object({

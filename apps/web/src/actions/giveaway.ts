@@ -110,7 +110,7 @@ const enter = defineAction({
 
         const free = input.route === "free";
 
-        const token = await saveEntry(db, visitor, {
+        const { outcome, token } = await saveEntry(db, visitor, {
           about: input.about,
           agreedTerms: free
             ? CONDITIONS.map((condition) => condition.agree)
@@ -125,14 +125,16 @@ const enter = defineAction({
             : undefined,
           name: input.name,
           // Asking for a discount is asking to be emailed about one.
-          offersOptIn: free ? input.offers : true,
+          offersOptIn: free ? input.offers === "yes" : true,
           presence: input.presence,
           route: input.route,
         });
 
-        // The answer is the same whether or not an email goes out, so the
-        // form never tells a stranger who has entered.
-        if (token) {
+        // The form says when an email has already been used, so people aren't
+        // left waiting for a link. That also tells anyone who types someone
+        // else's address, so it comes after the spam check and the hourly
+        // limit, and says nothing about the earlier entry.
+        if (outcome === "saved") {
           const link = new URL("/giveaway/confirm", context.url.origin);
           link.searchParams.set("token", token);
 
@@ -148,7 +150,7 @@ const enter = defineAction({
           }
         }
 
-        return { email: input.email };
+        return { outcome };
       });
     });
   },
@@ -167,7 +169,7 @@ const enter = defineAction({
       goal: answer,
       maintenance: answer,
       name: answer,
-      offers: z.boolean().default(false),
+      offers: answer,
       presence: answer,
       /** The honeypot: people never see it, and bots fill it in. */
       projectMilestone: z.string().optional(),

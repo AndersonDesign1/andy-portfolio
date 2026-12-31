@@ -14,6 +14,11 @@ export const MAINTENANCE = [
   { label: "I'm not sure yet", value: "unsure" },
 ] as const;
 
+export const OFFERS = [
+  { label: "Yes, email it to me", value: "yes" },
+  { label: "No, thanks", value: "no" },
+] as const;
+
 export interface Answers {
   about: string;
   business: string;
@@ -24,6 +29,7 @@ export interface Answers {
   goal: string;
   maintenance: string;
   name: string;
+  offers: string;
   presence: string;
 }
 
@@ -39,6 +45,7 @@ export const NO_ANSWERS: Answers = {
   goal: "",
   maintenance: "",
   name: "",
+  offers: "",
   presence: "",
 };
 
@@ -54,6 +61,7 @@ export const QUESTIONS_ASKED: readonly Question[] = [
   "domain",
   "gettingDomain",
   "maintenance",
+  "offers",
 ];
 
 /** The answers people write at length, with how long they can be. */
@@ -151,6 +159,12 @@ export const problemsIn = (route: Route, answers: Answers) => {
       [
         "maintenance",
         MAINTENANCE.some(({ value }) => value === answers.maintenance)
+          ? undefined
+          : "Pick one of these.",
+      ],
+      [
+        "offers",
+        OFFERS.some(({ value }) => value === answers.offers)
           ? undefined
           : "Pick one of these.",
       ]

@@ -80,6 +80,28 @@ const findEntry = async (
 
 const now = () => new Date().toISOString();
 
+export type SaveOutcome = "confirmed" | "saved" | "used-up" | "waiting";
+
+/** What sending the form again does to an entry that's already there. */
+const outcomeFor = ({
+  confirmSends,
+  confirmSentAt,
+  confirmedAt,
+}: EntryData): SaveOutcome => {
+  if (confirmedAt) {
+    return "confirmed";
+  }
+
+  if (confirmSends >= MAX_CONFIRM_SENDS) {
+    return "used-up";
+  }
+
+  return confirmSentAt &&
+    Date.now() - Date.parse(confirmSentAt) <= RESEND_AFTER_MS
+    ? "waiting"
+    : "saved";
+};
+
 const id = field.string({ description: "The entry's id." });
 
 const tokenHash = field.string({
@@ -90,7 +112,7 @@ export const saveEntry = defineFunction({
   access: needs(ENTER),
   description:
     "Save an entry. Sending the form again before confirming updates it.",
-  handler: async (context) => {
+  handler: async (context): Promise<{ outcome: SaveOutcome }> => {
     const { tokenHash: confirmTokenHash, ...answered } = context.input;
 
     const key = {
@@ -121,7 +143,7 @@ export const saveEntry = defineFunction({
           personalLine: "",
         });
 
-        return { saved: true };
+        return { outcome: "saved" };
       } catch (error) {
         // The same person's other tab got there first; carry on with theirs.
         if (!(error instanceof Error && isUniqueViolation(error))) {
@@ -132,21 +154,20 @@ export const saveEntry = defineFunction({
 
     const earlier = await findEntry(context, key);
 
-    const updated =
-      earlier &&
-      (await changeEntry(context, earlier.id, (entry) => {
-        const waited =
-          !entry.confirmSentAt ||
-          Date.now() - Date.parse(entry.confirmSentAt) > RESEND_AFTER_MS;
+    // Read and answered under the row's lock, so it's what the change saw.
+    let outcome: SaveOutcome = "saved";
 
-        return !entry.confirmedAt &&
-          entry.confirmSends < MAX_CONFIRM_SENDS &&
-          waited
+    if (earlier) {
+      await changeEntry(context, earlier.id, (entry) => {
+        outcome = outcomeFor(entry);
+
+        return outcome === "saved"
           ? { ...sent, confirmSends: entry.confirmSends + 1 }
           : null;
-      }));
+      });
+    }
 
-    return { saved: Boolean(updated) };
+    return { outcome };
   },
   input: { ...answers, tokenHash },
   kind: "mutation",
@@ -155,7 +176,7 @@ export const saveEntry = defineFunction({
   // this is loose.
   rateLimit: { limit: 20, windowSeconds: 60 * 60 },
   returns:
-    "saved: false when no email should go out, because this inbox has confirmed or was written to moments ago.",
+    "outcome: saved when a link should go out. Otherwise nothing changed: this inbox has confirmed, was written to moments ago (waiting), or has had every link it can get (used-up).",
 });
 
 export const releaseConfirmation = defineFunction({

@@ -19,6 +19,8 @@ export { DECISIONS, ROUTES } from "./entry.ts";
 
 export type { EntryRecord } from "./entry.ts";
 
+export type { SaveOutcome } from "./functions.ts";
+
 /** Someone on the site, known only by a hash. They can enter and confirm. */
 export const visitor = (key: string): FunctionActor => ({
   id: `visitor:${key}`,

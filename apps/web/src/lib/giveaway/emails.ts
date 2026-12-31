@@ -154,7 +154,7 @@ const offerMail = (entry: Entry) =>
     entry.personalLine,
     "If you want it, reply to this email and I'll send you a price.",
     "Anderson",
-    "You're getting this because you ticked the discount box when you entered. Reply \"no thanks\" and I won't email you about it again.",
+    "You're getting this because you said yes to a discount email when you entered. Reply \"no thanks\" and I won't email you about it again.",
   ]);
 
 const declinedMail = (entry: Entry) =>

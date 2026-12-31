@@ -37,7 +37,7 @@ const facts = [
     ? [
         { label: "Domain", value: domainLine(entry) },
         { label: "Maintenance after 3 months", value: maintenanceLine(entry) },
-        { label: "Discount emails", value: entry.offersOptIn ? "Yes, they asked" : "No" },
+        { label: "Discount emails", value: entry.offersOptIn ? "Yes" : "No" },
       ]
     : []),
 ];
@@ -85,7 +85,7 @@ const facts = [
               </label>
             ))}
           </div>
-          {!entry.offersOptIn && <p class="small">They didn't ask for discount emails, so you can't send them one.</p>}
+          {!entry.offersOptIn && <p class="small">They said no to discount emails, so you can't send them one.</p>}
         </fieldset>
         {entry.offersOptIn && (
           <label class="adm-field">

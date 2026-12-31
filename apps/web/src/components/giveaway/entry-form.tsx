@@ -18,6 +18,7 @@ import {
   LENGTHS,
   MAINTENANCE,
   NO_ANSWERS,
+  OFFERS,
   QUESTIONS_ASKED,
   problemsIn,
 } from "@/lib/giveaway/form";
@@ -32,7 +33,7 @@ import { cn } from "@/lib/utils";
  * counts once they open the link sent to their email.
  */
 
-type Step = "conditions" | "questions" | "sent";
+type Step = "conditions" | "confirmed" | "questions" | "sent";
 
 const PRIMARY =
   "give-send inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--fg)] px-6 text-[15px] font-medium text-[var(--bg)]";
@@ -166,8 +167,30 @@ const CHECK_FAILED = {
     "The spam check didn't let you through. Try it again, or email me your answers.",
 };
 
+/** Their link is already on its way, so nothing new was sent or saved. */
+const NO_NEW_LINK = {
+  "used-up":
+    "I've already sent a few links to this email, so I can't send another. Check your spam, or email me.",
+  waiting:
+    "I sent a link to this email a moment ago. Open that one, or wait two minutes and send this again.",
+};
+
 const goTo = (question: Question) =>
   document.querySelector<HTMLElement>(`#${question}`)?.focus();
+
+/** What stopped the last try, or how many answers still need a look. */
+const Trouble = ({ count, message }: { count: number; message: string }) => (
+  <div role="alert">
+    {message && <Problem id="give-error">{message}</Problem>}
+    {!message && count > 0 && (
+      <Problem id="give-error">
+        {count === 1
+          ? "One answer above still needs a look."
+          : `${count} answers above still need a look.`}
+      </Problem>
+    )}
+  </div>
+);
 
 const PrivacyNote = ({ free }: { free: boolean }) => (
   <p className="max-w-[34em] text-[14px] text-[var(--mute)]">
@@ -184,22 +207,23 @@ const PrivacyNote = ({ free }: { free: boolean }) => (
 );
 
 const Questions = ({
-  onSent,
+  onDone,
   route,
 }: {
-  onSent: (email: string) => void;
+  onDone: (step: Step, email: string) => void;
   route: Route;
 }) => {
   const words = ROUTE_WORDS[route];
   const free = route === "free";
   const [answers, setAnswers] = useState<Answers>(NO_ANSWERS);
-  const [offers, setOffers] = useState(false);
   const [visited, setVisited] = useState<ReadonlySet<Question>>(new Set());
   const [tried, setTried] = useState(false);
 
   /** What the server said about an answer, until that answer changes. */
   const [refused, setRefused] = useState<Partial<Record<Question, string>>>({});
   const [error, setError] = useState("");
+  /** Kept apart, because passing the check clears this and nothing else. */
+  const [checkError, setCheckError] = useState("");
   /** The spam check's token, which works once. */
   const check = useRef("");
   const [checkRound, setCheckRound] = useState(0);
@@ -231,6 +255,12 @@ const Questions = ({
     value: answers[question],
   });
 
+  /** A token is spent once it's sent, so the next try needs another. */
+  const renewCheck = () => {
+    check.current = "";
+    setCheckRound((round) => round + 1);
+  };
+
   const send = async () => {
     const payload = new FormData();
 
@@ -242,10 +272,6 @@ const Questions = ({
       }
     }
 
-    if (offers) {
-      payload.set("offers", "on");
-    }
-
     payload.set("agreed", String(free ? CONDITIONS.length : 0));
     payload.set("check", check.current);
     payload.set("projectMilestone", trap.current?.value ?? "");
@@ -253,14 +279,22 @@ const Questions = ({
     const result = await actions.giveaway.enter(payload);
 
     if (!result.error) {
-      onSent(result.data.email);
+      const { outcome } = result.data;
+
+      if (outcome === "saved" || outcome === "confirmed") {
+        onDone(
+          outcome === "saved" ? "sent" : "confirmed",
+          answers.email.trim()
+        );
+      } else {
+        renewCheck();
+        setError(NO_NEW_LINK[outcome]);
+      }
 
       return;
     }
 
-    // The spam check's token is spent, so get another for the next try.
-    check.current = "";
-    setCheckRound((round) => round + 1);
+    renewCheck();
 
     if (!isInputError(result.error)) {
       setError(result.error.message);
@@ -299,7 +333,7 @@ const Questions = ({
     }
 
     if (!check.current) {
-      setError("Finish the spam check above, then send it again.");
+      setCheckError("Finish the spam check above, then send it again.");
 
       return;
     }
@@ -308,8 +342,7 @@ const Questions = ({
       try {
         await send();
       } catch {
-        check.current = "";
-        setCheckRound((round) => round + 1);
+        renewCheck();
         setError(FAILED);
       }
     });
@@ -410,14 +443,14 @@ const Questions = ({
             problem={problemWith("maintenance")}
             value={answers.maintenance}
           />
-          <div className="grid gap-2">
-            <p className="text-[15px] font-medium text-[var(--fg)]">
-              One more, if you want
-            </p>
-            <Choice checked={offers} onChange={setOffers}>
-              {WORDS.offersLabel}
-            </Choice>
-          </div>
+          <Radios
+            id="offers"
+            label={WORDS.offersLabel}
+            onChange={(value) => answer("offers", value)}
+            options={OFFERS}
+            problem={problemWith("offers")}
+            value={answers.offers}
+          />
         </>
       )}
 
@@ -437,10 +470,10 @@ const Questions = ({
       <div className="grid justify-items-start gap-4">
         <Turnstile
           key={checkRound}
-          onFail={(why) => setError(CHECK_FAILED[why])}
+          onFail={(why) => setCheckError(CHECK_FAILED[why])}
           onToken={(token) => {
             check.current = token;
-            setError("");
+            setCheckError("");
           }}
         />
         <button
@@ -459,16 +492,7 @@ const Questions = ({
             size={18}
           />
         </button>
-        <div role="alert">
-          {error && <Problem id="give-error">{error}</Problem>}
-          {!error && count > 0 && (
-            <Problem id="give-error">
-              {count === 1
-                ? "One answer above still needs a look."
-                : `${count} answers above still need a look.`}
-            </Problem>
-          )}
-        </div>
+        <Trouble count={count} message={error || checkError} />
         <PrivacyNote free={free} />
       </div>
     </form>
@@ -487,8 +511,27 @@ const Sent = ({ email, route }: { email: string; route: Route }) => (
     </p>
     <p className="max-w-[32em] text-[15px] text-[var(--mute)]">
       Can&apos;t find it? Check your spam, or wait two minutes and send the form
-      again. If you&apos;ve already confirmed with this email, you&apos;re in,
-      so I won&apos;t send another link.
+      again.
+    </p>
+  </div>
+);
+
+const Confirmed = ({ email, route }: { email: string; route: Route }) => (
+  <div className="grid gap-3">
+    <Heading>
+      {route === "free"
+        ? "You've already entered with this email."
+        : "You've already asked with this email."}
+    </Heading>
+    <p className="max-w-[32em] text-[17px] [overflow-wrap:anywhere] text-[var(--fg-2)]">
+      <b className="font-medium text-[var(--fg)]">{email}</b> is confirmed, so{" "}
+      {route === "free"
+        ? "you're in and there's nothing else to do."
+        : "I have what you sent and I'll reply by email."}{" "}
+      I didn&apos;t save this second one.
+    </p>
+    <p className="max-w-[32em] text-[15px] text-[var(--mute)]">
+      Has something changed? Reply to the email I sent when you confirmed.
     </p>
   </div>
 );
@@ -507,14 +550,15 @@ export const EntryForm = ({ route = "free" }: { route?: Route }) => {
       )}
       {step === "questions" && (
         <Questions
-          onSent={(address) => {
+          onDone={(next, address) => {
             setEmail(address);
-            setStep("sent");
+            setStep(next);
           }}
           route={route}
         />
       )}
       {step === "sent" && <Sent email={email} route={route} />}
+      {step === "confirmed" && <Confirmed email={email} route={route} />}
     </div>
   );
 };

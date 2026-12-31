@@ -40,9 +40,9 @@ export interface NewEntry {
 const LINK = visitor("link");
 
 /**
- * Saves an entry and returns the token for its confirmation link, or null when
- * no email should go out: this inbox has already confirmed, or was written to
- * moments ago. Sending the form again before confirming updates the entry.
+ * Saves an entry. `token` is for its confirmation link, and only goes with
+ * "saved": any other outcome changed nothing, and no email should go out.
+ * Sending the form again before confirming updates the entry.
  */
 export const saveEntry = async (
   db: Database,
@@ -51,13 +51,13 @@ export const saveEntry = async (
 ) => {
   const { hash, token } = newToken();
 
-  const { saved } = await giveaway(db, visitor(visitorKey)).saveEntry({
+  const { outcome } = await giveaway(db, visitor(visitorKey)).saveEntry({
     ...entry,
     edition: EDITION,
     tokenHash: hash,
   });
 
-  return saved ? token : null;
+  return { outcome, token };
 };
 
 /** Lets the same person try again at once when their email couldn't be sent. */
