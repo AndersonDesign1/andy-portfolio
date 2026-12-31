@@ -6,7 +6,7 @@ import { Turnstile } from "@/components/giveaway/turnstile";
 const WORDS = {
   failed: "It didn't pass here. Reload the page to try again.",
   passed: "It works. People can send the form from this site.",
-  waiting: "Trying it now.",
+  waiting: "Tick the box if it shows one.",
 };
 
 /** The forms' spam check, tried from the dashboard while the forms are shut. */
