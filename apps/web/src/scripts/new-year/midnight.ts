@@ -60,10 +60,10 @@ const COLORS: readonly Rgb[] = [
 
 const INK: readonly Rgb[] = [
   [23, 23, 23],
-  [23, 23, 23],
-  [196, 62, 34],
-  [18, 110, 72],
-  [40, 62, 150],
+  [226, 62, 32],
+  [0, 128, 82],
+  [38, 70, 205],
+  [222, 138, 0],
 ];
 
 const pick = <T>(list: readonly T[], fallback: T) =>
@@ -260,8 +260,12 @@ export const startMidnight = async (signal: AbortSignal) => {
   const yearSpot = () => {
     const box = hero.getBoundingClientRect();
     const wide = width >= 900;
-    const size = wide ? Math.min(300, box.width * 0.24) : width * 0.3;
-    const { width: full } = pointsIn("2027", size, 20, { x: 0, y: 0 });
+    const words = document.createRange();
+    words.selectNodeContents(hero.querySelector(".lede") ?? title);
+    const room = box.right - words.getBoundingClientRect().right - 40;
+    const { width: unit } = pointsIn("2027", 100, 20, { x: 0, y: 0 });
+    const size = ((wide ? room : width * 0.8) / unit) * 100;
+    const full = (unit * size) / 100;
 
     return {
       size,
@@ -283,15 +287,10 @@ export const startMidnight = async (signal: AbortSignal) => {
     const spot = yearSpot();
     const gap = spot.size > 180 ? 7 : 5;
 
-    const { width: lead } = pointsIn(
-      "202".slice(0, start),
-      spot.size,
-      20,
-      {
-        x: 0,
-        y: 0,
-      }
-    );
+    const { width: lead } = pointsIn("202".slice(0, start), spot.size, 20, {
+      x: 0,
+      y: 0,
+    });
 
     const { points } = pointsIn(text, spot.size, gap, {
       x: spot.x + (start > 0 ? lead : 0),
@@ -303,11 +302,11 @@ export const startMidnight = async (signal: AbortSignal) => {
       const speed = 140 + Math.random() * 520;
       sparks.push({
         age: 0,
-        color: isDark() ? GOLD : [23, 23, 23],
+        color: isDark() ? GOLD : pick(INK, GOLD),
         drag: 3,
         home,
         life: 60,
-        size: (isDark() ? 8.5 : 6.5) * (spot.size > 180 ? 1.15 : 0.85),
+        size: (isDark() ? 7.5 : 8.5) * (spot.size > 180 ? 1.1 : 0.8),
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         x: from.x,
@@ -447,41 +446,22 @@ export const startMidnight = async (signal: AbortSignal) => {
     const dark = isDark();
     const moved = window.scrollY - scrolled;
     scrolled = window.scrollY;
-    context.globalCompositeOperation = "source-over";
-
-    if (dark && !moved) {
-      // Leave a short tail behind every spark.
-      context.globalCompositeOperation = "destination-out";
-      context.fillStyle = "rgb(0 0 0 / 26%)";
-      context.fillRect(0, 0, width, height);
-    } else {
-      context.clearRect(0, 0, width, height);
-    }
-
+    context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = dark ? "lighter" : "source-over";
     context.globalAlpha = 1;
+    context.lineCap = "round";
 
     rockets = rockets.filter((rocket) => {
       rocket.vy += 620 * delta;
       rocket.x += rocket.vx * delta;
       rocket.y += rocket.vy * delta - moved;
-      const sprite = spriteFor(rocket.color);
-      context.drawImage(sprite, rocket.x - 5, rocket.y - 5, 10, 10);
-
-      if (!dark) {
-        sparks.push({
-          age: 0,
-          color: [90, 90, 90],
-          drag: 3,
-          home: null,
-          life: 0.5,
-          size: 5,
-          vx: 0,
-          vy: 20,
-          x: rocket.x,
-          y: rocket.y,
-        });
-      }
+      context.globalAlpha = 0.9;
+      context.strokeStyle = `rgb(${rocket.color.join(" ")})`;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(rocket.x, rocket.y);
+      context.lineTo(rocket.x - rocket.vx * 0.06, rocket.y - rocket.vy * 0.06);
+      context.stroke();
 
       if (rocket.vy > -40) {
         burst(rocket.x, rocket.y, rocket.color);
@@ -506,7 +486,7 @@ export const startMidnight = async (signal: AbortSignal) => {
       } else {
         const slow = Math.exp(-spark.drag * delta);
         spark.vx *= slow;
-        spark.vy = spark.vy * slow + (dark ? 170 : 70) * delta;
+        spark.vy = spark.vy * slow + 150 * delta;
       }
 
       spark.x += spark.vx * delta;
@@ -523,19 +503,33 @@ export const startMidnight = async (signal: AbortSignal) => {
             0.28 * Math.sin(clock * 9 + spark.home.x * 1.7 + spark.home.y)
           : 1;
 
-      // Light burns out; ink spreads and thins.
-      const size =
-        dark || spark.home ? spark.size : spark.size * (0.8 + (1 - left) * 2.6);
+      context.globalAlpha = clamp(left * 1.7) * twinkle;
 
-      context.globalAlpha =
-        clamp(dark ? left * 1.6 : left * (spark.home ? 1 : 0.8)) * twinkle;
-      context.drawImage(
-        spriteFor(spark.color),
-        spark.x - size,
-        spark.y - size,
-        size * 2,
-        size * 2
-      );
+      if (spark.home) {
+        context.fillStyle = `rgb(${spark.color.join(" ")})`;
+        context.beginPath();
+        context.arc(spark.x, spark.y, spark.size * 0.28, 0, Math.PI * 2);
+        context.fill();
+      } else {
+        // A stroke of light, or of ink by day, that shortens as it slows.
+        context.strokeStyle = `rgb(${spark.color.join(" ")})`;
+        context.lineWidth = Math.max(0.6, spark.size * 0.34 * left);
+        context.beginPath();
+        context.moveTo(spark.x, spark.y);
+        context.lineTo(spark.x - spark.vx * 0.085, spark.y - spark.vy * 0.085);
+        context.stroke();
+      }
+
+      if (dark) {
+        context.globalAlpha *= 0.75;
+        context.drawImage(
+          spriteFor(spark.color),
+          spark.x - spark.size,
+          spark.y - spark.size,
+          spark.size * 2,
+          spark.size * 2
+        );
+      }
 
       return true;
     });

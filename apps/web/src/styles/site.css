@@ -3450,22 +3450,24 @@
   }
   .ny-shadow {
     position: absolute;
-    top: calc(100% - 0.4em);
-    left: 0;
-    width: 100%;
+    inset: 0;
     color: #1c1020;
     opacity: var(--ny-shade, 0);
     filter: blur(1.6px);
     pointer-events: none;
-    transform: skewX(calc(var(--ny-lean) * 1)) scaleY(calc(var(--ny-long) * -1));
-    transform-origin: 0 0;
-    mask-image: linear-gradient(transparent 20%, #000);
+    transform: skewX(calc(var(--ny-lean) * -1))
+      scaleY(calc(var(--ny-long) * -1));
+    transform-origin: 0 calc(100% - 0.21em);
+    mask-image: linear-gradient(transparent 30%, #000 92%);
   }
   .snow-line {
     position: relative;
   }
   .snow-greeting.two-lines .ny-shadow > span {
     display: block;
+  }
+  .first-light:not(.ny-scrolled) .site-top {
+    background: transparent;
   }
   .ny-night .mark img {
     filter: invert(1);

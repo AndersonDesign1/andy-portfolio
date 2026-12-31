@@ -164,7 +164,14 @@ const momentAt = (moments: Moment[], t: number): Moment => {
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-const TOKENS = ["--bg", "--background", "--fg", "--fg-2", "--mute"] as const;
+const TOKENS = [
+  "--bg",
+  "--background",
+  "--fg",
+  "--foreground",
+  "--fg-2",
+  "--mute",
+] as const;
 
 export const startFirstLight = async (signal: AbortSignal) => {
   const title = document.querySelector<HTMLElement>(".hero h1");
@@ -232,7 +239,7 @@ export const startFirstLight = async (signal: AbortSignal) => {
       `radial-gradient(${spread}px ${spread * 0.52}px at ${x}px ${middle}px, ${css(now.glow, now.haze * 0.62)}, ${css(now.glow, 0)})`,
     ].join(",");
 
-    const values = [now.bg, now.bg, now.fg, now.soft, now.soft];
+    const values = [now.bg, now.bg, now.fg, now.fg, now.soft, now.soft];
 
     for (const [i, token] of TOKENS.entries()) {
       root.style.setProperty(token, css(values[i] ?? now.fg));
@@ -242,12 +249,12 @@ export const startFirstLight = async (signal: AbortSignal) => {
 
     // The lower the sun, the longer the shadow.
     const up = clamp((horizon - y) / Math.max(1, horizon - high));
-    root.style.setProperty("--ny-long", String(mix(1.55, 0.5, up)));
+    root.style.setProperty("--ny-long", String(mix(1.3, 0.34, up)));
     root.style.setProperty("--ny-lean", `${mix(58, 34, up)}deg`);
 
     root.style.setProperty(
       "--ny-shade",
-      dark ? "0" : String(clamp((t - 0.3) / 0.25) * mix(0.42, 0.13, up))
+      dark ? "0" : String(clamp((t - 0.3) / 0.25) * mix(0.3, 0.16, up))
     );
   };
 
@@ -311,6 +318,12 @@ export const startFirstLight = async (signal: AbortSignal) => {
 
   watcher.observe(root, { attributeFilter: ["class"] });
 
+  // The header clears for the sky, and fills again once content is under it.
+  const cover = () => root.classList.toggle("ny-scrolled", window.scrollY > 24);
+
+  cover();
+  window.addEventListener("scroll", cover, { passive: true, signal });
+
   window.addEventListener(
     "resize",
     () => {
@@ -326,7 +339,7 @@ export const startFirstLight = async (signal: AbortSignal) => {
     watcher.disconnect();
     cancelAnimationFrame(frame);
     sky.remove();
-    root.classList.remove("first-light", "ny-night");
+    root.classList.remove("first-light", "ny-night", "ny-scrolled");
 
     for (const token of [...TOKENS, "--ny-long", "--ny-lean", "--ny-shade"]) {
       root.style.removeProperty(token);
