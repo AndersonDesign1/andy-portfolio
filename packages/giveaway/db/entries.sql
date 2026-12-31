@@ -11,11 +11,3 @@ CREATE UNIQUE INDEX IF NOT EXISTS giveaway_entries_one_per_inbox
     (data->>'emailKey')
   )
   WHERE collection = 'giveaway-entries';
-
--- Sign-in links and sessions for the private dashboard. Only hashes are kept.
-CREATE TABLE IF NOT EXISTS giveaway_admin_tokens (
-  token_hash text PRIMARY KEY,
-  kind text NOT NULL CHECK (kind IN ('link', 'session')),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  expires_at timestamptz NOT NULL
-);

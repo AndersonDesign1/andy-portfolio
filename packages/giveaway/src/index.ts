@@ -13,11 +13,15 @@ import type {
 import type { Database } from "@usegraft/db";
 
 import * as functions from "./functions.ts";
-import { ENTER, OWN } from "./scopes.ts";
+import { ENTER } from "./scopes.ts";
 
 export { DECISIONS, ROUTES } from "./entry.ts";
 
 export type { EntryRecord } from "./entry.ts";
+
+export { OWN } from "./scopes.ts";
+
+export type { FunctionActor } from "@usegraft/core";
 
 export type { SaveOutcome } from "./functions.ts";
 
@@ -27,13 +31,6 @@ export const visitor = (key: string): FunctionActor => ({
   kind: "human",
   scopes: [ENTER],
 });
-
-/** Me, once the dashboard has checked its sign-in. */
-export const OWNER: FunctionActor = {
-  id: "owner",
-  kind: "human",
-  scopes: [OWN],
-};
 
 /** A function that said no; `code` is Graft's, like RATE_LIMITED. */
 export class GiveawayError extends Error {

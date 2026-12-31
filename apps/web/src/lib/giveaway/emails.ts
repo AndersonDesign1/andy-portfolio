@@ -95,12 +95,21 @@ export const confirmedMail = (entry: Entry) =>
         "Anderson",
       ]);
 
+const sentAt = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  month: "short",
+  timeZone: "Africa/Lagos",
+});
+
+/** The time keeps Gmail from folding these into one, with a dead link on top. */
 export const signInMail = (href: string) =>
   compose(
-    "Sign in to your giveaway dashboard",
+    `Your dashboard sign-in link, ${sentAt.format(new Date())}`,
     [
       "Hi Anderson,",
-      "This link signs you in. It works once, for the next 15 minutes.",
+      "This link signs you in to your giveaway entries. It works once, for the next 15 minutes, and any link I sent before it has stopped working.",
       "If you didn't ask for it, ignore it.",
     ],
     { href, label: "Open the dashboard" }

@@ -2,6 +2,7 @@
  * Everything that can be done with an entry. Each function names the scope it
  * needs, reads included, because Graft lets anyone call a query without one.
  */
+import { requireScopes } from "@usegraft/auth";
 import {
   defineFunction,
   field,
@@ -9,7 +10,7 @@ import {
   listRecords,
   updateRecord,
 } from "@usegraft/core";
-import type { FunctionActor, RecordContext } from "@usegraft/core";
+import type { RecordContext } from "@usegraft/core";
 import { and, dataRecords, desc, eq, sql } from "@usegraft/db";
 
 import {
@@ -22,11 +23,6 @@ import {
 } from "./entry.ts";
 import type { EntryData, EntryRecord } from "./entry.ts";
 import { ENTER, OWN } from "./scopes.ts";
-
-const needs =
-  (scope: string) =>
-  ({ actor }: { actor: FunctionActor }) =>
-    actor.scopes.includes(scope);
 
 /** Confirmation emails one inbox can get, and how far apart. */
 const MAX_CONFIRM_SENDS = 5;
@@ -109,7 +105,7 @@ const tokenHash = field.string({
 });
 
 export const saveEntry = defineFunction({
-  access: needs(ENTER),
+  access: requireScopes(ENTER),
   description:
     "Save an entry. Sending the form again before confirming updates it.",
   handler: async (context): Promise<{ outcome: SaveOutcome }> => {
@@ -180,7 +176,7 @@ export const saveEntry = defineFunction({
 });
 
 export const releaseConfirmation = defineFunction({
-  access: needs(ENTER),
+  access: requireScopes(ENTER),
   description:
     "Let the same person try again at once when their email couldn't be sent.",
   handler: async (context) => {
@@ -207,7 +203,7 @@ export const releaseConfirmation = defineFunction({
 });
 
 export const confirmEntry = defineFunction({
-  access: needs(ENTER),
+  access: requireScopes(ENTER),
   description:
     "Mark an entry confirmed. Opening the link again changes nothing.",
   handler: async (context) => {
@@ -232,7 +228,7 @@ export const confirmEntry = defineFunction({
 });
 
 export const listEntries = defineFunction({
-  access: needs(OWN),
+  access: requireScopes(OWN),
   description: "Every entry in one giveaway, newest first.",
   // Straight from the table: listRecords stops at 500 with no next page, and
   // an entry left off the list would never be read.
@@ -269,7 +265,7 @@ export const listEntries = defineFunction({
 });
 
 export const decideEntry = defineFunction({
-  access: needs(OWN),
+  access: requireScopes(OWN),
   description:
     "Save a decision. Refused once the result has been emailed, or for an offer nobody asked to be emailed.",
   handler: async (context) => {
@@ -298,7 +294,7 @@ export const decideEntry = defineFunction({
 });
 
 export const claimResult = defineFunction({
-  access: needs(OWN),
+  access: requireScopes(OWN),
   description:
     "Claim the one result email an entry can get, so two presses can't send two.",
   handler: (context) =>
@@ -320,7 +316,7 @@ export const claimResult = defineFunction({
 });
 
 export const releaseResult = defineFunction({
-  access: needs(OWN),
+  access: requireScopes(OWN),
   description: "Give the result email back when it couldn't be sent.",
   handler: async (context) => {
     const released = await changeEntry(context, context.input.id, () => ({

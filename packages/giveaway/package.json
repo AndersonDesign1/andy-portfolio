@@ -13,6 +13,7 @@
     "lint:fix": "oxlint --config oxlint.config.mts --fix ."
   },
   "dependencies": {
+    "@usegraft/auth": "^1.0.0-beta.13",
     "@usegraft/core": "^1.0.0-beta.13",
     "@usegraft/db": "^1.0.0-beta.13"
   },

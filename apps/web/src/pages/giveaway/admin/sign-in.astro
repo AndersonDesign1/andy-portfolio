@@ -4,7 +4,7 @@
  * apps open links by themselves and each one only works once.
  */
 import BaseLayout from "../../../layouts/base-layout.astro";
-import { signIn } from "../../../lib/giveaway/admin";
+import { signIn } from "../../../lib/giveaway/auth";
 import { withDatabase } from "../../../lib/giveaway/database";
 
 export const prerender = false;
@@ -14,15 +14,22 @@ let failed = "";
 
 if (Astro.request.method === "POST") {
   try {
-    const signedIn = await withDatabase((db) =>
-      signIn(db, Astro.cookies, token, Astro.url.protocol === "https:")
-    );
+    const cookies = await withDatabase((db) => signIn(db, Astro, token));
 
-    if (signedIn) {
-      return Astro.redirect("/giveaway/admin", 303);
+    if (cookies) {
+      const headers = new Headers({
+        "Cache-Control": "private, no-store",
+        Location: "/giveaway/admin",
+      });
+
+      for (const cookie of cookies) {
+        headers.append("Set-Cookie", cookie);
+      }
+
+      return new Response(null, { headers, status: 303 });
     }
 
-    failed = "That link has been used or has run out. Ask for a new one.";
+    failed = "This link has been used, has run out, or a newer one replaced it. Open the newest email, or ask for another.";
   } catch (error) {
     console.error("[giveaway] sign-in link", error);
     failed = "That didn't work. Try again in a minute.";

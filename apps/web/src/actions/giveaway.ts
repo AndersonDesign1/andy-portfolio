@@ -1,14 +1,21 @@
 import { GiveawayError } from "@andy-portfolio/giveaway";
+import type { FunctionActor } from "@andy-portfolio/giveaway";
+import type { Database } from "@usegraft/db";
 import { z } from "astro/zod";
 import { ActionError, defineAction } from "astro:actions";
 import type { ActionAPIContext } from "astro:actions";
 
 import { CONDITIONS, OPENS_ON, OPENS_TIME } from "@/data/giveaway";
 import { getResendEnv } from "@/lib/env";
-import { createSignInToken, isSignedIn, signOut } from "@/lib/giveaway/admin";
+import {
+  isOwner,
+  ownerActor,
+  sendSignInLink,
+  signOut,
+} from "@/lib/giveaway/auth";
 import { giveawayNow } from "@/lib/giveaway/clock";
 import { withDatabase } from "@/lib/giveaway/database";
-import { receivedMail, resultMail, signInMail } from "@/lib/giveaway/emails";
+import { receivedMail, resultMail } from "@/lib/giveaway/emails";
 import {
   DECISIONS,
   claimResult,
@@ -19,7 +26,13 @@ import {
 } from "@/lib/giveaway/entries";
 import { ROUTES, problemsIn } from "@/lib/giveaway/form";
 import { currentPhase } from "@/lib/giveaway/phase";
-import { ownerEmail, sendMail } from "@/lib/giveaway/send-mail";
+import { sendMail } from "@/lib/giveaway/send-mail";
+import {
+  claimLink,
+  countWrongTry,
+  releaseLink,
+  waitLeft,
+} from "@/lib/giveaway/sign-in-tries";
 import { visitorKey } from "@/lib/giveaway/tokens";
 import { passedCheck } from "@/lib/giveaway/turnstile";
 
@@ -67,18 +80,20 @@ const requireOpen = (context: ActionAPIContext) => {
 /** Runs `work` for me alone: every dashboard action goes through here. */
 const asOwner = <T>(
   context: ActionAPIContext,
-  work: Parameters<typeof withDatabase<T>>[0]
+  work: (db: Database, owner: FunctionActor) => Promise<T>
 ) =>
   guarded("dashboard", () =>
     withDatabase(async (db) => {
-      if (!(await isSignedIn(db, context.cookies))) {
+      const owner = await ownerActor(db, context);
+
+      if (!owner) {
         throw new ActionError({
           code: "UNAUTHORIZED",
           message: "Sign in again to do that.",
         });
       }
 
-      return work(db);
+      return work(db, owner);
     })
   );
 
@@ -204,30 +219,62 @@ const enter = defineAction({
     }),
 });
 
+/** "Try again in 5 minutes." */
+const tryAgainIn = (seconds: number) => {
+  const minutes = Math.ceil(seconds / 60);
+
+  const [count, unit] =
+    minutes < 60 ? [minutes, "minute"] : [Math.ceil(minutes / 60), "hour"];
+
+  return `Try again in ${count} ${unit}${count === 1 ? "" : "s"}.`;
+};
+
+const tooManyTries = (seconds: number) =>
+  new ActionError({
+    code: "TOO_MANY_REQUESTS",
+    message: `Too many tries. ${tryAgainIn(seconds)}`,
+  });
+
 const requestSignIn = defineAction({
   accept: "form",
   handler: ({ email }, context) =>
-    guarded("sign-in", async () => {
-      // Any other address gets the same answer, and no email.
-      if (email.toLowerCase() !== ownerEmail().toLowerCase()) {
+    guarded("sign-in", () =>
+      withDatabase(async (db) => {
+        const { RESEND_API_KEY } = getResendEnv();
+        const visitor = visitorKey(context.clientAddress, RESEND_API_KEY);
+        const wait = await waitLeft(db, visitor);
+
+        if (!isOwner(email)) {
+          if (wait > 0) {
+            throw tooManyTries(wait);
+          }
+
+          const next = await countWrongTry(db, visitor);
+
+          throw new ActionError({
+            code: "FORBIDDEN",
+            message: `That email can't sign in here.${next > 0 ? ` ${tryAgainIn(next)}` : ""}`,
+          });
+        }
+
+        if (await claimLink(db, visitor)) {
+          try {
+            await sendSignInLink(db, context);
+          } catch (error) {
+            await releaseLink(db, visitor);
+            throw error;
+          }
+        }
+
+        // My link still goes out while someone on my network has to wait, but
+        // the page says the same to everyone, or waiting would stop no guess.
+        if (wait > 0) {
+          throw tooManyTries(wait);
+        }
+
         return { ok: true };
-      }
-
-      const token = await withDatabase(createSignInToken);
-
-      if (token) {
-        const link = new URL("/giveaway/admin/sign-in", context.url.origin);
-        link.searchParams.set("token", token);
-
-        await sendMail(
-          ownerEmail(),
-          signInMail(link.href),
-          `giveaway-sign-in/${token.slice(0, 24)}`
-        );
-      }
-
-      return { ok: true };
-    }),
+      })
+    ),
   input: z.object({ email: z.string().trim().max(254) }),
 });
 
@@ -235,7 +282,12 @@ const leave = defineAction({
   accept: "form",
   handler: (_input, context) =>
     guarded("sign-out", async () => {
-      await withDatabase((db) => signOut(db, context.cookies));
+      const names = await withDatabase((db) => signOut(db, context));
+      const secure = context.url.protocol === "https:";
+
+      for (const name of names) {
+        context.cookies.delete(name, { path: "/", secure });
+      }
 
       return { ok: true };
     }),
@@ -244,7 +296,7 @@ const leave = defineAction({
 const decide = defineAction({
   accept: "form",
   handler: (input, context) =>
-    asOwner(context, async (db) => {
+    asOwner(context, async (db, owner) => {
       if (input.decision === "offer" && !input.discount) {
         throw new ActionError({
           code: "BAD_REQUEST",
@@ -252,7 +304,7 @@ const decide = defineAction({
         });
       }
 
-      const saved = await decideEntry(db, {
+      const saved = await decideEntry(db, owner, {
         decision: input.decision,
         discount:
           input.decision === "offer"
@@ -282,8 +334,8 @@ const decide = defineAction({
 const sendResult = defineAction({
   accept: "form",
   handler: ({ id }, context) =>
-    asOwner(context, async (db) => {
-      const entry = await claimResult(db, id);
+    asOwner(context, async (db, owner) => {
+      const entry = await claimResult(db, owner, id);
       const mail = entry && resultMail(entry);
 
       if (!mail) {
@@ -296,7 +348,7 @@ const sendResult = defineAction({
       try {
         await sendMail(entry.email, mail, `giveaway-result/${id}`);
       } catch (error) {
-        await releaseResult(db, id);
+        await releaseResult(db, owner, id);
         throw error;
       }
 

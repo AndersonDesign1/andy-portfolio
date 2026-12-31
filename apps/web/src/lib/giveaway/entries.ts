@@ -2,8 +2,12 @@
  * The site's side of the giveaway's entries. They're kept by Graft, and only
  * its functions touch them: see packages/giveaway.
  */
-import { OWNER, giveaway, visitor } from "@andy-portfolio/giveaway";
-import type { DECISIONS, EntryRecord } from "@andy-portfolio/giveaway";
+import { giveaway, visitor } from "@andy-portfolio/giveaway";
+import type {
+  DECISIONS,
+  EntryRecord,
+  FunctionActor,
+} from "@andy-portfolio/giveaway";
 import type { Database } from "@usegraft/db";
 
 import { EDITION } from "@/lib/giveaway/edition";
@@ -81,9 +85,10 @@ const sameName = ({ businessKey, route }: Entry) => `${route}/${businessKey}`;
 
 /** Every entry in this giveaway, newest first, and how many can't be read. */
 export const listEntries = async (
-  db: Database
+  db: Database,
+  owner: FunctionActor
 ): Promise<{ entries: ListedEntry[]; unreadable: number }> => {
-  const { entries, unreadable } = await giveaway(db, OWNER).listEntries({
+  const { entries, unreadable } = await giveaway(db, owner).listEntries({
     edition: EDITION,
   });
 
@@ -101,6 +106,7 @@ export const listEntries = async (
 /** Saves what I've decided. False once the result has been emailed. */
 export const decideEntry = async (
   db: Database,
+  owner: FunctionActor,
   decision: {
     decision: Decision;
     discount?: number;
@@ -108,7 +114,7 @@ export const decideEntry = async (
     personalLine: string;
   }
 ) => {
-  const { saved } = await giveaway(db, OWNER).decideEntry(decision);
+  const { saved } = await giveaway(db, owner).decideEntry(decision);
 
   return saved;
 };
@@ -117,8 +123,8 @@ export const decideEntry = async (
  * Claims the one result email an entry can get, so two presses can't send two.
  * Returns the entry to write to, or null if there's nothing to send.
  */
-export const claimResult = (db: Database, id: string) =>
-  giveaway(db, OWNER).claimResult({ id });
+export const claimResult = (db: Database, owner: FunctionActor, id: string) =>
+  giveaway(db, owner).claimResult({ id });
 
-export const releaseResult = (db: Database, id: string) =>
-  giveaway(db, OWNER).releaseResult({ id });
+export const releaseResult = (db: Database, owner: FunctionActor, id: string) =>
+  giveaway(db, owner).releaseResult({ id });

@@ -3,7 +3,7 @@
 import { actions } from "astro:actions";
 import AdminEntry from "../../../components/giveaway/admin-entry.astro";
 import BaseLayout from "../../../layouts/base-layout.astro";
-import { hasSessionCookie, isSignedIn } from "../../../lib/giveaway/admin";
+import { hasSessionCookie, ownerActor } from "../../../lib/giveaway/auth";
 import { withDatabase } from "../../../lib/giveaway/database";
 import { listEntries } from "../../../lib/giveaway/entries";
 import type { ListedEntry } from "../../../lib/giveaway/entries";
@@ -73,11 +73,13 @@ let entries: ListedEntry[] | null = null;
 let unreadable = 0;
 let unavailable = false;
 
-if (hasSessionCookie(Astro.cookies) && !left) {
+if (hasSessionCookie(Astro) && !left) {
   try {
-    const listed = await withDatabase(async (db) =>
-      (await isSignedIn(db, Astro.cookies)) ? listEntries(db) : null
-    );
+    const listed = await withDatabase(async (db) => {
+      const owner = await ownerActor(db, Astro);
+
+      return owner && listEntries(db, owner);
+    });
 
     if (listed) {
       ({ entries, unreadable } = listed);
@@ -149,7 +151,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     {
       !(entries || unavailable) && (
         asked && !asked.error ? (
-          <p class="adm-note" role="status">If that's my address, a sign-in link is on its way. It works for 15 minutes.</p>
+          <p class="adm-note" role="status">Check your email for the newest link. It works once, for 15 minutes, and older ones have stopped working.</p>
         ) : (
           <form action={actions.giveaway.requestSignIn} class="adm-sign-in" method="POST">
             <label class="adm-field">
@@ -163,3 +165,20 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     }
   </div>
 </BaseLayout>
+
+<script>
+  // One press, one email. The form is read first, then the button rests.
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector<HTMLFormElement>(".adm-sign-in");
+    const button = form?.querySelector<HTMLButtonElement>("button");
+
+    form?.addEventListener("submit", () => {
+      window.setTimeout(() => {
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Sending";
+        }
+      }, 0);
+    });
+  });
+</script>

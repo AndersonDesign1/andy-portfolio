@@ -81,7 +81,14 @@ The giveaway's entries live in their own Neon project, `portfolio-giveaway`, apa
 - Make each configuration from Neon's **unpooled** connection string, with **caching off**: a cached read would hide an entry that was just confirmed.
 - The ids go in `wrangler.jsonc`, under `hyperdrive` and `previews.hyperdrive`. They aren't secret; the connection strings are. Previews also need `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` before the form can take an entry, because the entry only counts once its email is opened.
 - Without a binding, the code connects straight to `GIVEAWAY_DATABASE_URL` if that's set (local work, or another host).
-- The tables: in `packages/giveaway`, run `bun run db:migrate` with `DATABASE_URL` set to the branch's own address, then `db/entries.sql` as the database owner. Both are safe to run again.
+- The tables: in `packages/giveaway`, run `bun run db:migrate` with `DATABASE_URL` set to the branch's own address, then `db/entries.sql` and `db/sign-in.sql` as the database owner. All of it is safe to run again.
+
+### The dashboard's sign-in
+
+`/giveaway/admin` opens with a one-time link emailed to `CONTACT_EMAIL`, the only address that can sign in; without that setting nobody can. Better Auth (`src/lib/giveaway/auth.ts`) sends the link and keeps the session, and Graft Auth checks the token it signs and gives the functions their owner. Better Auth's own addresses aren't public.
+
+- It needs `BETTER_AUTH_SECRET`, 32 random characters or more (`openssl rand -base64 32`), a different one for the live Worker and for previews. If it ever changes, empty `giveaway_auth_session` and `giveaway_auth_jwks`: they were made with the old one.
+- A wrong address is refused on the page. After the third wrong try a visitor waits a minute, then 5, 15, an hour, and a day.
 
 ## File storage (R2)
 

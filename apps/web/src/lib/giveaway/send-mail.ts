@@ -4,9 +4,19 @@ import { getResendEnv } from "@/lib/env";
 import type { Mail } from "@/lib/giveaway/emails";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-/** Where my own copies and sign-in links go. */
-export const ownerEmail = () =>
-  getResendEnv().CONTACT_EMAIL ?? "josanderson25@gmail.com";
+/**
+ * Where my own copies and sign-in links go, and the only address that can sign
+ * in to the dashboard. Without CONTACT_EMAIL it throws, so nobody can.
+ */
+export const ownerEmail = () => {
+  const { CONTACT_EMAIL: owner } = getResendEnv();
+
+  if (!owner) {
+    throw new Error("CONTACT_EMAIL isn't set.");
+  }
+
+  return owner;
+};
 
 /**
  * Sends one email from me; throws if Resend refuses it. Resend drops a second

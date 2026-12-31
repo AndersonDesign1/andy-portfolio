@@ -74,6 +74,10 @@ export const getTurnstileSecret = () =>
     .min(1)
     .parse(readEnv("TURNSTILE_SECRET_KEY") ?? readEnv("TURNSTILE_SECRET"));
 
+/** Signs the giveaway dashboard's sessions: 32 random characters or more. */
+export const getAuthSecret = () =>
+  z.string().min(32).parse(readEnv("BETTER_AUTH_SECRET"));
+
 const tutorEnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   NEON_AI_GATEWAY_BASE_URL: z.url(),
