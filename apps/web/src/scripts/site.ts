@@ -1507,7 +1507,7 @@ document.addEventListener("astro:page-load", init);
 document.addEventListener("astro:before-swap", (event) => {
   page.abort();
 
-  // Keeps the header's fireworks button from blinking between pages.
+  // Keeps the header's fireworks button in place between pages.
   const { season } = document.documentElement.dataset;
 
   if (season) {
