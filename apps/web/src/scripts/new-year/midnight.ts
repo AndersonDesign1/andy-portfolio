@@ -48,6 +48,11 @@ const wait = (ms: number, signal: AbortSignal, run: () => void) => {
 
 const YEAR_FONT = '"Inter Variable", Inter, sans-serif';
 
+/** Of the font size: where the digits stand, and how tall they are. */
+const BASELINE = 0.86;
+const DIGIT_HEIGHT = 0.73;
+const YEAR_MARGIN = 12;
+
 const measureText = (text: string, size: number) => {
   const context = document.createElement("canvas").getContext("2d");
 
@@ -72,7 +77,7 @@ const inkPoints = (text: string, size: number, origin: Point): Point[] => {
   }
 
   context.font = `640 ${size}px ${YEAR_FONT}`;
-  context.fillText(text, 0, size * 0.86);
+  context.fillText(text, 0, size * BASELINE);
   const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
   const gap = size > 180 ? 7 : 5;
   const points: Point[] = [];
@@ -115,13 +120,16 @@ const yearSpot = ({ hero, lede, shelf, title }: Parts) => {
     };
   }
 
-  const across = window.innerWidth * 0.62;
-  const size = across / unit;
+  // Whatever is free between the last line and the picture.
+  const top = hero.lastElementChild?.getBoundingClientRect().bottom ?? box.top;
+  const room = shelf.getBoundingClientRect().top - top;
+  const tall = (room - YEAR_MARGIN * 2) / DIGIT_HEIGHT;
+  const size = Math.max(40, Math.min((window.innerWidth * 0.62) / unit, tall));
 
   return {
     size,
-    x: (box.left + box.right - across) / 2,
-    y: shelf.getBoundingClientRect().top - size * 0.98,
+    x: (box.left + box.right - size * unit) / 2,
+    y: top + room / 2 - size * (BASELINE - DIGIT_HEIGHT / 2),
   };
 };
 
@@ -220,19 +228,22 @@ const holdStill = (parts: Parts, signal: AbortSignal) => {
             { at: { x: width * 0.76, y: 150 }, power: 0.5 },
             { at: { x: width * 0.92, y: 210 }, power: 0.9 },
           ]
-        : [{ at: { x: width * 0.78, y: 112 }, power: 0.16 }]
+        : [{ at: { x: width * 0.8, y: 102 }, power: 0.1 }]
     );
   };
 
   let drawing = new AbortController();
   let drawnDark = isDark();
-  let drawnWidth = window.innerWidth;
+  let drawnFor = "";
+
+  /** The song in the hero arrives late and can add a line. */
+  const room = () => `${window.innerWidth} ${parts.hero.offsetHeight}`;
 
   const redraw = () => {
     drawing.abort();
     drawing = new AbortController();
     drawnDark = isDark();
-    drawnWidth = window.innerWidth;
+    drawnFor = room();
     draw(drawing.signal);
   };
 
@@ -245,17 +256,17 @@ const holdStill = (parts: Parts, signal: AbortSignal) => {
   });
 
   watcher.observe(document.documentElement, { attributeFilter: ["class"] });
-  window.addEventListener(
-    "resize",
-    () => {
-      if (window.innerWidth !== drawnWidth) {
-        redraw();
-      }
-    },
-    { signal }
-  );
+
+  const sizer = new ResizeObserver(() => {
+    if (room() !== drawnFor) {
+      redraw();
+    }
+  });
+
+  sizer.observe(parts.hero);
   signal.addEventListener("abort", () => {
     watcher.disconnect();
+    sizer.disconnect();
     drawing.abort();
   });
 };
