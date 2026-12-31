@@ -51,7 +51,7 @@ const TickRow = ({
 }) => (
   <label
     className={cn(
-      "flex cursor-pointer items-start gap-4 rounded-[16px] bg-[var(--surface)] p-4 text-[16px] leading-[1.5] text-[var(--fg)]",
+      "relative flex cursor-pointer items-start gap-4 rounded-[16px] bg-[var(--surface)] p-4 text-[16px] leading-[1.5] text-[var(--fg)]",
       missing && "shadow-[inset_0_0_0_1.5px_var(--fg)]"
     )}
   >
@@ -193,7 +193,7 @@ const DomainQuestion = () => {
           ] as const
         ).map(([value, label]) => (
           <label
-            className="flex cursor-pointer items-center gap-3 rounded-[14px] bg-[var(--surface)] px-4 py-3 text-[16px] has-checked:bg-[var(--fg)] has-checked:text-[var(--bg)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-[var(--fg)]"
+            className="relative flex cursor-pointer items-center gap-3 rounded-[14px] bg-[var(--surface)] px-4 py-3 text-[16px] has-checked:bg-[var(--fg)] has-checked:text-[var(--bg)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-[var(--fg)]"
             key={value}
           >
             <input

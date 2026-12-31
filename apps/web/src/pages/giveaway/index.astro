@@ -1,5 +1,5 @@
 ---
-import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import GiveawayEnded from "../../components/giveaway-ended.astro";
 import Icon from "../../components/site/icon.astro";
 import { CLOSES_ON, CONDITIONS, I_COVER, YOU_COVER } from "../../data/giveaway";
@@ -12,6 +12,9 @@ export const prerender = false;
 const phase = currentPhase();
 const days = daysLeft();
 
+const leftToEnter =
+  days === 0 ? "Last day to enter" : `${days} ${days === 1 ? "day" : "days"} left`;
+
 const steps = [
   {
     title: "Enter and confirm",
@@ -19,7 +22,7 @@ const steps = [
   },
   {
     title: "I read every entry",
-    line: `I'll go through them after ${CLOSES_ON}. I'm looking for businesses a website would really help.`,
+    line: `I'll go through them after ${CLOSES_ON}, and then I'll choose.`,
   },
   {
     title: "You hear from me",
@@ -47,23 +50,23 @@ const steps = [
             <a class="btn solid" href="/giveaway/enter">
               Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
             </a>
-            <span class="small">{days === 1 ? "Last day to enter" : `${days} days left`}</span>
+            <span class="small">{leftToEnter}</span>
           </div>
         </div>
 
         <section aria-labelledby="give-ready" class="give-rules">
           <h2 id="give-ready">Only enter if all {CONDITIONS.length} are true.</h2>
-          <ul>
-            {CONDITIONS.map(({ detail, title }) => (
+          <ol>
+            {CONDITIONS.map(({ detail, title }, index) => (
               <li>
-                <span class="give-tick"><Icon icon={Tick02Icon} size={18} strokeWidth={2.2} /></span>
+                <span aria-hidden="true" class="give-count tnum">{index + 1}</span>
                 <div>
                   <h3>{title}</h3>
                   <p>{detail}</p>
                 </div>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
 
         <section aria-label="Who pays for what" class="give-split">

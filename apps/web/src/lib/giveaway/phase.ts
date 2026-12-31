@@ -19,6 +19,6 @@ export const currentPhase = (): Phase => {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Whole days to go, counting today. */
+/** Full days to go after today: 0 on the last day. */
 export const daysLeft = () =>
-  Math.max(0, Math.ceil((CLOSES_AT.getTime() - Date.now()) / DAY_MS));
+  Math.max(0, Math.floor((CLOSES_AT.getTime() - Date.now()) / DAY_MS));

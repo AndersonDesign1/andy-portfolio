@@ -50,8 +50,12 @@ const { pathname } = Astro.url;
 /** Full-screen tool pages: no footer and no Ask pill. */
 const focus = /^\/ai\/?$/u.test(pathname);
 
-// The contact page is already a form, and on phones the pill sat over Send.
-const askPill = !(focus || /^\/contact\/?$/u.test(pathname));
+// These pages are already forms, and on phones the pill sat over the button.
+const isForm = /^\/(?:contact|giveaway\/(?:admin|enter))(?:\/|$)/u.test(
+  pathname
+);
+
+const askPill = !(focus || isForm);
 const article = og?.kind === "case-study" || og?.kind === "blog";
 
 const person = {
@@ -91,8 +95,6 @@ if (article) {
 } else if (og?.kind === "home") {
   structured = homeData();
 }
-
-const hideCta = /^\/contact\/?$/u.test(pathname);
 
 // One soft crossfade for the whole view on page switches. Old and new run
 // with the same timing so their opacities always add up to one: the
@@ -192,7 +194,7 @@ const pageSwap = {
     <main id="content" tabindex="-1">
       <slot />
     </main>
-    {!focus && <SiteFooter hideCta={hideCta} post={og?.kind === "blog"} />}
+    {!focus && <SiteFooter hideCta={isForm} post={og?.kind === "blog"} />}
     {askPill && <AskPill />}
     {!focus && <ZoomView />}
     {/* Vercel-only beacons; skipped on the Cloudflare build (see CLOUDFLARE.md). */}
