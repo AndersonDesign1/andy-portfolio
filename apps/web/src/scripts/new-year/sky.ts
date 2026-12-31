@@ -70,6 +70,12 @@ const SPARK_GRAVITY = 150;
 const TAIL_SECONDS = 0.085;
 const SWELL_SECONDS = 0.22;
 const GLOW_FADE = 1.9;
+
+/** Bursts wait for each other this long, so the page never flickers. */
+const BURST_REST_MS = 500;
+
+/** Rockets burst when they've slowed to this. */
+const SPENT = -40;
 const LONGEST_FRAME = 0.04;
 const TURN = Math.PI * 2;
 
@@ -237,13 +243,7 @@ export const createSky = (signal: AbortSignal, options: SkyOptions) => {
   let frame = 0;
   let before = 0;
   let scrolled = 0;
-
-  const resize = () => {
-    const ratio = pixelRatio();
-    canvas.width = canvas.clientWidth * ratio;
-    canvas.height = canvas.clientHeight * ratio;
-    context?.setTransform(ratio, 0, 0, ratio, 0, 0);
-  };
+  let lastGlow = Number.NEGATIVE_INFINITY;
 
   const paint = () => {
     if (!context) {
@@ -263,9 +263,29 @@ export const createSky = (signal: AbortSignal, options: SkyOptions) => {
     }
   };
 
+  const resize = () => {
+    const ratio = pixelRatio();
+    const width = Math.round(canvas.clientWidth * ratio);
+    const height = Math.round(canvas.clientHeight * ratio);
+
+    // Setting the size wipes the canvas, even to the size it has.
+    if (canvas.width === width && canvas.height === height) {
+      return;
+    }
+
+    canvas.width = width;
+    canvas.height = height;
+    context?.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    if (still) {
+      paint();
+    }
+  };
+
   const burst = (center: Point, color: Rgb, power: number) => {
     sparks.push(...burstSparks(center, color, power));
     glows.push({ age: 0, color, power: Math.sqrt(power), ...center });
+    lastGlow = before;
   };
 
   /** What's in the air belongs to the page, so it scrolls with it. */
@@ -289,7 +309,8 @@ export const createSky = (signal: AbortSignal, options: SkyOptions) => {
   };
 
   const move = (delta: number) => {
-    for (const rocket of rockets) {
+    // A spent rocket hangs where it is until it's its turn to burst.
+    for (const rocket of rockets.filter(({ vy }) => vy <= SPENT)) {
       rocket.vy += ROCKET_GRAVITY * delta;
       rocket.x += rocket.vx * delta;
       rocket.y += rocket.vy * delta;
@@ -303,11 +324,11 @@ export const createSky = (signal: AbortSignal, options: SkyOptions) => {
       glow.age += delta;
     }
 
-    const spent = rockets.filter(({ vy }) => vy > -40);
-    rockets = rockets.filter(({ vy }) => vy <= -40);
+    const spent = rockets.find(({ vy }) => vy > SPENT);
 
-    for (const { color, power, x, y } of spent) {
-      burst({ x, y }, color, power);
+    if (spent && before - lastGlow >= BURST_REST_MS) {
+      rockets = rockets.filter((rocket) => rocket !== spent);
+      burst({ x: spent.x, y: spent.y }, spent.color, spent.power);
     }
 
     sparks = sparks.filter(({ age, life }) => age < life);
@@ -370,6 +391,7 @@ export const createSky = (signal: AbortSignal, options: SkyOptions) => {
     },
     glow: (at: Point, power: number) => {
       glows.push({ age: 0, color: GOLD, power, ...at });
+      lastGlow = performance.now();
       wake();
     },
     launch: ({ at, from, power }: Flight) => {

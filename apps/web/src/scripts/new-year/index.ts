@@ -22,6 +22,9 @@ interface Pace {
   strength: number;
 }
 
+/** Someone who presses start shouldn't wait to see it work. */
+const RESTART_SECONDS = 0.3;
+
 const HOME: Pace = { first: 5, least: 5, power: 1, spread: 5, strength: 1 };
 
 const PAGE: Pace = {
@@ -50,6 +53,9 @@ const QUIET_PATHS = /^\/(?:blog|case-studies|giveaway)\/.+|^\/contact\/?$/u;
 const CONTENT_WIDTH = 1120;
 const ROOMY_MARGIN = 90;
 
+/** The countdown plays once per visit, for whoever has motion on. */
+let countedDown = false;
+
 const readChoice = () => {
   try {
     return localStorage.getItem(CHOICE_KEY);
@@ -70,13 +76,16 @@ const isTyping = () =>
   document.activeElement?.matches("input, textarea, select") ?? false;
 
 /** In the margins when there are any, so the words stay clear. */
-const somewhere = (home: boolean) => {
+const somewhere = (home: boolean, small: boolean) => {
   const { innerHeight, innerWidth } = window;
   const margin = (innerWidth - CONTENT_WIDTH) / 2;
   const y = innerHeight * (0.1 + Math.random() * 0.2);
 
   if (home || margin < ROOMY_MARGIN) {
-    return { x: innerWidth * (0.12 + Math.random() * 0.76), y };
+    const x = innerWidth * (0.12 + Math.random() * 0.76);
+
+    // Small ones stay up by the header, over the gap above the title.
+    return { x, y: small ? innerHeight * (0.08 + Math.random() * 0.04) : y };
   }
 
   const inside = margin * (0.25 + Math.random() * 0.5);
@@ -104,10 +113,12 @@ const keepLaunching = (
       const home = pace.home && atTop;
 
       if (!(document.hidden || isTyping())) {
+        const power = pace.home && !atTop ? QUIET.power : pace.power;
+        const small = power <= QUIET.power;
         sky.launch({
-          at: somewhere(home),
+          at: somewhere(home, small),
           from: takeOff(home),
-          power: pace.home && !atTop ? QUIET.power : pace.power,
+          power,
         });
       }
 
@@ -124,15 +135,18 @@ const keepLaunching = (
 
 const decorate = async (
   signal: AbortSignal,
-  options: { countdown: boolean; still: boolean }
+  options: { restarted: boolean; still: boolean }
 ) => {
-  const { countdown, still } = options;
+  const { restarted, still } = options;
 
   if (location.pathname === "/") {
+    const countdown = !(still || countedDown);
+    countedDown ||= countdown;
     const sky = await startMidnight(signal, { countdown, still });
 
     if (sky) {
-      const first = countdown ? SHOW_SECONDS : HOME.first;
+      const soon = restarted ? RESTART_SECONDS : HOME.first;
+      const first = countdown ? SHOW_SECONDS : soon;
       keepLaunching(sky, signal, { ...HOME, first, home: true });
     }
 
@@ -154,10 +168,11 @@ const decorate = async (
   }
 
   const sky = createSky(signal, { still, strength: pace.strength });
-  keepLaunching(sky, signal, { ...pace, home: false });
+  const first = restarted ? RESTART_SECONDS : pace.first;
+  keepLaunching(sky, signal, { ...pace, first, home: false });
 };
 
-export const startNewYear = async (signal: AbortSignal, countdown: boolean) => {
+export const startNewYear = async (signal: AbortSignal) => {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const button = document.querySelector<HTMLButtonElement>(
@@ -170,7 +185,7 @@ export const startNewYear = async (signal: AbortSignal, countdown: boolean) => {
     playing.abort();
   });
 
-  const play = async (counting: boolean) => {
+  const play = async (restarted: boolean) => {
     playing.abort();
     playing = new AbortController();
     const choice = readChoice();
@@ -179,7 +194,7 @@ export const startNewYear = async (signal: AbortSignal, countdown: boolean) => {
     button?.setAttribute("aria-label", label);
     button?.setAttribute("title", label);
     button?.classList.toggle("off", still);
-    await decorate(playing.signal, { countdown: counting, still });
+    await decorate(playing.signal, { restarted, still });
   };
 
   button?.addEventListener(
@@ -200,5 +215,5 @@ export const startNewYear = async (signal: AbortSignal, countdown: boolean) => {
     { signal }
   );
 
-  await play(countdown);
+  await play(false);
 };

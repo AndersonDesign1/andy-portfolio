@@ -22,7 +22,7 @@ const GREETING_IN_MS = 400;
 const YEAR_IN_MS = 900;
 const MIDNIGHT_MS = 3700;
 
-/** At least half a second apart, so the page never flickers. */
+/** The sky keeps bursts half a second apart, whatever is sent up when. */
 const VOLLEY = [
   { across: 0.24, at: 0 },
   { across: 0.8, at: 520 },
@@ -31,6 +31,9 @@ const VOLLEY = [
   { across: 0.66, at: 2520 },
   { across: 0.9, at: 3040 },
 ];
+
+/** One rocket per click, but not for every tap of a fast finger. */
+const CLICK_REST_MS = 500;
 
 const YEAR_HOLDS_MS = 5200;
 const HEADLINE_MS = 6500;
@@ -44,6 +47,11 @@ const wait = (ms: number, signal: AbortSignal, run: () => void) => {
 /* ---------- the year, held by sparks ---------- */
 
 const YEAR_FONT = '"Inter Variable", Inter, sans-serif';
+
+/** Of the font size: where the digits stand, and how tall they are. */
+const BASELINE = 0.86;
+const DIGIT_HEIGHT = 0.73;
+const YEAR_MARGIN = 12;
 
 const measureText = (text: string, size: number) => {
   const context = document.createElement("canvas").getContext("2d");
@@ -69,7 +77,7 @@ const inkPoints = (text: string, size: number, origin: Point): Point[] => {
   }
 
   context.font = `640 ${size}px ${YEAR_FONT}`;
-  context.fillText(text, 0, size * 0.86);
+  context.fillText(text, 0, size * BASELINE);
   const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
   const gap = size > 180 ? 7 : 5;
   const points: Point[] = [];
@@ -112,13 +120,16 @@ const yearSpot = ({ hero, lede, shelf, title }: Parts) => {
     };
   }
 
-  const across = window.innerWidth * 0.62;
-  const size = across / unit;
+  // Whatever is free between the last line and the picture.
+  const top = hero.lastElementChild?.getBoundingClientRect().bottom ?? box.top;
+  const room = shelf.getBoundingClientRect().top - top;
+  const tall = (room - YEAR_MARGIN * 2) / DIGIT_HEIGHT;
+  const size = Math.max(40, Math.min((window.innerWidth * 0.62) / unit, tall));
 
   return {
     size,
-    x: (box.left + box.right - across) / 2,
-    y: shelf.getBoundingClientRect().top - size * 0.98,
+    x: (box.left + box.right - size * unit) / 2,
+    y: top + room / 2 - size * (BASELINE - DIGIT_HEIGHT / 2),
   };
 };
 
@@ -128,21 +139,18 @@ const sparkSize = (size: number) =>
 /* ---------- the light on the page ---------- */
 
 const gradients = (
-  element: HTMLElement,
+  box: DOMRect,
   glows: readonly Glow[],
   reach: number,
   strength: number
-) => {
-  const box = element.getBoundingClientRect();
-
-  return glows.map((glow) => {
+) =>
+  glows.map((glow) => {
     const rgb = glow.color.join(" ");
     const alpha = clamp(glowLevel(glow) * strength);
     const at = `${glow.x - box.left}px ${glow.y - box.top}px`;
 
     return `radial-gradient(circle ${reach}px at ${at}, rgb(${rgb} / ${alpha}), rgb(${rgb} / 0))`;
   });
-};
 
 const lightUp = (headline: Headline, shots: readonly HTMLElement[]) => {
   const panes = shots.slice(0, 3).map((shot) => {
@@ -159,21 +167,30 @@ const lightUp = (headline: Headline, shots: readonly HTMLElement[]) => {
         ? all.toSorted((a, b) => glowLevel(b) - glowLevel(a)).slice(0, 3)
         : [];
 
-      for (const words of [headline.line, headline.greeting]) {
+      // Every place is read before anything is painted, so layout runs once.
+      const lines = [headline.line, headline.greeting].map((words) => ({
+        box: words.getBoundingClientRect(),
+        words,
+      }));
+
+      const lit = panes.map((pane) => ({
+        box: pane.getBoundingClientRect(),
+        pane,
+      }));
+
+      for (const { box, words } of lines) {
         words.classList.toggle("ny-lit", glows.length > 0);
         words.style.backgroundImage =
           glows.length > 0
             ? [
-                ...gradients(words, glows, 620, 1),
+                ...gradients(box, glows, 620, 1),
                 "linear-gradient(var(--ny-ink), var(--ny-ink))",
               ].join(",")
             : "";
       }
 
-      for (const pane of panes) {
-        pane.style.backgroundImage = gradients(pane, glows, 760, 0.28).join(
-          ","
-        );
+      for (const { box, pane } of lit) {
+        pane.style.backgroundImage = gradients(box, glows, 760, 0.28).join(",");
       }
     },
     remove: () => {
@@ -217,19 +234,22 @@ const holdStill = (parts: Parts, signal: AbortSignal) => {
             { at: { x: width * 0.76, y: 150 }, power: 0.5 },
             { at: { x: width * 0.92, y: 210 }, power: 0.9 },
           ]
-        : [{ at: { x: width * 0.78, y: 112 }, power: 0.16 }]
+        : [{ at: { x: width * 0.8, y: 102 }, power: 0.1 }]
     );
   };
 
   let drawing = new AbortController();
   let drawnDark = isDark();
-  let drawnWidth = window.innerWidth;
+  let drawnFor = "";
+
+  /** The song in the hero arrives late and can add a line. */
+  const room = () => `${window.innerWidth} ${parts.hero.offsetHeight}`;
 
   const redraw = () => {
     drawing.abort();
     drawing = new AbortController();
     drawnDark = isDark();
-    drawnWidth = window.innerWidth;
+    drawnFor = room();
     draw(drawing.signal);
   };
 
@@ -242,17 +262,17 @@ const holdStill = (parts: Parts, signal: AbortSignal) => {
   });
 
   watcher.observe(document.documentElement, { attributeFilter: ["class"] });
-  window.addEventListener(
-    "resize",
-    () => {
-      if (window.innerWidth !== drawnWidth) {
-        redraw();
-      }
-    },
-    { signal }
-  );
+
+  const sizer = new ResizeObserver(() => {
+    if (room() !== drawnFor) {
+      redraw();
+    }
+  });
+
+  sizer.observe(parts.hero);
   signal.addEventListener("abort", () => {
     watcher.disconnect();
+    sizer.disconnect();
     drawing.abort();
   });
 };
@@ -374,17 +394,22 @@ export const startMidnight = async (
     takeTurns(headline, signal);
   }
 
+  let clicked = 0;
+
   // Anyone can send one up.
   hero.addEventListener(
     "click",
-    ({ clientX, clientY, target }) => {
+    ({ clientX, clientY, target, timeStamp }) => {
       const selecting = document.getSelection()?.isCollapsed === false;
+      const rested = timeStamp - clicked >= CLICK_REST_MS;
 
       if (
+        rested &&
         !selecting &&
         target instanceof Element &&
         !target.closest("a, button")
       ) {
+        clicked = timeStamp;
         sky.launch({
           at: { x: clientX, y: clientY },
           from: Math.min(

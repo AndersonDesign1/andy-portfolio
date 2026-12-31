@@ -7,6 +7,7 @@ import {
   Moon02Icon,
   Sun01Icon,
 } from "@hugeicons/core-free-icons";
+import { isBare } from "../../lib/festive";
 import Icon from "./icon.astro";
 
 interface Props {
@@ -43,9 +44,13 @@ const menuLinks = [{ href: "/", label: "Home", match: /^\/$/u }, ...links];
     </nav>
     <div class="top-tools">
       {/* In season only: see scripts/new-year. */}
-      <button aria-label="Stop the fireworks" class="theme fireworks" data-fireworks-toggle type="button">
-        <Icon icon={FireworksIcon} />
-      </button>
+      {
+        !isBare(pathname) && (
+          <button aria-label="Stop the fireworks" class="theme fireworks" data-fireworks-toggle type="button">
+            <Icon icon={FireworksIcon} />
+          </button>
+        )
+      }
       <button aria-label="Switch theme" class="theme" data-theme-toggle title="Theme" type="button">
         <Icon class="ic-system" icon={ComputerIcon} />
         <Icon class="ic-light" icon={Sun01Icon} />
