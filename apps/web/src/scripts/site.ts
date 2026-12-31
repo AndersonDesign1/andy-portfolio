@@ -282,11 +282,7 @@ const lagosTime = new Intl.DateTimeFormat("en-GB", {
 });
 
 const initClock = () => {
-  // The pages are built ahead, so a build from last year says last year.
-  for (const year of $$("[data-year]")) {
-    year.textContent = String(new Date().getFullYear());
-  }
-
+  const years = $$("[data-year]");
   const clocks = $$("[data-lagos-clock]");
 
   if (clocks.length === 0) {
@@ -300,6 +296,11 @@ const initClock = () => {
     for (const clock of clocks) {
       clock.textContent = text;
       clock.setAttribute("datetime", now.toISOString());
+    }
+
+    // The pages are built ahead, so a build from last year says last year.
+    for (const year of years) {
+      year.textContent = String(now.getFullYear());
     }
   };
 

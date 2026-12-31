@@ -32,6 +32,9 @@ const VOLLEY = [
   { across: 0.9, at: 3040 },
 ];
 
+/** The same for clicks, however fast they come. */
+const CLICK_REST_MS = 500;
+
 const YEAR_HOLDS_MS = 5200;
 const HEADLINE_MS = 6500;
 const GREETING_MS = 2900;
@@ -374,17 +377,22 @@ export const startMidnight = async (
     takeTurns(headline, signal);
   }
 
+  let clicked = 0;
+
   // Anyone can send one up.
   hero.addEventListener(
     "click",
-    ({ clientX, clientY, target }) => {
+    ({ clientX, clientY, target, timeStamp }) => {
       const selecting = document.getSelection()?.isCollapsed === false;
+      const rested = timeStamp - clicked >= CLICK_REST_MS;
 
       if (
+        rested &&
         !selecting &&
         target instanceof Element &&
         !target.closest("a, button")
       ) {
+        clicked = timeStamp;
         sky.launch({
           at: { x: clientX, y: clientY },
           from: Math.min(
