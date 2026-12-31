@@ -2,11 +2,16 @@
 /** My private dashboard: read the entries, decide, and send each email myself. */
 import { actions } from "astro:actions";
 import AdminEntry from "../../../components/giveaway/admin-entry.astro";
+import { CheckTest } from "../../../components/giveaway/check-test";
+import { OPENS_ON, OPENS_TIME } from "../../../data/giveaway";
 import BaseLayout from "../../../layouts/base-layout.astro";
 import { hasSessionCookie, ownerActor } from "../../../lib/giveaway/auth";
+import { giveawayNow } from "../../../lib/giveaway/clock";
 import { withDatabase } from "../../../lib/giveaway/database";
 import { listEntries } from "../../../lib/giveaway/entries";
 import type { ListedEntry } from "../../../lib/giveaway/entries";
+import { currentPhase } from "../../../lib/giveaway/phase";
+import { secretWorks } from "../../../lib/giveaway/turnstile";
 
 export const prerender = false;
 
@@ -90,6 +95,10 @@ if (hasSessionCookie(Astro) && !left) {
   }
 }
 
+// Until it opens, the dashboard also tries what the forms will need.
+const waiting = Boolean(entries) && currentPhase(giveawayNow(Astro)) === "soon";
+const secretOk = waiting && (await secretWorks());
+
 const opened = Astro.url.searchParams.get("entry");
 
 // The one just changed stays in view, even if it has moved to another list.
@@ -140,6 +149,13 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
             shown.map((entry) => <AdminEntry entry={entry} open={entry.id === opened} />)
           ) : (
             <p class="adm-empty">Nothing here yet.</p>
+          )}
+          {waiting && (
+            <section aria-labelledby="adm-ready" class="adm-ready">
+              <h2 id="adm-ready">The forms open {OPENS_ON} at {OPENS_TIME}.</h2>
+              <p>{secretOk ? "The spam check's secret is right." : "The spam check's secret is missing or wrong, so nobody could enter. It's TURNSTILE_SECRET_KEY in Cloudflare."}</p>
+              <CheckTest client:load />
+            </section>
           )}
           <form action={actions.giveaway.leave} class="adm-leave" method="POST">
             <button class="btn soft" type="submit">Sign out</button>

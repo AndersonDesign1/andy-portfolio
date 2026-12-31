@@ -1751,6 +1751,16 @@
     padding-block: 32px;
     color: var(--mute);
   }
+  .adm-ready {
+    display: grid;
+    gap: 12px;
+    max-width: 60ch;
+    margin-block: 40px;
+  }
+  .adm-ready h2 {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
   .adm-decide,
   .adm-sign-in {
     display: grid;

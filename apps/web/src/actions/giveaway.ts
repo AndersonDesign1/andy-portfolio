@@ -278,6 +278,18 @@ const requestSignIn = defineAction({
   input: z.object({ email: z.string().trim().max(254) }),
 });
 
+/** Tries the spam check for me, so I know it works before the forms open. */
+const testCheck = defineAction({
+  handler: ({ check }, context) =>
+    asOwner(context, async () => ({
+      passed: await passedCheck(check, {
+        hostname: context.url.hostname,
+        visitor: context.clientAddress,
+      }),
+    })),
+  input: z.object({ check: z.string() }),
+});
+
 const leave = defineAction({
   accept: "form",
   handler: (_input, context) =>
@@ -363,4 +375,5 @@ export const giveawayActions = {
   leave,
   requestSignIn,
   sendResult,
+  testCheck,
 };
