@@ -487,7 +487,8 @@ const Sent = ({ email, route }: { email: string; route: Route }) => (
     </p>
     <p className="max-w-[32em] text-[15px] text-[var(--mute)]">
       Can&apos;t find it? Check your spam, or wait two minutes and send the form
-      again.
+      again. If you&apos;ve already confirmed with this email, you&apos;re in,
+      so I won&apos;t send another link.
     </p>
   </div>
 );
