@@ -1170,6 +1170,7 @@
     font-weight: 640;
     line-height: 0.76;
     letter-spacing: 0;
+    margin-left: -0.055em;
     font-variant-numeric: tabular-nums;
   }
   .give-pair > span {
@@ -1177,7 +1178,6 @@
     text-align: center;
   }
   .give-label {
-    padding-left: 0.4em;
     font-size: 15px;
     color: var(--mute);
   }
@@ -1287,18 +1287,23 @@
     display: grid;
     gap: 16px;
   }
-  .give-built img {
-    width: 100%;
+  .give-shot {
+    display: block;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 0 0 1px var(--hatch);
+    transition: transform 420ms var(--ease);
+  }
+  .give-shot img {
+    /* A little over, so a screenshot's own scrollbar falls outside. */
+    width: 102%;
+    max-width: none;
     aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top;
-    border-radius: 16px;
-    outline: 1px solid var(--hatch);
-    outline-offset: -1px;
-    transition: transform 420ms var(--ease);
   }
   @media (hover: hover) {
-    .give-built a:hover img {
+    .give-built a:hover .give-shot {
       transform: translateY(-6px);
     }
   }
@@ -1357,7 +1362,6 @@
     }
     .give-label {
       font-size: 16px;
-      padding-left: 0.6em;
     }
     .give-terms {
       padding-block: 120px;
