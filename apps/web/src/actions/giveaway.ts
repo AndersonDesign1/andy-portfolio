@@ -70,7 +70,10 @@ const asOwner = <T>(
   );
 
 /** A question left out reads as an empty answer, which problemsIn() catches. */
-const answer = z.string().default("");
+const answer = z
+  .string()
+  .nullish()
+  .transform((value) => value?.trim() ?? "");
 
 const enter = defineAction({
   accept: "form",
@@ -164,16 +167,6 @@ const enter = defineAction({
       projectMilestone: z.string().optional(),
       route: z.enum(ROUTES),
     })
-    .transform((entry) => ({
-      ...entry,
-      about: entry.about.trim(),
-      business: entry.business.trim(),
-      domain: entry.domain.trim(),
-      email: entry.email.trim(),
-      goal: entry.goal.trim(),
-      name: entry.name.trim(),
-      presence: entry.presence.trim(),
-    }))
     .superRefine((entry, context) => {
       for (const { message, question } of problemsIn(entry.route, entry)) {
         context.addIssue({ code: "custom", message, path: [question] });

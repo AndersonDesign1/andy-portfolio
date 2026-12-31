@@ -32,7 +32,7 @@ A **Cloudflare Worker with Static Assets** (not Pages). Prerendered pages and `/
 - `DATABASE_URL` (Neon Postgres: shared /ai chats + tutor budget)
 - `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN`, `OPENROUTER_API_KEY`
 
-The giveaway uses `RESEND_API_KEY` and `CONTACT_EMAIL` too, and reaches its database through Hyperdrive (below), so it needs no secret of its own.
+The giveaway uses `RESEND_API_KEY` and `CONTACT_EMAIL` too, and reaches its database through Hyperdrive (below). Its forms' spam check needs `TURNSTILE_SECRET_KEY`, the secret of the Turnstile widget whose public key is in `src/data/giveaway.ts`; without it the forms refuse every entry.
 
 `nodejs_compat` (set in `wrangler.jsonc`) makes these readable via `process.env`, which is what `src/lib/env.ts` uses.
 
@@ -79,7 +79,7 @@ The giveaway's entries live in their own Neon project, `portfolio-giveaway`, apa
 | Branch previews | `portfolio-giveaway-preview` | `preview`   |
 
 - Make each configuration from Neon's **unpooled** connection string, with **caching off**: a cached read would hide an entry that was just confirmed.
-- The ids go in `wrangler.jsonc`, under `hyperdrive` and `previews.hyperdrive`. They aren't secret; the connection strings are. Previews also need `RESEND_API_KEY` before the form can take an entry, because the entry only counts once its email is opened.
+- The ids go in `wrangler.jsonc`, under `hyperdrive` and `previews.hyperdrive`. They aren't secret; the connection strings are. Previews also need `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` before the form can take an entry, because the entry only counts once its email is opened.
 - Without a binding, the code connects straight to `GIVEAWAY_DATABASE_URL` if that's set (local work, or another host).
 - The tables are in `db/giveaway.sql`. Run it on each branch as the database owner; it's safe to run again.
 

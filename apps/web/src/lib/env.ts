@@ -64,8 +64,15 @@ export const getDatabaseEnv = () =>
 export const getGiveawayDatabaseUrl = () =>
   z.string().min(1).parse(readEnv("GIVEAWAY_DATABASE_URL"));
 
-/** Checks the giveaway forms' spam test; absent where it hasn't been set. */
-export const getTurnstileSecret = () => readEnv("TURNSTILE_SECRET_KEY");
+/**
+ * Checks the giveaway forms' spam test. Cloudflare's own setup guide calls it
+ * TURNSTILE_SECRET, so either name works.
+ */
+export const getTurnstileSecret = () =>
+  z
+    .string()
+    .min(1)
+    .parse(readEnv("TURNSTILE_SECRET_KEY") ?? readEnv("TURNSTILE_SECRET"));
 
 const tutorEnvSchema = z.object({
   DATABASE_URL: z.string().min(1),

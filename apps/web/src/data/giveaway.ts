@@ -136,7 +136,6 @@ export const QUESTIONS = [
 
 /**
  * The spam check on the forms (Cloudflare Turnstile). This key is public; its
- * secret is TURNSTILE_SECRET_KEY. This one is Cloudflare's own test key, which
- * always passes: swap it for the real widget's before going live.
+ * secret is TURNSTILE_SECRET_KEY, on the Worker and on its previews.
  */
-export const TURNSTILE_SITE_KEY = "1x00000000000000000000AA";
+export const TURNSTILE_SITE_KEY = "0x4AAAAAAHLAx-Vh2ZJfHBg-";
