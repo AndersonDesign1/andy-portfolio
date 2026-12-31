@@ -649,6 +649,7 @@ export const startFestive = async (signal: AbortSignal) => {
 
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   let still = calm.matches;
+  const words = [...title.childNodes];
   const headline = splitHeadline(title);
   const lights = hangLights(header);
   let drifts: Drift[] = [];
@@ -795,5 +796,16 @@ export const startFestive = async (signal: AbortSignal) => {
     window.clearTimeout(resizing);
     window.clearTimeout(greetingTimer);
     themeWatcher.disconnect();
+
+    // Usually the page is on its way out, but at midnight on 31 December it
+    // stays open: leave nothing behind for the new year.
+    lights.remove();
+    title.classList.remove("snow-title", "greeted");
+    title.replaceChildren(...words);
+
+    for (const { canvas, host } of drifts) {
+      canvas.remove();
+      host.classList.remove("snow-host");
+    }
   });
 };
