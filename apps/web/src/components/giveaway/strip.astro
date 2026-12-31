@@ -1,7 +1,7 @@
 ---
 /** One line above the header, from the announcement until entries close. */
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import { CLOSES_AT, DATES } from "../../data/giveaway";
+import { CLOSES_AT, DATES, WORDS } from "../../data/giveaway";
 import { isAnnounced } from "../../lib/giveaway/phase";
 import Icon from "../site/icon.astro";
 
@@ -13,7 +13,7 @@ const shown = isAnnounced();
 {
   shown && (
     <a class="give-strip" data-give-strip={CLOSES_AT.getTime()} href="/giveaway">
-      <span>I'm giving free websites to small businesses, {DATES}.</span>
+      <span>{WORDS.name}: free websites for small businesses, {DATES}.</span>
       <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
     </a>
   )

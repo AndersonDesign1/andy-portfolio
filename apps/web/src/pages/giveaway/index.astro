@@ -31,15 +31,16 @@ Astro.response.headers.set("Cache-Control", "private, no-cache");
 {
   announced ? (
     <BaseLayout
-      og={{ heading: WORDS.heading, kind: "page", line: `For small businesses, ${DATES}.` }}
+      og={{ heading: WORDS.name, kind: "page", line: `Free websites for small businesses, ${DATES}.` }}
       description="I'm building free websites for small businesses, with the first year of hosting covered. Enter from January 1 to 15."
-      noindex
-      title="New Year Giveaway: Free Websites for Small Businesses | Anderson Joseph"
+      title={`${WORDS.name}: Free Websites for Small Businesses | Anderson Joseph`}
     >
       <div class="give" data-give={phase}>
         <div class="wrap give-hero">
           <div class="head field12">
-            <h1>{WORDS.heading}</h1>
+            <h1>
+              <span class="give-name">{WORDS.name}.</span> {WORDS.heading}
+            </h1>
             <p>{WORDS.line}</p>
             <div class="actions give-wait">
               <a class="btn solid" href="#give-terms">

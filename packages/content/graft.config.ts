@@ -561,6 +561,11 @@ export const giveaways = defineCollection({
         "The line about Graft at the end of the page; a link to graft.page follows it.",
       maxLength: MAX_LINE_LENGTH,
     }),
+    name: field.string({
+      description:
+        "What this edition is called. It opens the headline, the page's title and what people share.",
+      maxLength: MAX_HEADING_LENGTH,
+    }),
     offersLabel: field.string({
       description: "The yes or no question about a discount email.",
       maxLength: MAX_LINE_LENGTH,

@@ -13,7 +13,7 @@ export { EDITION } from "@/lib/giveaway/edition";
  * The switch. While false, the live site keeps saying the giveaway has ended
  * and takes no entries. Branch previews show it either way, for testing.
  */
-export const LIVE = false;
+export const LIVE = true;
 
 /** The first minute of the year in Nigeria. Nobody can enter before it. */
 export const OPENS_AT = new Date("2027-01-01T00:00:00+01:00");

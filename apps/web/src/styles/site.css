@@ -1150,6 +1150,9 @@
     line-height: 0.98;
     letter-spacing: -0.055em;
   }
+  .give-name {
+    display: block;
+  }
   /* data-give is the giveaway's state: "soon", "open" or "closed". The page
      holds all three, and the countdown turns it over on time. */
   [data-give]:not([data-give="soon"]) .give-wait,

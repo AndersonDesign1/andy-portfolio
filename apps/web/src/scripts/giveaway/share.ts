@@ -1,6 +1,6 @@
-import { DATES } from "@/data/giveaway";
+import { DATES, WORDS } from "@/data/giveaway";
 
-const TEXT = `Anderson is building free websites for small businesses. Entries are open ${DATES}.`;
+const TEXT = `${WORDS.name}: Anderson is building free websites for small businesses. Entries are open ${DATES}.`;
 
 /** The phone's own share sheet where there is one; otherwise copies the link. */
 const share = async (label: HTMLElement) => {

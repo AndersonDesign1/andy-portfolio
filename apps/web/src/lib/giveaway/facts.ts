@@ -15,10 +15,10 @@ const ways = Object.values(WORDS.otherWays)
   .map(({ line, title }) => `- ${title} ${line}`)
   .join("\n");
 
-const SOON = `### The New Year giveaway (not open yet)
+const SOON = `### ${WORDS.name}, the New Year giveaway (not open yet)
 Anderson is building free websites for small businesses. Entries open on ${OPENS_ON} at ${OPENS_TIME}, and close on ${CLOSES_ON} at ${CLOSES_TIME}. Until it opens nobody can enter or ask for a discount, and the forms aren't available, so send people to [the giveaway page](/giveaway), which counts down to it. Say when it opens whenever someone asks how to enter.`;
 
-const OPEN = `### The New Year giveaway (open now)
+const OPEN = `### ${WORDS.name}, the New Year giveaway (open now)
 Anderson is building free websites for small businesses. The page is [the giveaway page](/giveaway), people enter on [the entry form](/giveaway/enter), and it closes on ${CLOSES_ON} at ${CLOSES_TIME}. Startups, apps and bigger businesses ask for a discount on [the discount form](/giveaway/discount).`;
 
 const DETAILS = `The lines below are his own words, so "I" is Anderson and "you" is the person entering.
@@ -44,7 +44,7 @@ When someone asks about the giveaway:
 - You can't see entries. Don't say who has entered, how many have, or whether someone's entry arrived. If they entered, the email Anderson sent them says what to do next.
 - You can't enter for anyone or take their details. They fill in the form themselves.`;
 
-const CLOSED = `### The New Year giveaway (closed)
+const CLOSED = `### ${WORDS.name}, the New Year giveaway (closed)
 Entries for Anderson's free websites for small businesses closed on ${CLOSES_ON}. Everyone who confirmed an entry hears from him by email. You can't see entries or results. For a new project, send people to [the contact page](/contact).`;
 
 /** What the site's AI knows about the giveaway; nothing until it's announced. */
