@@ -8,6 +8,7 @@ import AskPill from "../components/site/ask-pill.astro";
 import SiteFooter from "../components/site/site-footer.astro";
 import SiteHeader from "../components/site/site-header.astro";
 import ZoomView from "../components/site/zoom-view.astro";
+import { WELCOME } from "../lib/festive";
 import { buildPageMeta } from "../lib/seo";
 import { SOCIAL_LINKS } from "../lib/site";
 import type { OgVariant } from "../lib/seo";
@@ -146,6 +147,19 @@ const pageSwap = {
     <meta content={meta.ogImage} name="twitter:image">
     <slot name="head" />
     <ClientRouter />
+    <!-- Before first paint, so the header's fireworks button doesn't push the links aside. -->
+    <script define:vars={{ welcome: WELCOME }} is:inline>
+      {
+        const now = Date.now();
+        const from = new Date(...welcome.from).getTime();
+        const until = new Date(...welcome.until).getTime();
+        const asked = new URLSearchParams(location.search).has("2027");
+
+        if (asked || (now >= from && now < until)) {
+          document.documentElement.dataset.season = "new-year";
+        }
+      }
+    </script>
     <script is:inline>
       (() => {
         const at = new URLSearchParams(location.search).get("at");
