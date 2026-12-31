@@ -264,7 +264,7 @@ export const startMidnight = async (signal: AbortSignal) => {
     words.selectNodeContents(hero.querySelector(".lede") ?? title);
     const room = box.right - words.getBoundingClientRect().right - 40;
     const { width: unit } = pointsIn("2027", 100, 20, { x: 0, y: 0 });
-    const size = ((wide ? room : width * 0.8) / unit) * 100;
+    const size = ((wide ? room : width * 0.62) / unit) * 100;
     const full = (unit * size) / 100;
 
     return {
@@ -274,7 +274,7 @@ export const startMidnight = async (signal: AbortSignal) => {
         ? title.getBoundingClientRect().bottom + 16
         : Math.min(
             height - size - 90,
-            shelf.getBoundingClientRect().top - size * 0.72
+            shelf.getBoundingClientRect().top - size * 0.98
           ),
     };
   };
