@@ -8,7 +8,7 @@
  * still reaches /ai without it.
  */
 import { ArrowUp02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
-import { QUESTIONS } from "../../data/giveaway";
+import { WORDS } from "../../data/giveaway";
 import { currentPhase } from "../../lib/giveaway/phase";
 import { ASK_SUGGESTIONS, ASK_TYPED } from "../../lib/site";
 import Icon from "./icon.astro";
@@ -20,8 +20,8 @@ interface Props {
 
 const { giveaway = false } = Astro.props;
 const about = giveaway && currentPhase() === "open";
-const suggestions = about ? QUESTIONS : ASK_SUGGESTIONS;
-const typed = about ? QUESTIONS : ASK_TYPED;
+const suggestions = about ? WORDS.questions : ASK_SUGGESTIONS;
+const typed = about ? WORDS.questions : ASK_TYPED;
 ---
 
 <div class="ask-dock">

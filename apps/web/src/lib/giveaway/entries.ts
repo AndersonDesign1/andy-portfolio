@@ -1,7 +1,7 @@
 import type { Client } from "pg";
 import { z } from "zod";
 
-import { EDITION } from "@/data/giveaway";
+import { EDITION } from "@/lib/giveaway/edition";
 import { ROUTES } from "@/lib/giveaway/form";
 import type { Route } from "@/lib/giveaway/form";
 import { hashToken, newToken } from "@/lib/giveaway/tokens";

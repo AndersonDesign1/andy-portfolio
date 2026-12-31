@@ -1,11 +1,12 @@
 /**
  * Shared Graft schema for Astro (`apps/web`) and Next (`apps/web-next`).
- * Agents: this is the source of truth for posts, projects, and case studies.
+ * Agents: this is the source of truth for posts, projects, case studies and giveaways.
  * Author documents in content/<collection>/<slug>.mdx; frontmatter must match.
  *
  * Primitives from `graft add` live under graft/ and merge in via graft/index.ts.
  */
 import { defineCollection, field, mergePrimitives } from "@usegraft/core";
+import type { DocumentData } from "@usegraft/core";
 
 import {
   collections as primitiveCollections,
@@ -492,7 +493,114 @@ export const caseStudies = defineCollection({
   name: "case-studies",
 });
 
+const titled = (description: string) =>
+  field.object({
+    description,
+    fields: {
+      line: field.text({
+        description: "One or two plain sentences.",
+        maxLength: MAX_LINE_LENGTH,
+      }),
+      title: field.string({
+        description: "The heading above it.",
+        maxLength: MAX_HEADING_LENGTH,
+      }),
+    },
+  });
+
+export const giveaways = defineCollection({
+  description:
+    "The words of each giveaway, one document per edition. /giveaway, its forms, its emails, the dashboard and the site's AI all read them, so they can't say different things. Written as Anderson: 'I' is him, 'you' is the person entering. The switch, the closing time and the edition live in apps/web/src/data/giveaway.ts.",
+  fields: {
+    about: field.text({
+      description: "Who's building it, in one or two sentences.",
+      maxLength: MAX_LINE_LENGTH,
+    }),
+    conditions: field.array({
+      description:
+        "What has to be true to enter, in order. The page counts them, and the form asks people to tick every one.",
+      maxItems: 12,
+      of: field.object({
+        fields: {
+          agree: field.text({
+            description:
+              "What they tick on the form, spoken by them. It's also in the email that confirms their entry.",
+            maxLength: MAX_LINE_LENGTH,
+          }),
+          detail: field.text({
+            description: "The page's explanation, spoken to them.",
+            maxLength: MAX_LINE_LENGTH,
+          }),
+          title: field.string({
+            description: "The condition in a few words.",
+            maxLength: MAX_HEADING_LENGTH,
+          }),
+        },
+      }),
+    }),
+    conditionsLine: field.text({
+      description: "The line beside the conditions.",
+      maxLength: MAX_LINE_LENGTH,
+    }),
+    domainPromise: field.string({
+      description:
+        "What someone without a domain ticks before they can send their entry.",
+      maxLength: MAX_LINE_LENGTH,
+    }),
+    heading: field.string({
+      description: "The page's headline.",
+      maxLength: MAX_TITLE_LENGTH,
+    }),
+    iCover: lines("What Anderson is covering.", 8),
+    line: field.text({
+      description: "One or two sentences under the headline.",
+      maxLength: MAX_LINE_LENGTH,
+    }),
+    offersLabel: field.string({
+      description: "The optional box that allows a discount email.",
+      maxLength: MAX_LINE_LENGTH,
+    }),
+    otherWays: field.object({
+      description: "For people the free website isn't for.",
+      fields: {
+        discount: titled("Startups, apps and bigger businesses."),
+        redesign: titled("People who already have a website."),
+        share: titled("People who know a business that needs one."),
+      },
+    }),
+    questions: lines("Questions people can ask the site's AI in one tap.", 4),
+    readFirst: field.object({
+      description:
+        "The pop-up on the first Enter button, asking people to read the page before they enter.",
+      fields: {
+        heading: field.string({
+          description: "The pop-up's headline.",
+          maxLength: MAX_TITLE_LENGTH,
+        }),
+        line: field.text({
+          description: "One or two sentences.",
+          maxLength: MAX_LINE_LENGTH,
+        }),
+      },
+    }),
+    steps: field.array({
+      description: "What happens after someone enters, in order.",
+      maxItems: 6,
+      of: titled("One step."),
+    }),
+    title: field.string({
+      description: "The giveaway's name in Studio; the site doesn't show it.",
+      maxLength: MAX_TITLE_LENGTH,
+    }),
+    youCover: lines("What the business covers.", 8),
+  },
+  name: "giveaways",
+});
+
+/** One edition's words, as the site reads them. */
+export type GiveawayWords = DocumentData<typeof giveaways>;
+
 export const { collections, functions } = mergePrimitives([
-  { collections: { "case-studies": caseStudies, posts, projects } },
+  { collections: { "case-studies": caseStudies, giveaways, posts, projects } },
   { collections: primitiveCollections, functions: primitiveFunctions },
 ]);

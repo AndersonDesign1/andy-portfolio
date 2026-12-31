@@ -13,7 +13,7 @@ import {
   TextField,
 } from "@/components/giveaway/fields";
 import { Turnstile } from "@/components/giveaway/turnstile";
-import { CONDITIONS, DOMAIN_PROMISE, OFFERS_LABEL } from "@/data/giveaway";
+import { CONDITIONS, WORDS } from "@/data/giveaway";
 import {
   LENGTHS,
   MAINTENANCE,
@@ -120,7 +120,7 @@ const Conditions = ({ onAgree }: { onAgree: () => void }) => {
   );
 };
 
-const WORDS = {
+const ROUTE_WORDS = {
   discount: {
     about: {
       hint: "What it does, who it's for, and how far along you are.",
@@ -190,7 +190,7 @@ const Questions = ({
   onSent: (email: string) => void;
   route: Route;
 }) => {
-  const words = WORDS[route];
+  const words = ROUTE_WORDS[route];
   const free = route === "free";
   const [answers, setAnswers] = useState<Answers>(NO_ANSWERS);
   const [offers, setOffers] = useState(false);
@@ -385,7 +385,7 @@ const Questions = ({
                   onChange={(checked) => answer("gettingDomain", checked)}
                   wrong={Boolean(promise)}
                 >
-                  {DOMAIN_PROMISE}
+                  {WORDS.domainPromise}
                 </Choice>
                 {promise && (
                   <Problem id="gettingDomain-problem">{promise}</Problem>
@@ -415,7 +415,7 @@ const Questions = ({
               One more, if you want
             </p>
             <Choice checked={offers} onChange={setOffers}>
-              {OFFERS_LABEL}
+              {WORDS.offersLabel}
             </Choice>
           </div>
         </>

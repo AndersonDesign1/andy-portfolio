@@ -1188,6 +1188,88 @@
     color: var(--mute);
   }
 
+  .give-first {
+    width: min(460px, calc(100vw - 32px));
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: var(--raised);
+    color: var(--fg);
+    box-shadow: 0 32px 80px -24px var(--shadow);
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    transition:
+      opacity 180ms var(--ease),
+      transform 260ms var(--ease),
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+  .give-first[open] {
+    opacity: 1;
+    transform: none;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  .give-first::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+  .give-first > div {
+    position: relative;
+    padding: 32px 28px 28px;
+  }
+  .give-first h2 {
+    padding-right: 40px;
+    font-size: 28px;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .give-first p {
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--fg-2);
+  }
+  .give-first-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+  .give-first .btn {
+    padding-inline: 20px;
+  }
+  .give-first-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--mute);
+  }
+  @media (hover: hover) {
+    .give-first-close:hover {
+      color: var(--fg);
+      background: var(--give-field);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .give-first {
+      transform: none;
+      transition: none;
+    }
+  }
+  /* Focus lands here from the pop-up, so a screen reader starts reading. */
+  #give-terms:focus {
+    outline: none;
+  }
+
   /*
    * The conditions run edge to edge with gold numbers, on white by day, so
    * nobody scrolls past them.

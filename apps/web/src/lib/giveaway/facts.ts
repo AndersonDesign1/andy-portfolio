@@ -1,18 +1,10 @@
-import {
-  CLOSES_ON,
-  CLOSES_TIME,
-  CONDITIONS,
-  I_COVER,
-  OTHER_WAYS,
-  STEPS,
-  YOU_COVER,
-} from "@/data/giveaway";
+import { CLOSES_ON, CLOSES_TIME, CONDITIONS, WORDS } from "@/data/giveaway";
 import { currentPhase } from "@/lib/giveaway/phase";
 
 const bullets = (lines: readonly string[]) =>
   lines.map((line) => `- ${line}`).join("\n");
 
-const ways = Object.values(OTHER_WAYS)
+const ways = Object.values(WORDS.otherWays)
   .map(({ line, title }) => `- ${title} ${line}`)
   .join("\n");
 
@@ -23,13 +15,13 @@ To enter, all ${CONDITIONS.length} of these have to be true:
 ${CONDITIONS.map(({ detail, title }, i) => `${i + 1}. ${title}. ${detail}`).join("\n")}
 
 What Anderson is covering:
-${bullets(I_COVER)}
+${bullets(WORDS.iCover)}
 
 What the business covers:
-${bullets(YOU_COVER)}
+${bullets(WORDS.youCover)}
 
 How it works:
-${bullets(STEPS.map(({ line, title }) => `${title}: ${line}`))}
+${bullets(WORDS.steps.map(({ line, title }) => `${title}: ${line}`))}
 
 Other ways in:
 ${ways}

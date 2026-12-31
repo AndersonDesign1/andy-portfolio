@@ -1,7 +1,7 @@
 ---
 /** Sends people with a question to the site's AI, which knows the giveaway. */
 import { ArrowUp02Icon } from "@hugeicons/core-free-icons";
-import { QUESTIONS } from "../../data/giveaway";
+import { WORDS } from "../../data/giveaway";
 import { MAX_MESSAGE_CHARS } from "../../lib/message-limit";
 import Icon from "../site/icon.astro";
 
@@ -24,7 +24,7 @@ const ask = (question: string) => `/ai?q=${encodeURIComponent(question)}`;
       <h3>Still have a question?</h3>
       <p>Ask my AI. It knows how the giveaway works.</p>
       <ul>
-        {QUESTIONS.map((question) => (
+        {WORDS.questions.map((question) => (
           <li><a href={ask(question)}>{question}</a></li>
         ))}
       </ul>

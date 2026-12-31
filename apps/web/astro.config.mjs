@@ -9,6 +9,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
 import { codeThemeDark, codeThemeLight } from "./src/lib/code-themes.ts";
+import { giveawayWords } from "./src/lib/giveaway/words-plugin.ts";
 
 // Deploy target. Vercel is the default and stays untouched; set
 // DEPLOY_TARGET=cloudflare (Cloudflare Workers Builds) to swap in the
@@ -43,7 +44,14 @@ const viteConfig = {
       String(isBranchPreview)
     ),
   },
-  plugins: [tailwindcss()],
+  plugins: [
+    tailwindcss(),
+    giveawayWords(
+      fileURLToPath(
+        new URL("../../packages/content/.graft/index.db", import.meta.url)
+      )
+    ),
+  ],
 };
 
 if (isCloudflare) {

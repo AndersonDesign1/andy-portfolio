@@ -1,5 +1,5 @@
 ---
-import { ArrowRight01Icon, Share08Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Cancel01Icon, Share08Icon } from "@hugeicons/core-free-icons";
 import GiveawayEnded from "../../components/giveaway-ended.astro";
 import AskAi from "../../components/giveaway/ask-ai.astro";
 import Countdown from "../../components/giveaway/countdown.astro";
@@ -8,10 +8,7 @@ import {
   CLOSES_ON,
   CLOSES_TIME,
   CONDITIONS,
-  I_COVER,
-  OTHER_WAYS,
-  STEPS,
-  YOU_COVER,
+  WORDS,
 } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
 import { currentPhase } from "../../lib/giveaway/phase";
@@ -25,7 +22,7 @@ const phase = currentPhase();
 {
   phase === "open" ? (
     <BaseLayout
-      og={{ heading: "New year, free websites.", kind: "page", line: `For small businesses, until ${CLOSES_ON}.` }}
+      og={{ heading: WORDS.heading, kind: "page", line: `For small businesses, until ${CLOSES_ON}.` }}
       description="I'm building free websites for small businesses, with the first year of hosting covered. Enter before January 15 ends."
       noindex
       title="New Year Giveaway: Free Websites for Small Businesses | Anderson Joseph"
@@ -33,13 +30,10 @@ const phase = currentPhase();
       <div class="give">
         <div class="wrap give-hero">
           <div class="head field12">
-            <h1>New year, free websites.</h1>
-            <p>
-              I'm doing the giveaway again, and this time it's only for small businesses.
-              I'll build your website and cover the hosting for a full year.
-            </p>
+            <h1>{WORDS.heading}</h1>
+            <p>{WORDS.line}</p>
             <div class="actions give-open">
-              <a class="btn solid" href="/giveaway/enter">
+              <a class="btn solid" data-read-first href="/giveaway/enter">
                 Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
               </a>
               <span class="small">Closes {CLOSES_ON}, {CLOSES_TIME}</span>
@@ -49,13 +43,24 @@ const phase = currentPhase();
           <Countdown big />
         </div>
 
+        <dialog aria-labelledby="give-first" class="give-first" data-first>
+          <div>
+            <h2 id="give-first">{WORDS.readFirst.heading}</h2>
+            <p>{WORDS.readFirst.line}</p>
+            <div class="give-first-ways">
+              <button autofocus class="btn solid" data-first-read type="button">Read it first</button>
+              <a class="btn soft" href="/giveaway/enter">I've read it, let me in</a>
+            </div>
+            <button aria-label="Close" class="give-first-close" data-first-close type="button">
+              <Icon icon={Cancel01Icon} size={16} />
+            </button>
+          </div>
+        </dialog>
+
         <section aria-labelledby="give-me" class="wrap give-me">
           <h2 id="give-me">Who's building it?</h2>
           <div>
-            <p>
-              I'm Anderson, a developer in Nigeria. Since 2020 I've built websites and
-              applications for businesses.
-            </p>
+            <p>{WORDS.about}</p>
             <a class="btn soft" href="/projects">
               See everything I've worked on <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
             </a>
@@ -65,8 +70,8 @@ const phase = currentPhase();
         <section aria-labelledby="give-terms" class="give-terms">
           <div class="wrap">
             <div class="give-lead">
-              <h2 id="give-terms">{CONDITIONS.length} things to know before you enter.</h2>
-              <p>You'll tick each one on the form, so please read them properly. If one of them isn't true for you, please don't enter.</p>
+              <h2 id="give-terms" tabindex="-1">{CONDITIONS.length} things to know before you enter.</h2>
+              <p>{WORDS.conditionsLine}</p>
             </div>
             <ol>
               {CONDITIONS.map(({ detail, title }, index) => (
@@ -86,19 +91,19 @@ const phase = currentPhase();
           <h2 id="give-ways">Other ways in.</h2>
           <div>
             <div class="give-way-main">
-              <h3>{OTHER_WAYS.discount.title}</h3>
-              <p>{OTHER_WAYS.discount.line}</p>
+              <h3>{WORDS.otherWays.discount.title}</h3>
+              <p>{WORDS.otherWays.discount.line}</p>
               <a class="btn solid give-open" href="/giveaway/discount">
                 Ask for a discount <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
               </a>
             </div>
             <div class="give-way">
-              <h3>{OTHER_WAYS.redesign.title}</h3>
-              <p>{OTHER_WAYS.redesign.line}</p>
+              <h3>{WORDS.otherWays.redesign.title}</h3>
+              <p>{WORDS.otherWays.redesign.line}</p>
             </div>
             <div class="give-way">
-              <h3>{OTHER_WAYS.share.title}</h3>
-              <p>{OTHER_WAYS.share.line}</p>
+              <h3>{WORDS.otherWays.share.title}</h3>
+              <p>{WORDS.otherWays.share.line}</p>
               <button class="btn soft" data-give-share type="button">
                 <Icon icon={Share08Icon} size={17} />
                 <span aria-live="polite" data-give-share-label>Share this</span>
@@ -111,13 +116,13 @@ const phase = currentPhase();
           <div>
             <h2>What I'm covering</h2>
             <ul>
-              {I_COVER.map((item) => <li>{item}</li>)}
+              {WORDS.iCover.map((item) => <li>{item}</li>)}
             </ul>
           </div>
           <div>
             <h2>What you'll cover</h2>
             <ul>
-              {YOU_COVER.map((item) => <li>{item}</li>)}
+              {WORDS.youCover.map((item) => <li>{item}</li>)}
             </ul>
           </div>
         </section>
@@ -125,7 +130,7 @@ const phase = currentPhase();
         <section aria-labelledby="give-next" class="wrap give-next">
           <h2 id="give-next">So how does it work?</h2>
           <ol>
-            {STEPS.map(({ line, title }) => (
+            {WORDS.steps.map(({ line, title }) => (
               <li>
                 <h3>{title}</h3>
                 <p>{line}</p>
@@ -162,5 +167,6 @@ const phase = currentPhase();
 }
 
 <script>
+  import "../../scripts/giveaway/read-first.ts";
   import "../../scripts/giveaway/share.ts";
 </script>

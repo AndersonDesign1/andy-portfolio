@@ -16,7 +16,7 @@ Personal portfolio and blog. Bun + Turbo monorepo with **two site versions** and
 - **Monorepo**: [Turbo](https://turbo.build/) + [Bun](https://bun.sh/) `1.4.5`
 - **Web (live)**: [Astro 7](https://astro.build/) + React islands + `@astrojs/vercel`
 - **Web (archive)**: [Next.js 16.4](https://nextjs.org/) — workspace, local only
-- **CMS**: [Graft](https://graft.page) static index in `packages/content` (`content/{posts,projects,case-studies}/`)
+- **CMS**: [Graft](https://graft.page) static index in `packages/content` (`content/{posts,projects,case-studies,giveaways}/`)
 - **Styling**: [Tailwind CSS 4](https://tailwindcss.com/) + shadcn-style primitives
 - **Motion**: [Motion](https://motion.dev/) + [Lenis](https://github.com/darkroomengineering/lenis)
 - **Lint (Astro)**: [Ultracite](https://www.ultracite.ai/) **7.10.3** → **Oxlint** + **Oxfmt**, with Astro/React presets, `oxlint-plugin-react-doctor`, and vendored [anti-slop](https://github.com/dmmulroy/anti-slop) at `tools/oxlint/anti-slop`
@@ -64,7 +64,7 @@ Both apps compile Graft (`packages/content`) then serve the same posts, projects
 
 ## Graft CMS (`packages/content`)
 
-Author MDX under `packages/content/content/{posts,projects,case-studies}/`. `graft compile` writes `.graft/index.db` (gitignored). Astro renders post bodies with `@astrojs/mdx`; Next uses `@usegraft/sdk-next` `MdxBody`. Education / work history stay as local JSON in each app.
+Author MDX under `packages/content/content/{posts,projects,case-studies,giveaways}/`. `graft compile` writes `.graft/index.db` (gitignored). Astro renders post bodies with `@astrojs/mdx`; Next uses `@usegraft/sdk-next` `MdxBody`. Education / work history stay as local JSON in each app.
 
 ## Astro app highlights (`apps/web`)
 
