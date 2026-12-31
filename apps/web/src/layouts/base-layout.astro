@@ -148,6 +148,18 @@ const pageSwap = {
     <ClientRouter />
     <script is:inline>
       (() => {
+        const at = new URLSearchParams(location.search).get("at");
+        if (!at) return;
+        const Real = Date;
+        const shift = new Real(at).getTime() - Real.now();
+        window.Date = class extends Real {
+          constructor(...a) { if (a.length) super(...a); else super(Real.now() + shift); }
+          static now() { return Real.now() + shift; }
+        };
+      })();
+    </script>
+    <script is:inline>
+      (() => {
         const darkScheme = window.matchMedia("(prefers-color-scheme: dark)");
 
         const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
