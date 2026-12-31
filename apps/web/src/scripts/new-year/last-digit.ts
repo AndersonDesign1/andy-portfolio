@@ -210,11 +210,14 @@ export const startLastDigit = async (signal: AbortSignal) => {
     const width = document.documentElement.clientWidth;
     const height = document.documentElement.scrollHeight;
 
+    // On a phone the 6 stays over the pictures, not half off the screen.
+    const edge = width < 760 ? toSolid(button).left : 0;
+
     solids = [
       toSolid(button),
       ...[...document.querySelectorAll<HTMLElement>(".proj-shot")].map(toSolid),
-      { bottom: height, left: -400, right: 0, top: -4000 },
-      { bottom: height, left: width, right: width + 400, top: -4000 },
+      { bottom: height, left: -400, right: edge, top: -4000 },
+      { bottom: height, left: width - edge, right: width + 400, top: -4000 },
       { bottom: height + 400, left: -400, right: width + 400, top: height },
     ];
   };

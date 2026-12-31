@@ -3479,6 +3479,9 @@
   .midnight.dark :is(.snow-line, .snow-greeting) {
     color: transparent;
     background-clip: text;
+    /* Room for the tails of g and y, which the clip would cut. */
+    padding-bottom: 0.2em;
+    margin-bottom: -0.2em;
   }
   .ny-light {
     position: absolute;
