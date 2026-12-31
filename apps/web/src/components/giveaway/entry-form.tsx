@@ -169,6 +169,20 @@ const CHECK_FAILED = {
 const goTo = (question: Question) =>
   document.querySelector<HTMLElement>(`#${question}`)?.focus();
 
+const PrivacyNote = ({ free }: { free: boolean }) => (
+  <p className="max-w-[34em] text-[14px] text-[var(--mute)]">
+    I&apos;m only using this {free ? "for the giveaway" : "to reply to you"}. If
+    you want it deleted, just{" "}
+    <a
+      className="underline underline-offset-3"
+      href={`mailto:${CONTACT_EMAIL}`}
+    >
+      email me
+    </a>
+    .
+  </p>
+);
+
 const Questions = ({
   onSent,
   route,
@@ -455,18 +469,7 @@ const Questions = ({
             </Problem>
           )}
         </div>
-        <p className="max-w-[34em] text-[14px] text-[var(--mute)]">
-          I&apos;m only using this{" "}
-          {free ? "for the giveaway" : "to reply to you"}. If you want it
-          deleted, just{" "}
-          <a
-            className="underline underline-offset-3"
-            href={`mailto:${CONTACT_EMAIL}`}
-          >
-            email me
-          </a>
-          .
-        </p>
+        <PrivacyNote free={free} />
       </div>
     </form>
   );
