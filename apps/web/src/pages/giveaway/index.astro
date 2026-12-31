@@ -49,6 +49,19 @@ const phase = currentPhase();
           <Countdown big />
         </div>
 
+        <section aria-labelledby="give-me" class="wrap give-me">
+          <h2 id="give-me">Who's building it?</h2>
+          <div>
+            <p>
+              I'm Anderson, a developer in Nigeria. Since 2020 I've built websites and
+              applications for businesses.
+            </p>
+            <a class="btn soft" href="/projects">
+              See everything I've worked on <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+            </a>
+          </div>
+        </section>
+
         <section aria-labelledby="give-terms" class="give-terms">
           <div class="wrap">
             <div class="give-lead">
@@ -58,7 +71,7 @@ const phase = currentPhase();
             <ol>
               {CONDITIONS.map(({ detail, title }, index) => (
                 <li>
-                  <span aria-hidden="true" class="give-number" data-spark-night>
+                  <span aria-hidden="true" class="give-number" data-spark-gold>
                     <span data-spark>{index + 1}</span>
                   </span>
                   <h3>{title}</h3>
@@ -66,21 +79,6 @@ const phase = currentPhase();
                 </li>
               ))}
             </ol>
-          </div>
-        </section>
-
-        <section aria-label="What each of us covers" class="wrap give-split">
-          <div>
-            <h2>What I'm covering</h2>
-            <ul>
-              {I_COVER.map((item) => <li>{item}</li>)}
-            </ul>
-          </div>
-          <div>
-            <h2>What you'll cover</h2>
-            <ul>
-              {YOU_COVER.map((item) => <li>{item}</li>)}
-            </ul>
           </div>
         </section>
 
@@ -109,16 +107,18 @@ const phase = currentPhase();
           </div>
         </section>
 
-        <section aria-labelledby="give-me" class="wrap give-me">
-          <h2 id="give-me">Who's building it?</h2>
+        <section aria-label="What each of us covers" class="wrap give-split">
           <div>
-            <p>
-              I'm Anderson, a developer in Nigeria. Since 2020 I've built stores and
-              websites for businesses in energy, finance, property and retail.
-            </p>
-            <a class="btn soft" href="/projects">
-              See everything I've worked on <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
-            </a>
+            <h2>What I'm covering</h2>
+            <ul>
+              {I_COVER.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+          <div>
+            <h2>What you'll cover</h2>
+            <ul>
+              {YOU_COVER.map((item) => <li>{item}</li>)}
+            </ul>
           </div>
         </section>
 

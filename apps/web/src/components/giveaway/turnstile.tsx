@@ -61,7 +61,7 @@ export const Turnstile = ({
   onFail,
   onToken,
 }: {
-  onFail: () => void;
+  onFail: (why: "blocked" | "refused") => void;
   onToken: (token: string) => void;
 }) => {
   const box = useRef<HTMLDivElement>(null);
@@ -84,7 +84,7 @@ export const Turnstile = ({
         action: TURNSTILE_ACTION,
         callback: (token) => handlers.current.onToken(token),
         "error-callback": () => {
-          handlers.current.onFail();
+          handlers.current.onFail("refused");
 
           return true;
         },
@@ -99,7 +99,7 @@ export const Turnstile = ({
 
     whenLoaded(show, () => {
       if (!gone) {
-        handlers.current.onFail();
+        handlers.current.onFail("blocked");
       }
     });
 

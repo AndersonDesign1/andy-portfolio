@@ -102,7 +102,11 @@ export const TextField = ({
       {lengths ? (
         <textarea
           {...shared}
-          className={cn(FIELD, "min-h-32 resize-y", problem && WRONG)}
+          className={cn(
+            FIELD,
+            "field-sizing-content max-h-96 min-h-32 resize-none",
+            problem && WRONG
+          )}
           onChange={(event) => onChange(event.target.value)}
         />
       ) : (

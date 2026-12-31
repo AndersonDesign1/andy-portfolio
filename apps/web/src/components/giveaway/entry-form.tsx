@@ -22,6 +22,7 @@ import {
   problemsIn,
 } from "@/lib/giveaway/form";
 import type { Answers, Question, Route } from "@/lib/giveaway/form";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /*
@@ -158,6 +159,13 @@ const WORDS = {
 
 const FAILED = "That didn't go through. Check your connection and try again.";
 
+const CHECK_FAILED = {
+  blocked:
+    "The spam check didn't load. Reload the page, or turn off your ad blocker for it.",
+  refused:
+    "The spam check didn't let you through. Try it again, or email me your answers.",
+};
+
 const goTo = (question: Question) =>
   document.querySelector<HTMLElement>(`#${question}`)?.focus();
 
@@ -277,7 +285,7 @@ const Questions = ({
     }
 
     if (!check.current) {
-      setError("Wait for the spam check to finish, then send it again.");
+      setError("Finish the spam check above, then send it again.");
 
       return;
     }
@@ -368,12 +376,14 @@ const Questions = ({
                 {promise && (
                   <Problem id="gettingDomain-problem">{promise}</Problem>
                 )}
-                <TextField
-                  {...field("domain")}
-                  autoCapitalize="none"
-                  label="Do you know which one you want?"
-                  required={false}
-                />
+                <div className="pt-3">
+                  <TextField
+                    {...field("domain")}
+                    autoCapitalize="none"
+                    label="Do you know which one you want?"
+                    required={false}
+                  />
+                </div>
               </div>
             )}
           </Radios>
@@ -413,11 +423,7 @@ const Questions = ({
       <div className="grid justify-items-start gap-4">
         <Turnstile
           key={checkRound}
-          onFail={() =>
-            setError(
-              "The spam check didn't load. Reload the page, or turn off your ad blocker for it."
-            )
-          }
+          onFail={(why) => setError(CHECK_FAILED[why])}
           onToken={(token) => {
             check.current = token;
             setError("");
@@ -452,7 +458,14 @@ const Questions = ({
         <p className="max-w-[34em] text-[14px] text-[var(--mute)]">
           I&apos;m only using this{" "}
           {free ? "for the giveaway" : "to reply to you"}. If you want it
-          deleted, just email me.
+          deleted, just{" "}
+          <a
+            className="underline underline-offset-3"
+            href={`mailto:${CONTACT_EMAIL}`}
+          >
+            email me
+          </a>
+          .
         </p>
       </div>
     </form>

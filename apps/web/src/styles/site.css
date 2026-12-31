@@ -1189,21 +1189,15 @@
   }
 
   /*
-   * The conditions come straight after the clock, edge to edge and dark in
-   * both themes, so nobody scrolls past them.
+   * The conditions run edge to edge with gold numbers, on white by day, so
+   * nobody scrolls past them.
    */
   .give-terms {
-    --night-fg: #f1efea;
-    --night-2: #b3afa8;
-    background: #0b0b0c;
-    color: var(--night-fg);
+    background: #fff;
     padding-block: 72px;
   }
   .dark .give-terms {
     background: #101011;
-  }
-  .give-terms :is(h2, h3) {
-    color: inherit;
   }
   .give-lead {
     display: grid;
@@ -1218,7 +1212,7 @@
     max-width: 30em;
     font-size: 18px;
     line-height: 1.55;
-    color: var(--night-2);
+    color: var(--fg-2);
   }
   .give-terms ol {
     list-style: none;
@@ -1240,6 +1234,9 @@
     font-size: 68px;
     font-weight: 640;
     line-height: 0.76;
+    color: #a86c00;
+  }
+  .dark .give-number {
     color: #ffc970;
   }
   .give-number > span {
@@ -1256,13 +1253,13 @@
     max-width: 32em;
     font-size: 17px;
     line-height: 1.55;
-    color: var(--night-2);
+    color: var(--fg-2);
   }
 
   .give-split {
     display: grid;
     gap: 48px;
-    padding-block: 80px;
+    padding-block: 0 72px;
   }
   .give-split h2 {
     font-size: 18px;
@@ -1283,7 +1280,7 @@
   }
 
   .give-ways {
-    padding-block: 24px 88px;
+    padding-block: 80px;
   }
   .give-ways > div {
     display: grid;
@@ -1317,6 +1314,7 @@
   .give-me {
     display: grid;
     gap: 24px;
+    padding-bottom: 80px;
   }
   .give-me p {
     max-width: 24em;
@@ -1352,6 +1350,36 @@
     font-size: 15.5px;
     line-height: 1.4;
     transition: background-color 150ms var(--ease);
+  }
+  .give-ask-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 640px;
+    margin-top: 16px;
+    padding: 9px 9px 9px 22px;
+    border-radius: 27px;
+    background: var(--surface);
+  }
+  .give-ask-form:has(input:focus-visible) {
+    outline: 1.5px solid color-mix(in oklab, var(--fg) 55%, transparent);
+    outline-offset: 3px;
+  }
+  .give-ask-form input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+    line-height: 36px;
+    color: var(--fg);
+  }
+  .give-ask-form input::placeholder {
+    color: var(--mute);
+  }
+  .give-ask-form:has(input:placeholder-shown) .ask-send {
+    opacity: 0.4;
   }
   .give-ask-line {
     max-width: 720px;
@@ -1481,7 +1509,7 @@
     }
     .give-split {
       grid-template-columns: 5fr 7fr;
-      padding-block: 128px;
+      padding-block: 0 24px;
     }
     .give-split > :last-child ul {
       padding-left: 112px;
@@ -1490,7 +1518,7 @@
       padding-left: 112px;
     }
     .give-ways {
-      padding-block: 0 128px;
+      padding-block: 128px;
     }
     .give-ways > div {
       grid-template-columns: 7fr 5fr;
@@ -1504,6 +1532,7 @@
     .give-me {
       grid-template-columns: 5fr 7fr;
       gap: 48px;
+      padding-bottom: 128px;
     }
     .give-me > div {
       padding-left: 112px;

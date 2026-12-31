@@ -77,9 +77,9 @@ document.addEventListener("astro:page-load", () => {
   startCountdowns(page.signal);
 
   for (const number of document.querySelectorAll<HTMLElement>(
-    "[data-spark-night]"
+    "[data-spark-gold]"
   )) {
-    sparkText(number, { night: true, signal: page.signal });
+    sparkText(number, { gold: true, signal: page.signal });
   }
 });
 

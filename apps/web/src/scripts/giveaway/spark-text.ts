@@ -43,13 +43,20 @@ export interface SparkText {
 }
 
 interface Options {
-  /** True on panels that are dark in both themes. */
-  night?: boolean;
+  /** Gold by day too, where the numbers are ink otherwise. */
+  gold?: boolean;
   signal: AbortSignal;
 }
 
 const GOLD: Rgb = [255, 201, 112];
 const INK: Rgb = [23, 23, 23];
+
+/** GOLD disappears on white, so by day it's three deeper shades, like leaf. */
+const DAY_GOLD: readonly Rgb[] = [
+  [196, 134, 14],
+  [168, 108, 0],
+  [138, 86, 0],
+];
 
 /** The homepage's firework colours, by night and in ink by day. */
 const NIGHT_HUES: readonly Rgb[] = [
@@ -143,7 +150,7 @@ const makeGlow = (rgb: Rgb) => {
 
 export const sparkText = (
   host: HTMLElement,
-  { night = false, signal }: Options
+  { gold = false, signal }: Options
 ): SparkText => {
   const root = document.documentElement;
   const calmQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -152,7 +159,7 @@ export const sparkText = (
   canvas.setAttribute("aria-hidden", "true");
   const context = canvas.getContext("2d");
   const glow = makeGlow(GOLD);
-  const isNight = () => night || root.classList.contains("dark");
+  const isNight = () => root.classList.contains("dark");
 
   const cells: Cell[] = [
     ...host.querySelectorAll<HTMLElement>("[data-spark]"),
@@ -190,7 +197,8 @@ export const sparkText = (
     }
 
     const dark = isNight();
-    const base = dark ? GOLD : INK;
+    const byDay = gold ? DAY_GOLD : [INK];
+    const shades = dark ? [GOLD] : byDay;
     const radius = gap * 0.37;
     const glows = dark && !calmQuery.matches;
     context.clearRect(0, 0, width, height);
@@ -205,22 +213,26 @@ export const sparkText = (
       }
     }
 
-    context.fillStyle = paint(base);
-    context.beginPath();
+    for (const [turn, shade] of shades.entries()) {
+      context.fillStyle = paint(shade);
+      context.beginPath();
 
-    for (const { sparks } of cells) {
-      for (const { heat, x, y } of sparks) {
-        if (heat <= 0) {
-          context.moveTo(x + radius, y);
-          context.arc(x, y, radius, 0, Math.PI * 2);
+      for (const { sparks } of cells) {
+        for (const [index, { heat, x, y }] of sparks.entries()) {
+          if (heat <= 0 && index % shades.length === turn) {
+            context.moveTo(x + radius, y);
+            context.arc(x, y, radius, 0, Math.PI * 2);
+          }
         }
       }
+
+      context.fill();
     }
 
-    context.fill();
-
     for (const { sparks } of cells) {
-      for (const { heat, hue, x, y } of sparks) {
+      for (const [index, { heat, hue, x, y }] of sparks.entries()) {
+        const base = shades[index % shades.length] ?? GOLD;
+
         if (heat > 0) {
           context.fillStyle = paint(blend(base, hue, Math.min(1, heat * 1.6)));
           context.beginPath();
