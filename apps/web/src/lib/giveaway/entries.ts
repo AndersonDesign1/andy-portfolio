@@ -79,15 +79,23 @@ export const confirmEntry = (
 
 const sameName = ({ businessKey, route }: Entry) => `${route}/${businessKey}`;
 
-/** Every entry in this giveaway, newest first. */
-export const listEntries = async (db: Database): Promise<ListedEntry[]> => {
-  const entries = await giveaway(db, OWNER).listEntries({ edition: EDITION });
+/** Every entry in this giveaway, newest first, and how many can't be read. */
+export const listEntries = async (
+  db: Database
+): Promise<{ entries: ListedEntry[]; unreadable: number }> => {
+  const { entries, unreadable } = await giveaway(db, OWNER).listEntries({
+    edition: EDITION,
+  });
+
   const names = Map.groupBy(entries, sameName);
 
-  return entries.map((entry) => ({
-    ...entry,
-    sameBusiness: (names.get(sameName(entry))?.length ?? 0) > 1,
-  }));
+  return {
+    entries: entries.map((entry) => ({
+      ...entry,
+      sameBusiness: (names.get(sameName(entry))?.length ?? 0) > 1,
+    })),
+    unreadable,
+  };
 };
 
 /** Saves what I've decided. False once the result has been emailed. */

@@ -70,13 +70,18 @@ if (changed) {
 const problem = asked?.error ?? decided?.error ?? mailed?.error;
 
 let entries: ListedEntry[] | null = null;
+let unreadable = 0;
 let unavailable = false;
 
 if (hasSessionCookie(Astro.cookies) && !left) {
   try {
-    entries = await withDatabase(async (db) =>
+    const listed = await withDatabase(async (db) =>
       (await isSignedIn(db, Astro.cookies)) ? listEntries(db) : null
     );
+
+    if (listed) {
+      ({ entries, unreadable } = listed);
+    }
   } catch (error) {
     console.error("[giveaway] dashboard", error);
     unavailable = true;
@@ -110,6 +115,14 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     {problem && <p class="adm-note" role="alert">{problem.message}</p>}
 
     {unavailable && <p class="adm-note" role="alert">The entries didn't load. Try again in a minute.</p>}
+
+    {
+      unreadable > 0 && (
+        <p class="adm-note" role="alert">
+          {unreadable === 1 ? "1 entry couldn't be read, so it isn't listed here." : `${unreadable} entries couldn't be read, so they aren't listed here.`} It's still saved in the database.
+        </p>
+      )
+    }
 
     {
       entries && (

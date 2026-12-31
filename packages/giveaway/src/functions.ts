@@ -249,13 +249,23 @@ export const listEntries = defineFunction({
       )
       .orderBy(desc(dataRecords.createdAt));
 
-    return rows.map(({ createdAt, data, id: entryId }) =>
-      toEntry({ createdAt, data: entries.schema.parse(data), id: entryId })
-    );
+    // One record that doesn't fit the schema mustn't hide everyone else's.
+    const read = rows.map(({ createdAt, data, id: entryId }) => {
+      const parsed = entries.schema.safeParse(data);
+
+      return parsed.success
+        ? toEntry({ createdAt, data: parsed.data, id: entryId })
+        : null;
+    });
+
+    const readable = read.filter((entry) => entry !== null);
+
+    return { entries: readable, unreadable: read.length - readable.length };
   },
   input: { edition: answers.edition },
   kind: "query",
   name: "giveaway_list_entries",
+  returns: "The entries, and how many more couldn't be read.",
 });
 
 export const decideEntry = defineFunction({
