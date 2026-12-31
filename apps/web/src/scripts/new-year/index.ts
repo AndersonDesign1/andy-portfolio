@@ -70,13 +70,16 @@ const isTyping = () =>
   document.activeElement?.matches("input, textarea, select") ?? false;
 
 /** In the margins when there are any, so the words stay clear. */
-const somewhere = (home: boolean) => {
+const somewhere = (home: boolean, small: boolean) => {
   const { innerHeight, innerWidth } = window;
   const margin = (innerWidth - CONTENT_WIDTH) / 2;
   const y = innerHeight * (0.1 + Math.random() * 0.2);
 
   if (home || margin < ROOMY_MARGIN) {
-    return { x: innerWidth * (0.12 + Math.random() * 0.76), y };
+    const x = innerWidth * (0.12 + Math.random() * 0.76);
+
+    // Small ones stay up by the header, over the gap above the title.
+    return { x, y: small ? innerHeight * (0.08 + Math.random() * 0.04) : y };
   }
 
   const inside = margin * (0.25 + Math.random() * 0.5);
@@ -104,10 +107,12 @@ const keepLaunching = (
       const home = pace.home && atTop;
 
       if (!(document.hidden || isTyping())) {
+        const power = pace.home && !atTop ? QUIET.power : pace.power;
+        const small = power <= QUIET.power;
         sky.launch({
-          at: somewhere(home),
+          at: somewhere(home, small),
           from: takeOff(home),
-          power: pace.home && !atTop ? QUIET.power : pace.power,
+          power,
         });
       }
 
