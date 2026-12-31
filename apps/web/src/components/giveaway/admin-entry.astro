@@ -108,6 +108,7 @@ const facts = [
         <p class="adm-words">{mail.text}</p>
         <form action={actions.giveaway.sendResult} method="POST">
           <input name="id" type="hidden" value={entry.id}>
+          <input name="shown" type="hidden" value={mail.text}>
           <button class="btn solid" type="submit">Send to {entry.email}</button>
         </form>
       </section>

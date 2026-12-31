@@ -345,7 +345,7 @@ const decide = defineAction({
 
 const sendResult = defineAction({
   accept: "form",
-  handler: ({ id }, context) =>
+  handler: ({ id, shown }, context) =>
     asOwner(context, async (db, owner) => {
       const entry = await claimResult(db, owner, id);
       const mail = entry && resultMail(entry);
@@ -354,6 +354,17 @@ const sendResult = defineAction({
         throw new ActionError({
           code: "CONFLICT",
           message: "There's no email to send for that entry.",
+        });
+      }
+
+      // The page may be old: only ever send the email that was on it.
+      if (mail.text !== shown.replaceAll("\r\n", "\n")) {
+        await releaseResult(db, owner, id);
+
+        throw new ActionError({
+          code: "CONFLICT",
+          message:
+            "That entry has changed since you opened it, so nothing was sent. Read the email again, then send it.",
         });
       }
 
@@ -366,7 +377,7 @@ const sendResult = defineAction({
 
       return { id };
     }),
-  input: z.object({ id: z.uuid() }),
+  input: z.object({ id: z.uuid(), shown: z.string() }),
 });
 
 export const giveawayActions = {

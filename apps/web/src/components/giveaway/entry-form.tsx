@@ -352,7 +352,13 @@ const Questions = ({
   const promise = problemWith("gettingDomain");
 
   return (
-    <form className="grid gap-7" noValidate onSubmit={handleSubmit}>
+    // Sent before the page's script is ready, answers mustn't land in the address.
+    <form
+      className="grid gap-7"
+      method="post"
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <div className="grid gap-2">
         <Heading>{words.heading}</Heading>
         <p className="text-[15px] text-[var(--fg-2)]">
