@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ANDERSON_FACTS } from "@/lib/ai-knowledge";
 import { getTutorEnv } from "@/lib/env";
+import { giveawayNow } from "@/lib/giveaway/clock";
 import { giveawayFacts } from "@/lib/giveaway/facts";
 import { MAX_MESSAGE_CHARS } from "@/lib/message-limit";
 import { plain, readCapped } from "@/lib/read-capped";
@@ -16,9 +17,9 @@ import { getTutorStore } from "@/lib/tutor-store";
 export const prerender = false;
 
 /** Andy's AI, with everything the site says about Anderson right now. */
-const siteCourse = () => ({
+const siteCourse = (now: Date) => ({
   ...SITE_COURSE,
-  about: [ANDERSON_FACTS, giveawayFacts()].filter(Boolean).join("\n\n"),
+  about: [ANDERSON_FACTS, giveawayFacts(now)].filter(Boolean).join("\n\n"),
 });
 
 /** The page sends its last 20 messages. */
@@ -80,7 +81,7 @@ const withFirstText = async (response: Response): Promise<Response> => {
   return new Response(body, { headers: response.headers });
 };
 
-export const POST: APIRoute = async ({ clientAddress, request }) => {
+export const POST: APIRoute = async ({ clientAddress, cookies, request }) => {
   // Only the site's own page may call this (blocks other sites spending the caps).
   const origin = request.headers.get("origin");
 
@@ -138,7 +139,7 @@ export const POST: APIRoute = async ({ clientAddress, request }) => {
       tutorTextResponse(
         {
           budget,
-          course: siteCourse(),
+          course: siteCourse(giveawayNow({ cookies })),
           messages,
           signal: request.signal,
         },

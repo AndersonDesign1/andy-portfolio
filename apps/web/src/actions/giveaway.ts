@@ -3,9 +3,10 @@ import { z } from "astro/zod";
 import { ActionError, defineAction } from "astro:actions";
 import type { ActionAPIContext } from "astro:actions";
 
-import { CONDITIONS } from "@/data/giveaway";
+import { CONDITIONS, OPENS_ON, OPENS_TIME } from "@/data/giveaway";
 import { getResendEnv } from "@/lib/env";
 import { createSignInToken, isSignedIn, signOut } from "@/lib/giveaway/admin";
+import { giveawayNow } from "@/lib/giveaway/clock";
 import { withDatabase } from "@/lib/giveaway/database";
 import { receivedMail, resultMail, signInMail } from "@/lib/giveaway/emails";
 import {
@@ -49,11 +50,16 @@ const guarded = async <T>(label: string, work: () => Promise<T>) => {
   }
 };
 
-const requireOpen = () => {
-  if (currentPhase() !== "open") {
+const requireOpen = (context: ActionAPIContext) => {
+  const phase = currentPhase(giveawayNow(context));
+
+  if (phase !== "open") {
     throw new ActionError({
       code: "FORBIDDEN",
-      message: "The giveaway isn't taking entries.",
+      message:
+        phase === "soon"
+          ? `It isn't open yet. It opens on ${OPENS_ON} at ${OPENS_TIME}.`
+          : "The giveaway isn't taking entries.",
     });
   }
 };
@@ -85,7 +91,7 @@ const answer = z
 const enter = defineAction({
   accept: "form",
   handler: (input, context) => {
-    requireOpen();
+    requireOpen(context);
 
     if (input.projectMilestone) {
       throw new ActionError({ code: "BAD_REQUEST", message: TROUBLE });

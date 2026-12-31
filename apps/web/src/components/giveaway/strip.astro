@@ -1,24 +1,26 @@
 ---
-/** One line above the header while the giveaway is open. */
+/** One line above the header, from the announcement until entries close. */
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
-import { CLOSES_AT, CLOSES_ON } from "../../data/giveaway";
-import { currentPhase } from "../../lib/giveaway/phase";
+import { CLOSES_AT, DATES } from "../../data/giveaway";
+import { isAnnounced } from "../../lib/giveaway/phase";
 import Icon from "../site/icon.astro";
 
-const open = currentPhase() === "open";
+// Most pages are built ahead of time, so the line has to read right both
+// before it opens and after, without another build.
+const shown = isAnnounced();
 ---
 
 {
-  open && (
+  shown && (
     <a class="give-strip" data-give-strip={CLOSES_AT.getTime()} href="/giveaway">
-      <span>I'm giving free websites to small businesses, until {CLOSES_ON}.</span>
+      <span>I'm giving free websites to small businesses, {DATES}.</span>
       <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
     </a>
   )
 }
 
 <script>
-  // Most pages are built ahead of time, so the line checks the date itself.
+  // It also takes itself down on time.
   document.addEventListener("astro:page-load", () => {
     const strip = document.querySelector<HTMLElement>("[data-give-strip]");
 

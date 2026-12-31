@@ -1,7 +1,7 @@
 /**
  * This year's giveaway. What it says is one document in Graft, at
  * packages/content/content/giveaways/2027-01.mdx; what it does (the switch,
- * the closing time, the spam check) is here. The page, the form, the emails,
+ * the opening and closing times, the spam check) is here. The page, the form, the emails,
  * the dashboard and the site's AI all read this file, so they can't say
  * different things.
  */
@@ -15,12 +15,22 @@ export { EDITION } from "@/lib/giveaway/edition";
  */
 export const LIVE = false;
 
+/** The first minute of the year in Nigeria. Nobody can enter before it. */
+export const OPENS_AT = new Date("2027-01-01T00:00:00+01:00");
+
+export const OPENS_ON = "January 1";
+
+export const OPENS_TIME = "12:00 AM, Nigeria time";
+
 /** Friday, one minute before midnight in Nigeria. */
 export const CLOSES_AT = new Date("2027-01-15T23:59:00+01:00");
 
 export const CLOSES_ON = "January 15";
 
 export const CLOSES_TIME = "11:59 PM, Nigeria time";
+
+/** For lines that have to be true both before it opens and after. */
+export const DATES = "January 1 to 15";
 
 /** The words themselves, from the edition's document in Graft. */
 export { default as WORDS } from "virtual:giveaway-words";

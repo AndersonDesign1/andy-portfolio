@@ -1146,12 +1146,13 @@
     line-height: 0.98;
     letter-spacing: -0.055em;
   }
-  .give-shut,
-  .give-over .give-open {
+  /* data-give is the giveaway's state: "soon", "open" or "closed". The page
+     holds all three, and the countdown turns it over on time. */
+  [data-give]:not([data-give="soon"]) .give-wait,
+  [data-give]:not([data-give="open"]) .give-open,
+  [data-give]:not([data-give="closed"]) .give-shut,
+  [data-give="closed"] .give-count {
     display: none;
-  }
-  .give-over .give-shut {
-    display: block;
   }
   .give-clock {
     container-type: inline-size;
@@ -1269,6 +1270,9 @@
     }
   }
   /* Focus lands here from the pop-up, so a screen reader starts reading. */
+  #give-terms {
+    scroll-margin-top: 120px;
+  }
   #give-terms:focus {
     outline: none;
   }

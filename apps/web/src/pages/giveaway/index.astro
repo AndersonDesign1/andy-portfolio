@@ -8,30 +8,45 @@ import {
   CLOSES_ON,
   CLOSES_TIME,
   CONDITIONS,
+  DATES,
+  OPENS_ON,
+  OPENS_TIME,
   WORDS,
 } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
+import { giveawayNow, moveClock } from "../../lib/giveaway/clock";
 import { currentPhase } from "../../lib/giveaway/phase";
 
-// Rendered on each visit, so it closes itself on time.
+// Rendered on each visit, so it opens and closes itself on time.
 export const prerender = false;
 
-const phase = currentPhase();
+moveClock(Astro);
+
+const phase = currentPhase(giveawayNow(Astro));
+const announced = phase === "soon" || phase === "open";
+
+Astro.response.headers.set("Cache-Control", "private, no-cache");
 ---
 
 {
-  phase === "open" ? (
+  announced ? (
     <BaseLayout
-      og={{ heading: WORDS.heading, kind: "page", line: `For small businesses, until ${CLOSES_ON}.` }}
-      description="I'm building free websites for small businesses, with the first year of hosting covered. Enter before January 15 ends."
+      og={{ heading: WORDS.heading, kind: "page", line: `For small businesses, ${DATES}.` }}
+      description="I'm building free websites for small businesses, with the first year of hosting covered. Enter from January 1 to 15."
       noindex
       title="New Year Giveaway: Free Websites for Small Businesses | Anderson Joseph"
     >
-      <div class="give">
+      <div class="give" data-give={phase}>
         <div class="wrap give-hero">
           <div class="head field12">
             <h1>{WORDS.heading}</h1>
             <p>{WORDS.line}</p>
+            <div class="actions give-wait">
+              <a class="btn solid" href="#give-terms">
+                See if you qualify <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+              </a>
+              <span class="small">Opens {OPENS_ON}, {OPENS_TIME}</span>
+            </div>
             <div class="actions give-open">
               <a class="btn solid" data-read-first href="/giveaway/enter">
                 Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
@@ -96,6 +111,7 @@ const phase = currentPhase();
               <a class="btn solid give-open" href="/giveaway/discount">
                 Ask for a discount <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
               </a>
+              <p class="give-wait">You can ask from {OPENS_ON}.</p>
             </div>
             <div class="give-way">
               <h3>{WORDS.otherWays.redesign.title}</h3>
@@ -137,11 +153,11 @@ const phase = currentPhase();
               </li>
             ))}
           </ol>
-          <div class="actions give-open">
-            <a class="btn solid" href="/giveaway/enter">
+          <div class="actions">
+            <a class="btn solid give-open" href="/giveaway/enter">
               Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
             </a>
-            <span class="small"><Countdown /></span>
+            <span class="small give-count"><Countdown /></span>
           </div>
           <AskAi />
         </section>

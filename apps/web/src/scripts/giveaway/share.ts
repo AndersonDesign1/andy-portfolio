@@ -1,6 +1,6 @@
-import { CLOSES_ON } from "@/data/giveaway";
+import { DATES } from "@/data/giveaway";
 
-const TEXT = `Anderson is building free websites for small businesses. Entries close on ${CLOSES_ON}.`;
+const TEXT = `Anderson is building free websites for small businesses. Entries are open ${DATES}.`;
 
 /** The phone's own share sheet where there is one; otherwise copies the link. */
 const share = async (label: HTMLElement) => {

@@ -1,26 +1,44 @@
 ---
 /**
- * The time left to enter. The big one is written in sparks; the small one is
- * a line of text. Screen readers get the closing date instead of every tick.
+ * The time left until it opens, then the time left to enter. The big one is
+ * written in sparks; the small one is a line of text. Screen readers get the
+ * date instead of every tick.
  */
-import { CLOSES_AT, CLOSES_ON, CLOSES_TIME } from "../../data/giveaway";
-import { timeLeft } from "../../lib/giveaway/phase";
+import {
+  CLOSES_AT,
+  CLOSES_ON,
+  CLOSES_TIME,
+  OPENS_AT,
+  OPENS_ON,
+  OPENS_TIME,
+} from "../../data/giveaway";
+import { giveawayNow } from "../../lib/giveaway/clock";
+import { currentPhase, timeLeft } from "../../lib/giveaway/phase";
 
 interface Props {
   big?: boolean;
 }
 
 const { big = false } = Astro.props;
-const parts = timeLeft();
-const closes = CLOSES_AT.getTime();
-const spoken = `Entries close on ${CLOSES_ON} at ${CLOSES_TIME}.`;
+const now = giveawayNow(Astro);
+const parts = timeLeft(now);
+
+/** The script reads these: both times, and what the server's clock says. */
+const clock = {
+  "data-closes": CLOSES_AT.getTime(),
+  "data-now": now.getTime(),
+  "data-opens": OPENS_AT.getTime(),
+};
 ---
 
 {
   big ? (
-    <div class="give-clock">
-      <p class="sr-only">{spoken}</p>
-      <div aria-hidden="true" class="give-digits" data-closes={closes}>
+    <div class="give-clock" data-give={currentPhase(now)}>
+      <p class="sr-only">
+        <span class="give-wait">Entries open on {OPENS_ON} at {OPENS_TIME}.</span>
+        <span class="give-open">Entries close on {CLOSES_ON} at {CLOSES_TIME}.</span>
+      </p>
+      <div aria-hidden="true" class="give-digits" {...clock}>
         {parts.map(({ label, value }) => (
           <div class="give-unit">
             <span class="give-pair">
@@ -32,11 +50,13 @@ const spoken = `Entries close on ${CLOSES_ON} at ${CLOSES_TIME}.`;
       </div>
     </div>
   ) : (
-    <span class="tnum">
-      <span class="sr-only">{spoken}</span>
+    <span class="tnum" data-give={currentPhase(now)}>
+      <span class="sr-only">
+        <span class="give-wait">Entries open on {OPENS_ON} at {OPENS_TIME}.</span>
+        <span class="give-open">Entries close on {CLOSES_ON} at {CLOSES_TIME}.</span>
+      </span>
       <span aria-hidden="true">
-        Closes in{" "}
-        <span data-closes={closes}>
+        <span class="give-wait">Opens in </span><span class="give-open">Closes in </span><span {...clock}>
           {parts.map(({ label, value }, i) => `${i === 0 ? Number(value) : value}${label[0]}`).join(" ")}
         </span>
       </span>

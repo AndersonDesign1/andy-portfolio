@@ -17,7 +17,19 @@ const digitsLeft = (ms: number) => {
   ].map(two);
 };
 
-/** Runs every countdown on the page off one clock, until the page changes. */
+const turnTo = (state: "closed" | "open") => {
+  for (const element of document.querySelectorAll<HTMLElement>(
+    `[data-give]:not([data-give="${state}"])`
+  )) {
+    element.dataset.give = state;
+  }
+};
+
+/**
+ * Runs every countdown on the page off one clock, until the page changes. When
+ * the opening or the closing time comes, the page changes with it: everything
+ * marked data-give shows what belongs to the new state, with no reload.
+ */
 const startCountdowns = (signal: AbortSignal) => {
   const clocks = [...document.querySelectorAll<HTMLElement>("[data-closes]")];
   const [first] = clocks;
@@ -27,6 +39,10 @@ const startCountdowns = (signal: AbortSignal) => {
   }
 
   const closes = Number(first.dataset.closes);
+  const opens = Number(first.dataset.opens);
+
+  // Go by the server's clock, which decides. A phone's can be minutes off.
+  const ahead = Number(first.dataset.now) - Date.now();
 
   const big = new Map<HTMLElement, SparkText>(
     clocks.flatMap((clock) =>
@@ -38,8 +54,7 @@ const startCountdowns = (signal: AbortSignal) => {
 
   let timer = 0;
 
-  const tick = () => {
-    const left = closes - Date.now();
+  const show = (left: number) => {
     const parts = digitsLeft(left);
 
     for (const clock of clocks) {
@@ -55,11 +70,23 @@ const startCountdowns = (signal: AbortSignal) => {
         clock.textContent = `${Number(days)}d ${hours}h ${minutes}m ${seconds}s`;
       }
     }
+  };
+
+  const tick = () => {
+    const now = Date.now() + ahead;
+    const waiting = now < opens;
+    const left = (waiting ? opens : closes) - now;
+
+    show(left);
 
     if (left <= 0) {
-      document.documentElement.classList.add("give-over");
+      turnTo("closed");
 
       return;
+    }
+
+    if (!waiting) {
+      turnTo("open");
     }
 
     timer = window.setTimeout(tick, (left % SECOND) + 5);

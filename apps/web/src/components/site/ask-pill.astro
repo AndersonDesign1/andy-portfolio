@@ -9,6 +9,7 @@
  */
 import { ArrowUp02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { WORDS } from "../../data/giveaway";
+import { giveawayNow } from "../../lib/giveaway/clock";
 import { currentPhase } from "../../lib/giveaway/phase";
 import { ASK_SUGGESTIONS, ASK_TYPED } from "../../lib/site";
 import Icon from "./icon.astro";
@@ -19,7 +20,7 @@ interface Props {
 }
 
 const { giveaway = false } = Astro.props;
-const about = giveaway && currentPhase() === "open";
+const about = giveaway && ["open", "soon"].includes(currentPhase(giveawayNow(Astro)));
 const suggestions = about ? WORDS.questions : ASK_SUGGESTIONS;
 const typed = about ? WORDS.questions : ASK_TYPED;
 ---
