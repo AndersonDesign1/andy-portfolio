@@ -9,6 +9,7 @@ Bun + Turbo monorepo (`andy-portfolio`), Astro-primary after cutover:
 | Web (primary)    | `apps/web`          | `3000`   | Astro 7 + React islands + `@astrojs/vercel` — live on Vercel                        |
 | Web (archive)    | `apps/web-next`     | `3001`   | Next.js 16.4 — workspace, local only, same Graft CMS                                |
 | Shared CMS       | `packages/content`  | —        | Graft schema + MDX for both apps                                                    |
+| Giveaway entries | `packages/giveaway` | —        | A second Graft project, on Postgres: the entries and the functions that touch them  |
 | Student tutor AI | `packages/ai-tutor` | —        | Prompts, Neon AI Gateway → OpenRouter fallback, Postgres spend caps. See its README |
 
 ### Package manager
@@ -44,7 +45,7 @@ Astro typecheck uses `@astrojs/check` via `bun run --filter=@andy-portfolio/web 
 - **Spotify OAuth (refresh token mint):** visit `/api/spotify/authorize` → callback `/api/spotify/callback`. Legacy `/callback` redirects there. Spotify Developer Dashboard redirect URIs must match the **exact** origin (add **www** and apex if both exist): `https://www.andersonjoseph.com/api/spotify/callback`, `https://andersonjoseph.com/api/spotify/callback`, `http://127.0.0.1:3000/api/spotify/callback`. No need to delete/recreate the Spotify app — only add missing URIs and rotate `SPOTIFY_REFRESH_TOKEN` in Vercel after authorize.
 - Blog freshness is **git push → Vercel rebuild**. There is no revalidate webhook.
 - OG image route is `src/pages/api/og.ts` (`.tsx` endpoints are not registered by Astro — use `createElement` / `.ts`).
-- **Giveaway** (`/giveaway`): dates, conditions and the `LIVE` switch are all in `src/data/giveaway.ts`. With `LIVE = false` the live site shows the ended page and refuses entries, while branch previews show it open. Pages are rendered on demand; entries go to their own Neon project (`portfolio-giveaway`, schema in `apps/web/db/giveaway.sql`) through Hyperdrive with the `pg` driver, never through `DATABASE_URL`. `/giveaway/admin` is Anderson's private dashboard (sign-in link by email, one address). Result emails only go out from its Send button. `/giveaway/feedback` is still an ended stub.
+- **Giveaway** (`/giveaway`): the words, dates and conditions are a Graft document (`packages/content/content/giveaways/`), and the `LIVE` switch is in `src/data/giveaway.ts`. With `LIVE = false` the live site shows the ended page and refuses entries, while branch previews show it open. Pages are rendered on demand; entries go to their own Neon project (`portfolio-giveaway`) through Hyperdrive and the functions in `packages/giveaway`, never through `DATABASE_URL`. Never mount those functions, or an MCP endpoint for them, on a public route: `giveaway_list_entries` returns people's names and emails. `/giveaway/admin` is Anderson's private dashboard (sign-in link by email, one address). Result emails only go out from its Send button. `/giveaway/feedback` is still an ended stub.
 
 ### Next archive notes (`apps/web-next`)
 

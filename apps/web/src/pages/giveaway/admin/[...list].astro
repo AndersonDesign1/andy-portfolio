@@ -15,13 +15,13 @@ const lists = [
     label: "To read",
     path: undefined,
     takes: (entry: ListedEntry) =>
-      entry.route === "free" && entry.confirmed_at !== null && entry.decision === "undecided",
+      entry.route === "free" && Boolean(entry.confirmedAt) && entry.decision === "undecided",
   },
   {
     label: "Bigger projects",
     path: "projects",
     takes: (entry: ListedEntry) =>
-      entry.route === "discount" && entry.confirmed_at !== null && entry.decision === "undecided",
+      entry.route === "discount" && Boolean(entry.confirmedAt) && entry.decision === "undecided",
   },
   {
     label: "Winners",
@@ -41,7 +41,7 @@ const lists = [
   {
     label: "Not confirmed",
     path: "unconfirmed",
-    takes: (entry: ListedEntry) => entry.confirmed_at === null,
+    takes: (entry: ListedEntry) => !entry.confirmedAt,
   },
 ];
 
@@ -74,8 +74,8 @@ let unavailable = false;
 
 if (hasSessionCookie(Astro.cookies) && !left) {
   try {
-    entries = await withDatabase(async (client) =>
-      (await isSignedIn(client, Astro.cookies)) ? listEntries(client) : null
+    entries = await withDatabase(async (db) =>
+      (await isSignedIn(db, Astro.cookies)) ? listEntries(db) : null
     );
   } catch (error) {
     console.error("[giveaway] dashboard", error);
@@ -104,7 +104,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   <div class="wrap adm">
     <div class="head field12">
       <h1>Giveaway entries</h1>
-      {entries && <p>{entries.filter((entry) => entry.confirmed_at).length} confirmed, {entries.length} in total.</p>}
+      {entries && <p>{entries.filter((entry) => entry.confirmedAt).length} confirmed, {entries.length} in total.</p>}
     </div>
 
     {problem && <p class="adm-note" role="alert">{problem.message}</p>}

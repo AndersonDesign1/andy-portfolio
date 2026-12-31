@@ -1242,6 +1242,9 @@
   .give-first .btn {
     padding-inline: 20px;
   }
+  .give-first .btn.soft {
+    background: var(--give-field);
+  }
   .give-first-close {
     position: absolute;
     top: 16px;
@@ -1462,6 +1465,23 @@
   }
   .give-ask-form:has(input:placeholder-shown) .ask-send {
     opacity: 0.4;
+  }
+  .give-made {
+    padding-bottom: 72px;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--mute);
+    text-wrap: pretty;
+  }
+  .give-made p {
+    max-width: 34em;
+  }
+  .give-made a {
+    color: var(--fg);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--faint);
+    text-underline-offset: 3px;
   }
   .give-ask-line {
     max-width: 720px;

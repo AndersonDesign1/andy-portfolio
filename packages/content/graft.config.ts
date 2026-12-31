@@ -556,6 +556,11 @@ export const giveaways = defineCollection({
       description: "One or two sentences under the headline.",
       maxLength: MAX_LINE_LENGTH,
     }),
+    madeWith: field.text({
+      description:
+        "The line about Graft at the end of the page; a link to graft.page follows it.",
+      maxLength: MAX_LINE_LENGTH,
+    }),
     offersLabel: field.string({
       description: "The optional box that allows a discount email.",
       maxLength: MAX_LINE_LENGTH,

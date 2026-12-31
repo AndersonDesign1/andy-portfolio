@@ -1,5 +1,6 @@
+import { sql } from "@usegraft/db";
+import type { Database } from "@usegraft/db";
 import type { AstroCookies } from "astro";
-import type { Client } from "pg";
 import { z } from "zod";
 
 import { hashToken, newToken } from "@/lib/giveaway/tokens";
@@ -17,26 +18,26 @@ const LINKS_PER_HOUR = 5;
 const countRow = z.object({ count: z.coerce.number() });
 
 /** A new sign-in link's token, or null when too many were asked for. */
-export const createSignInToken = async (client: Client) => {
-  await client.query(
-    "DELETE FROM giveaway_admin_tokens WHERE expires_at < now() - interval '1 day'"
+export const createSignInToken = async (db: Database) => {
+  await db.execute(
+    sql`DELETE FROM giveaway_admin_tokens
+        WHERE expires_at < now() - interval '1 day'`
   );
 
-  const { rows } = await client.query(
-    `SELECT count(*) AS count FROM giveaway_admin_tokens
+  const [links] = await db.execute(
+    sql`SELECT count(*) AS count FROM giveaway_admin_tokens
      WHERE kind = 'link' AND created_at > now() - interval '1 hour'`
   );
 
-  if (countRow.parse(rows[0]).count >= LINKS_PER_HOUR) {
+  if (countRow.parse(links).count >= LINKS_PER_HOUR) {
     return null;
   }
 
   const { hash, token } = newToken();
 
-  await client.query(
-    `INSERT INTO giveaway_admin_tokens (token_hash, kind, expires_at)
-     VALUES ($1, 'link', now() + interval '${LINK_MINUTES} minutes')`,
-    [hash]
+  await db.execute(
+    sql`INSERT INTO giveaway_admin_tokens (token_hash, kind, expires_at)
+        VALUES (${hash}, 'link', now() + make_interval(mins => ${LINK_MINUTES}::int))`
   );
 
   return token;
@@ -44,27 +45,27 @@ export const createSignInToken = async (client: Client) => {
 
 /** Swaps a link's token for a session cookie. Each link works once. */
 export const signIn = async (
-  client: Client,
+  db: Database,
   cookies: AstroCookies,
   linkToken: string,
   secure: boolean
 ) => {
-  const used = await client.query(
-    `UPDATE giveaway_admin_tokens SET expires_at = now()
-     WHERE token_hash = $1 AND kind = 'link' AND expires_at > now()`,
-    [hashToken(linkToken)]
+  const used = await db.execute(
+    sql`UPDATE giveaway_admin_tokens SET expires_at = now()
+        WHERE token_hash = ${hashToken(linkToken)}
+          AND kind = 'link' AND expires_at > now()
+        RETURNING token_hash`
   );
 
-  if (!used.rowCount) {
+  if (used.length === 0) {
     return false;
   }
 
   const { hash, token } = newToken();
 
-  await client.query(
-    `INSERT INTO giveaway_admin_tokens (token_hash, kind, expires_at)
-     VALUES ($1, 'session', now() + interval '${SESSION_DAYS} days')`,
-    [hash]
+  await db.execute(
+    sql`INSERT INTO giveaway_admin_tokens (token_hash, kind, expires_at)
+        VALUES (${hash}, 'session', now() + make_interval(days => ${SESSION_DAYS}::int))`
   );
 
   cookies.set(COOKIE, token, {
@@ -78,33 +79,33 @@ export const signIn = async (
   return true;
 };
 
-export const isSignedIn = async (client: Client, cookies: AstroCookies) => {
+export const isSignedIn = async (db: Database, cookies: AstroCookies) => {
   const token = cookies.get(COOKIE)?.value;
 
   if (!token) {
     return false;
   }
 
-  const { rowCount } = await client.query(
-    `SELECT 1 FROM giveaway_admin_tokens
-     WHERE token_hash = $1 AND kind = 'session' AND expires_at > now()`,
-    [hashToken(token)]
+  const sessions = await db.execute(
+    sql`SELECT 1 FROM giveaway_admin_tokens
+        WHERE token_hash = ${hashToken(token)}
+          AND kind = 'session' AND expires_at > now()`
   );
 
-  return Boolean(rowCount);
+  return sessions.length > 0;
 };
 
 /** Whether there's a session cookie at all, before asking the database. */
 export const hasSessionCookie = (cookies: AstroCookies) => cookies.has(COOKIE);
 
-export const signOut = async (client: Client, cookies: AstroCookies) => {
+export const signOut = async (db: Database, cookies: AstroCookies) => {
   const token = cookies.get(COOKIE)?.value;
   cookies.delete(COOKIE, { path: "/" });
 
   if (token) {
-    await client.query(
-      "DELETE FROM giveaway_admin_tokens WHERE token_hash = $1",
-      [hashToken(token)]
+    await db.execute(
+      sql`DELETE FROM giveaway_admin_tokens
+          WHERE token_hash = ${hashToken(token)}`
     );
   }
 };

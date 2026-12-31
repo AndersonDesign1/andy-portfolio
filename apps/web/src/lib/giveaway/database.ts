@@ -1,27 +1,27 @@
-import { Client } from "pg";
+import { createDb, createHyperdriveDb } from "@usegraft/db";
+import type { Database } from "@usegraft/db";
 
 import { getGiveawayDatabaseUrl } from "@/lib/env";
 import { hyperdriveUrl } from "@/lib/giveaway/hyperdrive";
 
 /**
- * Runs `work` on one connection and closes it. A Worker can't keep a
- * connection between requests; Hyperdrive holds the real pool, so opening one
- * here is cheap. Without the binding (a preview, or another host) it connects
- * straight to GIVEAWAY_DATABASE_URL.
+ * Runs `work` on Graft's client for the giveaway's database, then closes it. A
+ * Worker can't keep a connection between requests; Hyperdrive holds the real
+ * pool, so opening one here is cheap. Without the binding (local work, or
+ * another host) it connects straight to GIVEAWAY_DATABASE_URL.
  */
 export const withDatabase = async <T>(
-  work: (client: Client) => Promise<T>
+  work: (db: Database) => Promise<T>
 ): Promise<T> => {
-  const client = new Client({
-    connectionString: hyperdriveUrl() ?? getGiveawayDatabaseUrl(),
-    connectionTimeoutMillis: 10_000,
-  });
+  const pooled = hyperdriveUrl();
 
-  await client.connect();
+  const { close, db } = pooled
+    ? createHyperdriveDb(pooled)
+    : createDb(getGiveawayDatabaseUrl());
 
   try {
-    return await work(client);
+    return await work(db);
   } finally {
-    await client.end();
+    await close();
   }
 };

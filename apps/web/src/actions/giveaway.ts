@@ -1,3 +1,4 @@
+import { GiveawayError } from "@andy-portfolio/giveaway";
 import { z } from "astro/zod";
 import { ActionError, defineAction } from "astro:actions";
 import type { ActionAPIContext } from "astro:actions";
@@ -14,7 +15,6 @@ import {
   releaseConfirmation,
   releaseResult,
   saveEntry,
-  tooManyEntries,
 } from "@/lib/giveaway/entries";
 import { ROUTES, problemsIn } from "@/lib/giveaway/form";
 import { currentPhase } from "@/lib/giveaway/phase";
@@ -37,6 +37,13 @@ const guarded = async <T>(label: string, work: () => Promise<T>) => {
       throw error;
     }
 
+    if (error instanceof GiveawayError && error.code === "RATE_LIMITED") {
+      throw new ActionError({
+        code: "TOO_MANY_REQUESTS",
+        message: "Too many entries from here. Please try again in an hour.",
+      });
+    }
+
     console.error(`[giveaway] ${label}`, error);
     throw new ActionError({ code: "INTERNAL_SERVER_ERROR", message: TROUBLE });
   }
@@ -57,15 +64,15 @@ const asOwner = <T>(
   work: Parameters<typeof withDatabase<T>>[0]
 ) =>
   guarded("dashboard", () =>
-    withDatabase(async (client) => {
-      if (!(await isSignedIn(client, context.cookies))) {
+    withDatabase(async (db) => {
+      if (!(await isSignedIn(db, context.cookies))) {
         throw new ActionError({
           code: "UNAUTHORIZED",
           message: "Sign in again to do that.",
         });
       }
 
-      return work(client);
+      return work(db);
     })
   );
 
@@ -97,36 +104,30 @@ const enter = defineAction({
         });
       }
 
-      return withDatabase(async (client) => {
+      return withDatabase(async (db) => {
         const { RESEND_API_KEY } = getResendEnv();
         const visitor = visitorKey(context.clientAddress, RESEND_API_KEY);
 
-        if (await tooManyEntries(client, visitor)) {
-          throw new ActionError({
-            code: "TOO_MANY_REQUESTS",
-            message: "Too many entries from here. Please try again in an hour.",
-          });
-        }
-
         const free = input.route === "free";
 
-        const token = await saveEntry(client, {
+        const token = await saveEntry(db, visitor, {
           about: input.about,
           agreedTerms: free
             ? CONDITIONS.map((condition) => condition.agree)
             : [],
           business: input.business,
-          domain: free ? input.domain || null : null,
-          domainPlan: free ? planSchema.parse(input.domainPlan) : null,
+          domain: free && input.domain ? input.domain : undefined,
+          domainPlan: free ? planSchema.parse(input.domainPlan) : undefined,
           email: input.email,
           goal: input.goal,
-          maintenance: free ? maintenanceSchema.parse(input.maintenance) : null,
+          maintenance: free
+            ? maintenanceSchema.parse(input.maintenance)
+            : undefined,
           name: input.name,
           // Asking for a discount is asking to be emailed about one.
           offersOptIn: free ? input.offers : true,
           presence: input.presence,
           route: input.route,
-          visitor,
         });
 
         // The answer is the same whether or not an email goes out, so the
@@ -142,7 +143,7 @@ const enter = defineAction({
               `giveaway-confirm/${token.slice(0, 24)}`
             );
           } catch (error) {
-            await releaseConfirmation(client, token);
+            await releaseConfirmation(db, token);
             throw error;
           }
         }
@@ -226,7 +227,7 @@ const leave = defineAction({
   accept: "form",
   handler: (_input, context) =>
     guarded("sign-out", async () => {
-      await withDatabase((client) => signOut(client, context.cookies));
+      await withDatabase((db) => signOut(db, context.cookies));
 
       return { ok: true };
     }),
@@ -235,7 +236,7 @@ const leave = defineAction({
 const decide = defineAction({
   accept: "form",
   handler: (input, context) =>
-    asOwner(context, async (client) => {
+    asOwner(context, async (db) => {
       if (input.decision === "offer" && !input.discount) {
         throw new ActionError({
           code: "BAD_REQUEST",
@@ -243,9 +244,12 @@ const decide = defineAction({
         });
       }
 
-      const saved = await decideEntry(client, {
+      const saved = await decideEntry(db, {
         decision: input.decision,
-        discount: input.decision === "offer" ? (input.discount ?? null) : null,
+        discount:
+          input.decision === "offer"
+            ? (input.discount ?? undefined)
+            : undefined,
         id: input.id,
         personalLine: input.personalLine ?? "",
       });
@@ -270,8 +274,8 @@ const decide = defineAction({
 const sendResult = defineAction({
   accept: "form",
   handler: ({ id }, context) =>
-    asOwner(context, async (client) => {
-      const entry = await claimResult(client, id);
+    asOwner(context, async (db) => {
+      const entry = await claimResult(db, id);
       const mail = entry && resultMail(entry);
 
       if (!mail) {
@@ -284,7 +288,7 @@ const sendResult = defineAction({
       try {
         await sendMail(entry.email, mail, `giveaway-result/${id}`);
       } catch (error) {
-        await releaseResult(client, id);
+        await releaseResult(db, id);
         throw error;
       }
 

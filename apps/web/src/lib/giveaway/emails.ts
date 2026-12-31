@@ -106,7 +106,7 @@ export const signInMail = (href: string) =>
     { href, label: "Open the dashboard" }
   );
 
-export const domainLine = ({ domain, domain_plan: plan }: Entry) => {
+export const domainLine = ({ domain, domainPlan: plan }: Entry) => {
   if (plan === "buy") {
     return domain ? `Getting one, wants ${domain}` : "Getting one";
   }
@@ -127,7 +127,7 @@ export const newEntryMail = (entry: Entry, dashboard: string) =>
         ? `${entry.name} confirmed an entry for ${entry.business}.`
         : `${entry.name} is asking for a discount for ${entry.business}.`,
       entry.route === "free"
-        ? `Email: ${entry.email}\nFind them: ${entry.presence}\nDomain: ${domainLine(entry)}\nMaintenance after 3 months: ${maintenanceLine(entry)}\nDiscount emails: ${entry.offers_opt_in ? "yes" : "no"}`
+        ? `Email: ${entry.email}\nFind them: ${entry.presence}\nDomain: ${domainLine(entry)}\nMaintenance after 3 months: ${maintenanceLine(entry)}\nDiscount emails: ${entry.offersOptIn ? "yes" : "no"}`
         : `Email: ${entry.email}${entry.presence ? `\nSee it: ${entry.presence}` : ""}`,
       `What they do:\n${entry.about}`,
       `What they need:\n${entry.goal}`,
@@ -139,8 +139,8 @@ const winnerMail = (entry: Entry) =>
   compose(`You got it: a free website for ${oneLine(entry.business)}`, [
     hello(entry.name),
     `I went through every entry, and I picked ${entry.business}. I'm building your website.`,
-    entry.personal_line,
-    entry.domain_plan === "have"
+    entry.personalLine,
+    entry.domainPlan === "have"
       ? "Reply to this email with a good time to talk this week, and we'll get started."
       : "You told me you're getting a domain, so that comes first. Once you've bought it, reply with the name and a good time to talk, and we'll get started.",
     "Quick reminder of what we agreed: I'm covering the build, the backend, the hosting for one year and the maintenance for the first 3 months. You're covering your domain, any extras like business email, and everything after that.",
@@ -151,7 +151,7 @@ const offerMail = (entry: Entry) =>
   compose(`${entry.discount}% off a website for ${oneLine(entry.business)}`, [
     hello(entry.name),
     `I didn't pick ${entry.business} for the free website this time. I'd still like to build it with you though, so here's ${entry.discount}% off.`,
-    entry.personal_line,
+    entry.personalLine,
     "If you want it, reply to this email and I'll send you a price.",
     "Anderson",
     "You're getting this because you ticked the discount box when you entered. Reply \"no thanks\" and I won't email you about it again.",
@@ -161,7 +161,7 @@ const declinedMail = (entry: Entry) =>
   compose("Your giveaway entry", [
     hello(entry.name),
     `I went through every entry, and I didn't pick ${entry.business} this time.`,
-    entry.personal_line,
+    entry.personalLine,
     "Thanks for telling me about it. I hope the business has a great year.",
     "Anderson",
   ]);
@@ -171,7 +171,7 @@ const discountMail = (entry: Entry) =>
   compose(`${entry.discount}% off for ${oneLine(entry.business)}`, [
     hello(entry.name),
     `I read about ${entry.business}, and I'd like to work on it with you. Here's ${entry.discount}% off.`,
-    entry.personal_line,
+    entry.personalLine,
     "If you want it, reply to this email and I'll send you a price.",
     "Anderson",
   ]);
@@ -180,7 +180,7 @@ const passMail = (entry: Entry) =>
   compose(`About ${oneLine(entry.business)}`, [
     hello(entry.name),
     `I read about ${entry.business}, and I can't take it on right now.`,
-    entry.personal_line,
+    entry.personalLine,
     "Thanks for telling me about it. I hope it goes well this year.",
     "Anderson",
   ]);

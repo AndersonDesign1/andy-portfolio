@@ -14,8 +14,8 @@ let failed = "";
 
 if (Astro.request.method === "POST") {
   try {
-    const signedIn = await withDatabase((client) =>
-      signIn(client, Astro.cookies, token, Astro.url.protocol === "https:")
+    const signedIn = await withDatabase((db) =>
+      signIn(db, Astro.cookies, token, Astro.url.protocol === "https:")
     );
 
     if (signedIn) {

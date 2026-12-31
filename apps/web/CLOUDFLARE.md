@@ -71,7 +71,7 @@ bunx wrangler deploy --dry-run   # bundle size (~1.8 MB gzip)
 
 ## Giveaway database (Hyperdrive)
 
-The giveaway's entries live in their own Neon project, `portfolio-giveaway`, apart from the AI chat's database. The Worker reaches it through a Hyperdrive binding named `GIVEAWAY_DB`, with the `pg` driver (Neon's HTTP driver can't use Hyperdrive).
+The giveaway's entries live in their own Neon project, `portfolio-giveaway`, apart from the AI chat's database. Graft keeps them there, in its `data_records` table, and only the functions in `packages/giveaway` read or write them. The site calls those functions in its own process, so no address on the web lists entries. The Worker reaches the database through a Hyperdrive binding named `GIVEAWAY_DB`, with Graft's `createHyperdriveDb`.
 
 |                 | Hyperdrive configuration     | Neon branch |
 | --------------- | ---------------------------- | ----------- |
@@ -81,7 +81,7 @@ The giveaway's entries live in their own Neon project, `portfolio-giveaway`, apa
 - Make each configuration from Neon's **unpooled** connection string, with **caching off**: a cached read would hide an entry that was just confirmed.
 - The ids go in `wrangler.jsonc`, under `hyperdrive` and `previews.hyperdrive`. They aren't secret; the connection strings are. Previews also need `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` before the form can take an entry, because the entry only counts once its email is opened.
 - Without a binding, the code connects straight to `GIVEAWAY_DATABASE_URL` if that's set (local work, or another host).
-- The tables are in `db/giveaway.sql`. Run it on each branch as the database owner; it's safe to run again.
+- The tables: in `packages/giveaway`, run `bun run db:migrate` with `DATABASE_URL` set to the branch's own address, then `db/entries.sql` as the database owner. Both are safe to run again.
 
 ## File storage (R2)
 

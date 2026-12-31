@@ -18,7 +18,7 @@ let unavailable = false;
 
 if (token) {
   try {
-    confirmation = await withDatabase((client) => confirmEntry(client, token));
+    confirmation = await withDatabase((db) => confirmEntry(db, token));
   } catch (error) {
     console.error("[giveaway] confirm", error);
     unavailable = true;
