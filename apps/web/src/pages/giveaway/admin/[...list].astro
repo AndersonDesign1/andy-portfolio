@@ -1,0 +1,187 @@
+---
+/** My private dashboard: read the entries, decide, and send each email myself. */
+import { actions } from "astro:actions";
+import AdminEntry from "../../../components/giveaway/admin-entry.astro";
+import { CheckTest } from "../../../components/giveaway/check-test";
+import { OPENS_ON, OPENS_TIME } from "../../../data/giveaway";
+import BaseLayout from "../../../layouts/base-layout.astro";
+import { hasSessionCookie, ownerActor } from "../../../lib/giveaway/auth";
+import { giveawayNow } from "../../../lib/giveaway/clock";
+import { withDatabase } from "../../../lib/giveaway/database";
+import { listEntries } from "../../../lib/giveaway/entries";
+import type { ListedEntry } from "../../../lib/giveaway/entries";
+import { currentPhase } from "../../../lib/giveaway/phase";
+import { secretWorks } from "../../../lib/giveaway/turnstile";
+
+export const prerender = false;
+
+const lists = [
+  {
+    label: "To read",
+    path: undefined,
+    takes: (entry: ListedEntry) =>
+      entry.route === "free" && Boolean(entry.confirmedAt) && entry.decision === "undecided",
+  },
+  {
+    label: "Bigger projects",
+    path: "projects",
+    takes: (entry: ListedEntry) =>
+      entry.route === "discount" && Boolean(entry.confirmedAt) && entry.decision === "undecided",
+  },
+  {
+    label: "Winners",
+    path: "winners",
+    takes: (entry: ListedEntry) => entry.decision === "winner",
+  },
+  {
+    label: "Discounts offered",
+    path: "discounts",
+    takes: (entry: ListedEntry) => entry.decision === "offer",
+  },
+  {
+    label: "Not this time",
+    path: "declined",
+    takes: (entry: ListedEntry) => entry.decision === "declined",
+  },
+  {
+    label: "Not confirmed",
+    path: "unconfirmed",
+    takes: (entry: ListedEntry) => !entry.confirmedAt,
+  },
+];
+
+const list = lists.find(({ path }) => path === Astro.params.list);
+
+if (!list) {
+  return Astro.redirect("/giveaway/admin");
+}
+
+const asked = Astro.getActionResult(actions.giveaway.requestSignIn);
+const decided = Astro.getActionResult(actions.giveaway.decide);
+const mailed = Astro.getActionResult(actions.giveaway.sendResult);
+const left = Astro.getActionResult(actions.giveaway.leave);
+
+// A finished press goes back to a plain address, so reloading repeats nothing.
+const changed = decided?.data ?? mailed?.data;
+
+if (changed) {
+  const back = new URL(Astro.url.pathname, Astro.url.origin);
+  back.searchParams.set("entry", changed.id);
+  back.hash = `entry-${changed.id}`;
+
+  return Astro.redirect(back.pathname + back.search + back.hash, 303);
+}
+
+const problem = asked?.error ?? decided?.error ?? mailed?.error;
+
+let entries: ListedEntry[] | null = null;
+let unreadable = 0;
+let unavailable = false;
+
+if (hasSessionCookie(Astro) && !left) {
+  try {
+    const listed = await withDatabase(async (db) => {
+      const owner = await ownerActor(db, Astro);
+
+      return owner && listEntries(db, owner);
+    });
+
+    if (listed) {
+      ({ entries, unreadable } = listed);
+    }
+  } catch (error) {
+    console.error("[giveaway] dashboard", error);
+    unavailable = true;
+  }
+}
+
+// Until it opens, the dashboard also tries what the forms will need.
+const waiting = Boolean(entries) && currentPhase(giveawayNow(Astro)) === "soon";
+const secretOk = waiting && (await secretWorks());
+
+const opened = Astro.url.searchParams.get("entry");
+
+// The one just changed stays in view, even if it has moved to another list.
+const shown = (entries ?? []).filter((entry) => list.takes(entry) || entry.id === opened);
+
+if (unavailable) {
+  Astro.response.status = 503;
+}
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<BaseLayout
+  og={{ heading: "Private page", kind: "page", line: "This page is for Anderson." }}
+  description="A private page for Anderson Joseph, where he reads the entries in his small business website giveaway. Sign in to open it."
+  noindex
+  title="Giveaway Dashboard, Private Page | Anderson Joseph"
+>
+  <div class="wrap adm">
+    <div class="head field12">
+      <h1>Giveaway entries</h1>
+      {entries && <p>{entries.filter((entry) => entry.confirmedAt).length} confirmed, {entries.length} in total.</p>}
+    </div>
+
+    {problem && <p class="adm-note" role="alert">{problem.message}</p>}
+
+    {unavailable && <p class="adm-note" role="alert">The entries didn't load. Try again in a minute.</p>}
+
+    {
+      unreadable > 0 && (
+        <p class="adm-note" role="alert">
+          {unreadable === 1 ? "1 entry couldn't be read, so it isn't listed here." : `${unreadable} entries couldn't be read, so they aren't listed here.`} It's still saved in the database.
+        </p>
+      )
+    }
+
+    {
+      entries && (
+        <>
+          <nav aria-label="Lists" class="adm-lists">
+            {lists.map(({ label, path, takes }) => (
+              <a aria-current={path === list.path ? "page" : undefined} href={path ? `/giveaway/admin/${path}` : "/giveaway/admin"}>
+                {label} <span class="tnum">{entries.filter(takes).length}</span>
+              </a>
+            ))}
+          </nav>
+          {shown.length > 0 ? (
+            shown.map((entry) => <AdminEntry entry={entry} open={entry.id === opened} />)
+          ) : (
+            <p class="adm-empty">Nothing here yet.</p>
+          )}
+          {waiting && (
+            <section aria-labelledby="adm-ready" class="adm-ready">
+              <h2 id="adm-ready">The forms open {OPENS_ON} at {OPENS_TIME}.</h2>
+              <p>{secretOk ? "The spam check's secret is right." : "The spam check's secret is missing or wrong, so nobody could enter. It's TURNSTILE_SECRET_KEY in Cloudflare."}</p>
+              <CheckTest client:load />
+            </section>
+          )}
+          <form action={actions.giveaway.leave} class="adm-leave" method="POST">
+            <button class="btn soft" type="submit">Sign out</button>
+          </form>
+        </>
+      )
+    }
+
+    {
+      !(entries || unavailable) && (
+        asked && !asked.error ? (
+          <p class="adm-note" role="status">Check your email for the newest link. It works once, for 15 minutes, and older ones have stopped working.</p>
+        ) : (
+          <form action={actions.giveaway.requestSignIn} class="adm-sign-in" data-once="Sending" method="POST">
+            <label class="adm-field">
+              Your email
+              <input autocomplete="email" name="email" required type="email">
+            </label>
+            <button class="btn solid" type="submit">Email me a sign-in link</button>
+          </form>
+        )
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  import "../../../scripts/giveaway/once.ts";
+</script>

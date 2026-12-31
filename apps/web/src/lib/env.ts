@@ -57,6 +57,27 @@ const databaseEnvSchema = z.object({ DATABASE_URL: z.string().min(1) });
 export const getDatabaseEnv = () =>
   databaseEnvSchema.parse({ DATABASE_URL: readEnv("DATABASE_URL") });
 
+/**
+ * The giveaway's own Neon database, used when there's no Hyperdrive binding
+ * (see lib/giveaway/database.ts).
+ */
+export const getGiveawayDatabaseUrl = () =>
+  z.string().min(1).parse(readEnv("GIVEAWAY_DATABASE_URL"));
+
+/**
+ * Checks the giveaway forms' spam test. Cloudflare's own setup guide calls it
+ * TURNSTILE_SECRET, so either name works.
+ */
+export const getTurnstileSecret = () =>
+  z
+    .string()
+    .min(1)
+    .parse(readEnv("TURNSTILE_SECRET_KEY") ?? readEnv("TURNSTILE_SECRET"));
+
+/** Signs the giveaway dashboard's sessions: 32 random characters or more. */
+export const getAuthSecret = () =>
+  z.string().min(32).parse(readEnv("BETTER_AUTH_SECRET"));
+
 const tutorEnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   NEON_AI_GATEWAY_BASE_URL: z.url(),

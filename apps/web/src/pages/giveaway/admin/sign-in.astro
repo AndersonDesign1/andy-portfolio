@@ -1,0 +1,86 @@
+---
+/**
+ * Where a sign-in link lands. It takes a press to sign in, because some mail
+ * apps open links by themselves and each one only works once.
+ */
+import BaseLayout from "../../../layouts/base-layout.astro";
+import { ownerActor, signIn } from "../../../lib/giveaway/auth";
+import { withDatabase } from "../../../lib/giveaway/database";
+
+export const prerender = false;
+
+const token = Astro.url.searchParams.get("token") ?? "";
+let failed = "";
+
+/** A second press, or opening an old link, while already signed in. */
+const signedIn = async () => {
+  try {
+    return Boolean(await withDatabase((db) => ownerActor(db, Astro)));
+  } catch (error) {
+    console.error("[giveaway] sign-in check", error);
+
+    return false;
+  }
+};
+
+if (Astro.request.method === "POST") {
+  try {
+    const cookies = await withDatabase((db) => signIn(db, Astro, token));
+
+    if (cookies) {
+      const headers = new Headers({
+        "Cache-Control": "private, no-store",
+        Location: "/giveaway/admin",
+      });
+
+      for (const cookie of cookies) {
+        headers.append("Set-Cookie", cookie);
+      }
+
+      return new Response(null, { headers, status: 303 });
+    }
+
+    failed = "This link has been used, has run out, or a newer one replaced it. Open the newest email, or ask for another.";
+  } catch (error) {
+    console.error("[giveaway] sign-in link", error);
+    failed = "That didn't work. Try again in a minute.";
+  }
+}
+
+if ((Astro.request.method === "GET" || failed) && (await signedIn())) {
+  return Astro.redirect("/giveaway/admin", 303);
+}
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+---
+
+<BaseLayout
+  og={{ heading: "Private page", kind: "page", line: "This page is for Anderson." }}
+  description="A private page for Anderson Joseph, where he reads the entries in his small business website giveaway. Sign in to open it."
+  noindex
+  title="Sign In to the Giveaway Dashboard | Anderson Joseph"
+>
+  <div class="wrap err">
+    <div class="head field12">
+      <h1>Sign in</h1>
+      <p>{failed || "Press the button to open your giveaway entries."}</p>
+      <div class="actions">
+        {
+          failed ? (
+            <a class="btn solid" href="/giveaway/admin">Ask for a new link</a>
+          ) : (
+            <form data-once="Signing in" method="POST">
+              <button class="btn solid" type="submit">Sign in</button>
+            </form>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import "../../../scripts/giveaway/once.ts";
+</script>

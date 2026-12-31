@@ -1,0 +1,119 @@
+---
+/** One entry on the dashboard: what they wrote, my decision, and its email. */
+import { actions } from "astro:actions";
+import { domainLine, maintenanceLine, resultMail } from "../../lib/giveaway/emails";
+import type { ListedEntry } from "../../lib/giveaway/entries";
+
+interface Props {
+  entry: ListedEntry;
+  open: boolean;
+}
+
+const { entry, open } = Astro.props;
+
+const when = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Africa/Lagos",
+});
+
+const mail = resultMail(entry);
+const sent = entry.resultSentAt;
+const free = entry.route === "free";
+const canDecide = Boolean(entry.confirmedAt) && !sent;
+
+const choices = [
+  { label: "Not decided", value: "undecided" },
+  ...(free ? [{ label: "Winner", value: "winner" }] : []),
+  { label: "Offer a discount", value: "offer" },
+  { label: "Not this time", value: "declined" },
+];
+
+const facts = [
+  { label: "Name", value: entry.name },
+  { label: "Email", value: entry.email },
+  { label: "Where to find them", value: entry.presence || "They didn't say" },
+  ...(free
+    ? [
+        { label: "Domain", value: domainLine(entry) },
+        { label: "Maintenance after 3 months", value: maintenanceLine(entry) },
+        { label: "Discount emails", value: entry.offersOptIn ? "Yes" : "No" },
+      ]
+    : []),
+];
+---
+
+<details class="adm-entry" id={`entry-${entry.id}`} open={open}>
+  <summary>
+    <b>{entry.business}</b>
+    <span>{entry.name}</span>
+    <span class="tnum">{when.format(new Date(entry.createdAt))}</span>
+  </summary>
+  <div class="adm-body">
+    {entry.sameBusiness && <p class="adm-note">Another entry uses this business name.</p>}
+    <dl>
+      {facts.map(({ label, value }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+    <h3>{free ? "The business" : "What they're building"}</h3>
+    <p class="adm-words">{entry.about}</p>
+    <h3>{free ? "Why they need a website" : "What they need from you"}</h3>
+    <p class="adm-words">{entry.goal}</p>
+
+    {!entry.confirmedAt && <p class="adm-note">They haven't opened their confirmation link, so this doesn't count yet.</p>}
+
+    {canDecide && (
+      <form action={actions.giveaway.decide} class="adm-decide" method="POST">
+        <input name="id" type="hidden" value={entry.id}>
+        <fieldset>
+          <legend>Your decision</legend>
+          <div class="adm-choices">
+            {choices.map(({ label, value }) => (
+              <label>
+                <input
+                  checked={entry.decision === value}
+                  disabled={value === "offer" && !entry.offersOptIn}
+                  name="decision"
+                  type="radio"
+                  value={value}
+                >
+                {label}
+              </label>
+            ))}
+          </div>
+          {!entry.offersOptIn && <p class="small">They said no to discount emails, so you can't send them one.</p>}
+        </fieldset>
+        {entry.offersOptIn && (
+          <label class="adm-field">
+            Discount, in percent
+            <input inputmode="numeric" max="100" min="1" name="discount" type="number" value={entry.discount ?? ""}>
+          </label>
+        )}
+        <label class="adm-field">
+          A line of your own for the email, if you like
+          <textarea maxlength="600" name="personalLine" rows="3" set:text={entry.personalLine} />
+        </label>
+        <button class="btn soft" type="submit">Save decision</button>
+      </form>
+    )}
+
+    {mail && canDecide && (
+      <section aria-label="The email" class="adm-mail">
+        <h3>This is the email</h3>
+        <p><b>{mail.subject}</b></p>
+        <p class="adm-words">{mail.text}</p>
+        <form action={actions.giveaway.sendResult} method="POST">
+          <input name="id" type="hidden" value={entry.id}>
+          <input name="shown" type="hidden" value={mail.text}>
+          <button class="btn solid" type="submit">Send to {entry.email}</button>
+        </form>
+      </section>
+    )}
+
+    {sent && <p class="adm-note">Emailed on {when.format(new Date(sent))}.</p>}
+  </div>
+</details>

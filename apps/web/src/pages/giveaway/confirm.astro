@@ -1,0 +1,101 @@
+---
+import { CLOSES_ON } from "../../data/giveaway";
+import BaseLayout from "../../layouts/base-layout.astro";
+import { withDatabase } from "../../lib/giveaway/database";
+import { confirmedMail, newEntryMail } from "../../lib/giveaway/emails";
+import { confirmEntry } from "../../lib/giveaway/entries";
+import type { Confirmation } from "../../lib/giveaway/entries";
+import { ownerEmail, sendMail } from "../../lib/giveaway/send-mail";
+
+export const prerender = false;
+
+const token = Astro.url.searchParams.get("token") ?? "";
+
+let confirmation: Confirmation | null = null;
+
+/** The database couldn't be reached: not the same as a wrong link. */
+let unavailable = false;
+
+if (token) {
+  try {
+    confirmation = await withDatabase((db) => confirmEntry(db, token));
+  } catch (error) {
+    console.error("[giveaway] confirm", error);
+    unavailable = true;
+  }
+}
+
+if (confirmation?.first) {
+  const { entry } = confirmation;
+
+  try {
+    await sendMail(entry.email, confirmedMail(entry), `giveaway-confirmed/${entry.id}`);
+  } catch (error) {
+    // This page has already told them; only the copy for their inbox is missing.
+    console.error("[giveaway] their confirmation", error);
+  }
+
+  try {
+    await sendMail(
+      ownerEmail(),
+      newEntryMail(entry, new URL("/giveaway/admin", Astro.url.origin).href),
+      `giveaway-entry/${entry.id}`,
+      entry.email
+    );
+  } catch (error) {
+    // The entry is in and shows on the dashboard; only my copy is missing.
+    console.error("[giveaway] my copy", error);
+  }
+}
+
+if (unavailable) {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Retry-After", "60");
+} else if (!confirmation) {
+  Astro.response.status = 404;
+}
+
+// The address holds a private token: never cached, and never passed along.
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+---
+
+<BaseLayout
+  og={{ heading: "Giveaway entry", kind: "page", line: "Confirming an entry." }}
+  description="Confirm your entry in my giveaway of free websites for small businesses, with the first year of hosting covered."
+  noindex
+  title="Confirm Your Giveaway Entry | Anderson Joseph"
+>
+  <div class="wrap err">
+    <div class="head field12">
+      {
+        confirmation ? (
+          <>
+            <h1>{confirmation.entry.route === "free" ? "You're in." : "I've got it."}</h1>
+            <p>
+              {confirmation.entry.route === "free"
+                ? `I've got your entry for ${confirmation.entry.business}. I'll email you after ${CLOSES_ON}, so keep an eye on your inbox.`
+                : `Thanks for telling me about ${confirmation.entry.business}. I'll read it and email you back.`}
+            </p>
+            <div class="actions">
+              <a class="btn solid" href="/projects">See my work</a>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1>{unavailable ? "That didn't load." : "This link doesn't work."}</h1>
+            <p>
+              {unavailable
+                ? "Something went wrong on my side. Open the link again in a minute."
+                : "If you sent the form more than once, use the link in the newest email."}
+            </p>
+            <div class="actions">
+              <a class="btn solid" href="/giveaway">Back to the giveaway</a>
+            </div>
+          </>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>

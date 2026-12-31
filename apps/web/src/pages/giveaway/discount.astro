@@ -1,0 +1,35 @@
+---
+import AskAi from "../../components/giveaway/ask-ai.astro";
+import Countdown from "../../components/giveaway/countdown.astro";
+import { EntryForm } from "../../components/giveaway/entry-form.tsx";
+import { DATES } from "../../data/giveaway";
+import BaseLayout from "../../layouts/base-layout.astro";
+import { giveawayNow } from "../../lib/giveaway/clock";
+import { currentPhase } from "../../lib/giveaway/phase";
+
+export const prerender = false;
+
+// The giveaway's own page says why there's nothing to fill in.
+if (currentPhase(giveawayNow(Astro)) !== "open") {
+  return Astro.redirect("/giveaway");
+}
+---
+
+<BaseLayout
+  og={{ heading: "Ask for a discount.", kind: "page", line: `For startups, apps and bigger businesses, ${DATES}.` }}
+  description="Building a startup or an app, or running a bigger business? Tell me about it and ask for a discount before January 15."
+  noindex
+  title="Ask for a New Year Discount | Anderson Joseph"
+>
+  <div class="wrap">
+    <div class="head field12">
+      <h1>Ask for a discount.</h1>
+      <p>For startups, apps and bigger businesses. Tell me what you're building and I'll email you back.</p>
+      <span class="small"><Countdown /></span>
+    </div>
+    <div class="pb-24">
+      <EntryForm client:load route="discount" />
+      <AskAi line />
+    </div>
+  </div>
+</BaseLayout>

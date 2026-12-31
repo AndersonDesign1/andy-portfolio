@@ -1,0 +1,24 @@
+{
+  "name": "@andy-portfolio/giveaway",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "db:migrate": "graft db migrate",
+    "lint": "oxlint --config oxlint.config.mts .",
+    "lint:fix": "oxlint --config oxlint.config.mts --fix ."
+  },
+  "dependencies": {
+    "@usegraft/auth": "^1.0.0-beta.13",
+    "@usegraft/core": "^1.0.0-beta.13",
+    "@usegraft/db": "^1.0.0-beta.13"
+  },
+  "devDependencies": {
+    "@usegraft/cli": "^1.0.0-beta.13",
+    "oxlint": "1.94.0"
+  }
+}

@@ -1,0 +1,48 @@
+---
+/** Sends people with a question to the site's AI, which knows the giveaway. */
+import { ArrowUp02Icon } from "@hugeicons/core-free-icons";
+import { WORDS } from "../../data/giveaway";
+import { MAX_MESSAGE_CHARS } from "../../lib/message-limit";
+import Icon from "../site/icon.astro";
+
+interface Props {
+  /** Next to a form: one line, opened in a new tab so nothing typed is lost. */
+  line?: boolean;
+}
+
+const { line = false } = Astro.props;
+const ask = (question: string) => `/ai?q=${encodeURIComponent(question)}`;
+---
+
+{
+  line ? (
+    <p class="give-ask-line">
+      Got a question first? <a href="/ai" rel="noopener" target="_blank">Ask my AI</a>, it knows how the giveaway works.
+    </p>
+  ) : (
+    <div class="give-ask">
+      <h3>Still have a question?</h3>
+      <p>Ask my AI. It knows how the giveaway works.</p>
+      <ul>
+        {WORDS.questions.map((question) => (
+          <li><a href={ask(question)}>{question}</a></li>
+        ))}
+      </ul>
+      <form action="/ai" class="give-ask-form" method="get" novalidate>
+        <input
+          aria-label="Your question"
+          autocomplete="off"
+          enterkeyhint="send"
+          maxlength={MAX_MESSAGE_CHARS}
+          name="q"
+          placeholder="Or type your own question"
+          required
+          type="text"
+        />
+        <button aria-label="Ask" class="ask-send" type="submit">
+          <Icon icon={ArrowUp02Icon} strokeWidth={1.8} />
+        </button>
+      </form>
+    </div>
+  )
+}

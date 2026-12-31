@@ -4,6 +4,7 @@ import SpeedInsights from "@vercel/speed-insights/astro";
 import { ClientRouter } from "astro:transitions";
 import "@fontsource-variable/inter/wght.css";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import GiveawayStrip from "../components/giveaway/strip.astro";
 import AskPill from "../components/site/ask-pill.astro";
 import SiteFooter from "../components/site/site-footer.astro";
 import SiteHeader from "../components/site/site-header.astro";
@@ -50,8 +51,12 @@ const { pathname } = Astro.url;
 /** Full-screen tool pages: no footer and no Ask pill. */
 const focus = /^\/ai\/?$/u.test(pathname);
 
-// The contact page is already a form, and on phones the pill sat over Send.
-const askPill = !(focus || /^\/contact\/?$/u.test(pathname));
+// These pages are already forms, and on phones the pill sat over the button.
+const isForm = /^\/(?:contact|giveaway\/(?:admin|discount|enter))(?:\/|$)/u.test(
+  pathname
+);
+
+const askPill = !(focus || isForm);
 const article = og?.kind === "case-study" || og?.kind === "blog";
 
 const person = {
@@ -91,8 +96,6 @@ if (article) {
 } else if (og?.kind === "home") {
   structured = homeData();
 }
-
-const hideCta = /^\/contact\/?$/u.test(pathname);
 
 // One soft crossfade for the whole view on page switches. Old and new run
 // with the same timing so their opacities always add up to one: the
@@ -200,12 +203,13 @@ const pageSwap = {
     >
       Skip to content
     </a>
+    {!(focus || pathname.startsWith("/giveaway")) && <GiveawayStrip />}
     <SiteHeader pathname={pathname} />
     <main id="content" tabindex="-1">
       <slot />
     </main>
-    {!focus && <SiteFooter hideCta={hideCta} post={og?.kind === "blog"} />}
-    {askPill && <AskPill />}
+    {!focus && <SiteFooter hideCta={isForm} post={og?.kind === "blog"} />}
+    {askPill && <AskPill giveaway={/^\/giveaway\/?$/u.test(pathname)} />}
     {!focus && <ZoomView />}
     {/* Vercel-only beacons; skipped on the Cloudflare build (see CLOUDFLARE.md). */}
     {import.meta.env.PUBLIC_DEPLOY_TARGET !== "cloudflare" && (

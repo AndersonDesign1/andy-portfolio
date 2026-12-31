@@ -1,13 +1,195 @@
 ---
+import { ArrowRight01Icon, Cancel01Icon, Share08Icon } from "@hugeicons/core-free-icons";
 import GiveawayEnded from "../../components/giveaway-ended.astro";
+import AskAi from "../../components/giveaway/ask-ai.astro";
+import Countdown from "../../components/giveaway/countdown.astro";
+import Icon from "../../components/site/icon.astro";
+import {
+  CLOSES_ON,
+  CLOSES_TIME,
+  CONDITIONS,
+  DATES,
+  OPENS_ON,
+  OPENS_TIME,
+  WORDS,
+} from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
+import { giveawayNow, moveClock } from "../../lib/giveaway/clock";
+import { currentPhase } from "../../lib/giveaway/phase";
+
+// Rendered on each visit, so it opens and closes itself on time.
+export const prerender = false;
+
+moveClock(Astro);
+
+const phase = currentPhase(giveawayNow(Astro));
+const announced = phase === "soon" || phase === "open";
+
+Astro.response.headers.set("Cache-Control", "private, no-cache");
 ---
 
-<BaseLayout
-  og={{ heading: "New Year Giveaway", kind: "page", line: "This giveaway has ended." }}
-  description="Anderson Joseph’s New Year Giveaway has ended. Thanks to everyone who entered. His work, case studies and blog are here."
-  noindex
-  title="New Year Giveaway by Anderson Joseph, Product Engineer"
->
-  <GiveawayEnded />
-</BaseLayout>
+{
+  announced ? (
+    <BaseLayout
+      og={{ heading: WORDS.name, kind: "page", line: `Free websites for small businesses, ${DATES}.` }}
+      description="I'm building free websites for small businesses, with the first year of hosting covered. Enter from January 1 to 15."
+      title={`${WORDS.name}: Free Websites for Small Businesses | Anderson Joseph`}
+    >
+      <div class="give" data-give={phase}>
+        <div class="wrap give-hero">
+          <div class="head field12">
+            <h1>
+              <span class="give-name">{WORDS.name}.</span> {WORDS.heading}
+            </h1>
+            <p>{WORDS.line}</p>
+            <div class="actions give-wait">
+              <a class="btn solid" href="#give-terms">
+                See if you qualify <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+              </a>
+              <span class="small">Opens {OPENS_ON}, {OPENS_TIME}</span>
+            </div>
+            <div class="actions give-open">
+              <a class="btn solid" data-read-first href="/giveaway/enter">
+                Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+              </a>
+              <span class="small">Closes {CLOSES_ON}, {CLOSES_TIME}</span>
+            </div>
+            <p class="give-shut">Time's up, entries are closed.</p>
+          </div>
+          <Countdown big />
+        </div>
+
+        <dialog aria-labelledby="give-first" class="give-first" data-first>
+          <div>
+            <h2 id="give-first">{WORDS.readFirst.heading}</h2>
+            <p>{WORDS.readFirst.line}</p>
+            <div class="give-first-ways">
+              <button autofocus class="btn solid" data-first-read type="button">Read it first</button>
+              <a class="btn soft" href="/giveaway/enter">I've read it, let me in</a>
+            </div>
+            <button aria-label="Close" class="give-first-close" data-first-close type="button">
+              <Icon icon={Cancel01Icon} size={16} />
+            </button>
+          </div>
+        </dialog>
+
+        <section aria-labelledby="give-me" class="wrap give-me">
+          <h2 id="give-me">Who's building it?</h2>
+          <div>
+            <p>{WORDS.about}</p>
+            <a class="btn soft" href="/projects">
+              See everything I've worked on <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+            </a>
+          </div>
+        </section>
+
+        <section aria-labelledby="give-terms" class="give-terms">
+          <div class="wrap">
+            <div class="give-lead">
+              <h2 id="give-terms" tabindex="-1">{CONDITIONS.length} things to know before you enter.</h2>
+              <p>{WORDS.conditionsLine}</p>
+            </div>
+            <ol>
+              {CONDITIONS.map(({ detail, title }, index) => (
+                <li>
+                  <span aria-hidden="true" class="give-number" data-spark-gold>
+                    <span data-spark>{index + 1}</span>
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{detail}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section aria-labelledby="give-ways" class="wrap give-ways">
+          <h2 id="give-ways">Other ways in.</h2>
+          <div>
+            <div class="give-way-main">
+              <h3>{WORDS.otherWays.discount.title}</h3>
+              <p>{WORDS.otherWays.discount.line}</p>
+              <a class="btn solid give-open" href="/giveaway/discount">
+                Ask for a discount <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+              </a>
+              <p class="give-wait">You can ask from {OPENS_ON}.</p>
+            </div>
+            <div class="give-way">
+              <h3>{WORDS.otherWays.redesign.title}</h3>
+              <p>{WORDS.otherWays.redesign.line}</p>
+            </div>
+            <div class="give-way">
+              <h3>{WORDS.otherWays.share.title}</h3>
+              <p>{WORDS.otherWays.share.line}</p>
+              <button class="btn soft" data-give-share type="button">
+                <Icon icon={Share08Icon} size={17} />
+                <span aria-live="polite" data-give-share-label>Share this</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="What each of us covers" class="wrap give-split">
+          <div>
+            <h2>What I'm covering</h2>
+            <ul>
+              {WORDS.iCover.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+          <div>
+            <h2>What you'll cover</h2>
+            <ul>
+              {WORDS.youCover.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="give-next" class="wrap give-next">
+          <h2 id="give-next">So how does it work?</h2>
+          <ol>
+            {WORDS.steps.map(({ line, title }) => (
+              <li>
+                <h3>{title}</h3>
+                <p>{line}</p>
+              </li>
+            ))}
+          </ol>
+          <div class="actions">
+            <a class="btn solid give-open" href="/giveaway/enter">
+              Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+            </a>
+            <span class="small give-count"><Countdown /></span>
+          </div>
+          <AskAi />
+        </section>
+
+        <div class="wrap give-made">
+          <p>
+            {WORDS.madeWith} <a href="https://graft.page?utm_source=giveaway" rel="noopener" target="_blank">See Graft</a>
+          </p>
+        </div>
+      </div>
+    </BaseLayout>
+  ) : (
+    <BaseLayout
+      og={{ heading: "New Year Giveaway", kind: "page", line: "This giveaway has ended." }}
+      description="Anderson Joseph’s New Year Giveaway has ended. Thanks to everyone who entered. His work, case studies and blog are here."
+      noindex
+      title="New Year Giveaway by Anderson Joseph, Product Engineer"
+    >
+      {phase === "closed" ? (
+        <GiveawayEnded
+          heading="Entries are closed."
+          line="Thanks to everyone who entered. I'm going through them now, and I'll email you if you confirmed yours."
+        />
+      ) : (
+        <GiveawayEnded />
+      )}
+    </BaseLayout>
+  )
+}
+
+<script>
+  import "../../scripts/giveaway/read-first.ts";
+  import "../../scripts/giveaway/share.ts";
+</script>

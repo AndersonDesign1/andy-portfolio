@@ -10,6 +10,16 @@
   // Match Astro's trailingSlash: "never" (Vercel serves /about, not /about/).
   "assets": { "html_handling": "drop-trailing-slash" },
   "observability": { "enabled": true },
+  // The giveaway's own database (see CLOUDFLARE.md). Branch previews use a
+  // copy, so nothing they do can reach the live entries.
+  "hyperdrive": [
+    { "binding": "GIVEAWAY_DB", "id": "4c30b672ab6240dc9874aa18de089db2" },
+  ],
+  "previews": {
+    "hyperdrive": [
+      { "binding": "GIVEAWAY_DB", "id": "cb50151249014f788abf688e6315c214" },
+    ],
+  },
   // Production domains. The apex redirects to www with a zone Redirect Rule.
   "workers_dev": true,
   "routes": [
