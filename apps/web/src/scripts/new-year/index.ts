@@ -1,5 +1,5 @@
 /**
- * Welcome to 2027: Midnight on the homepage, and now and then a rocket on
+ * Welcome to 2027: Midnight on the homepage, and rockets on
  * every other page. site.ts imports this only in season (lib/festive.ts).
  *
  * The button in the header stops the fireworks, and people whose device asks
@@ -25,27 +25,27 @@ interface Pace {
 /** Someone who presses start shouldn't wait to see it work. */
 const RESTART_SECONDS = 0.3;
 
-const HOME: Pace = { first: 5, least: 5, power: 1, spread: 5, strength: 1 };
+const HOME: Pace = { first: 2, least: 1.8, power: 1, spread: 2, strength: 1 };
 
 const PAGE: Pace = {
-  first: 4,
-  least: 14,
+  first: 3,
+  least: 5,
   power: 0.6,
-  spread: 12,
+  spread: 4,
   strength: 0.85,
 };
 
-/** Pages people read or type on: rare, small and faint. */
+/** Pages people read or type on: fewer, small and faint. */
 const QUIET: Pace = {
-  first: 12,
-  least: 40,
+  first: 6,
+  least: 16,
   power: 0.28,
-  spread: 30,
+  spread: 10,
   strength: 0.5,
 };
 
 /** The countdown has the sky to itself for this long. */
-const SHOW_SECONDS = 12;
+const SHOW_SECONDS = 9;
 
 const QUIET_PATHS = /^\/(?:blog|case-studies|giveaway)\/.+|^\/contact\/?$/u;
 
