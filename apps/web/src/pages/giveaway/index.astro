@@ -1,32 +1,54 @@
 ---
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import GiveawayEnded from "../../components/giveaway-ended.astro";
+import Countdown from "../../components/giveaway/countdown.astro";
 import Icon from "../../components/site/icon.astro";
-import { CLOSES_ON, CONDITIONS, I_COVER, YOU_COVER } from "../../data/giveaway";
+import {
+  CLOSES_ON,
+  CLOSES_TIME,
+  CONDITIONS,
+  I_COVER,
+  YOU_COVER,
+} from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
-import { currentPhase, daysLeft } from "../../lib/giveaway/phase";
+import { currentPhase } from "../../lib/giveaway/phase";
 
 // Rendered on each visit, so it closes itself on time.
 export const prerender = false;
 
 const phase = currentPhase();
-const days = daysLeft();
 
-const leftToEnter =
-  days === 0 ? "Last day to enter" : `${days} ${days === 1 ? "day" : "days"} left`;
+const built = [
+  {
+    alt: "The Tare Gems homepage, The Hidden Gems of Anime Fashion",
+    height: 960,
+    href: "/case-studies/tare-gems",
+    line: "Tare Gems sold anime fashion through WhatsApp. Now the store takes orders on its own.",
+    src: "/tare-gems.webp",
+    width: 1920,
+  },
+  {
+    alt: "The Grandheat Garden homepage, dark with gold buttons",
+    height: 750,
+    href: "https://www.thegrandheat.com/",
+    line: "Grandheat Garden is a restaurant and hotel in Abuja. People can book from the site.",
+    src: "/grandheat.webp",
+    width: 1200,
+  },
+];
 
 const steps = [
   {
-    title: "Enter and confirm",
-    line: "Fill in the form, then open the link I email you. Your entry only counts once you do.",
+    line: "Fill in the form, then open the link I send to your email. If you don't open it, your entry doesn't count.",
+    title: "You enter",
   },
   {
-    title: "I read every entry",
-    line: `I'll go through them after ${CLOSES_ON}, and then I'll choose.`,
+    line: "There's no fixed number of winners. If what you need is simple enough, I'll take on as many as I can.",
+    title: "I go through them",
   },
   {
-    title: "You hear from me",
-    line: "Everyone who confirms gets an email. If you're not picked, I may offer you a discount, if you ask for that when you enter.",
+    line: "Picked or not, you'll hear from me. If it's a no, I might still have a discount for you, if you ticked that box on the form.",
+    title: "I email you",
   },
 ];
 ---
@@ -34,70 +56,94 @@ const steps = [
 {
   phase === "open" ? (
     <BaseLayout
-      og={{ heading: "A free website for your small business", kind: "page", line: `Free for one year. Enter by ${CLOSES_ON}.` }}
-      description="Win a website for your small business, built by Anderson Joseph and hosted free for one year. Enter before January 15 ends."
+      og={{ heading: "New year, free websites.", kind: "page", line: `For small businesses, until ${CLOSES_ON}.` }}
+      description="I'm building free websites for small businesses, with the first year of hosting covered. Enter before January 15 ends."
       noindex
-      title="Win a Free Website for Your Business | Anderson Joseph"
+      title="New Year Giveaway: Free Websites for Small Businesses | Anderson Joseph"
     >
-      <div class="wrap give">
-        <div class="head field12">
-          <h1>A free website for your small business.</h1>
-          <p>
-            I'll build it and cover the hosting for one year.
-            Enter by {CLOSES_ON}.
-          </p>
-          <div class="actions">
-            <a class="btn solid" href="/giveaway/enter">
-              Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
-            </a>
-            <span class="small">{leftToEnter}</span>
+      <div class="give">
+        <div class="wrap give-hero">
+          <div class="head field12">
+            <h1>New year, free websites.</h1>
+            <p>
+              I'm doing the giveaway again, and this time it's only for small businesses.
+              I'll build your website and cover the hosting for a full year.
+            </p>
+            <div class="actions give-open">
+              <a class="btn solid" href="/giveaway/enter">
+                Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
+              </a>
+              <span class="small">Closes {CLOSES_ON}, {CLOSES_TIME}</span>
+            </div>
+            <p class="give-shut">Time's up, entries are closed.</p>
           </div>
+          <Countdown big />
         </div>
 
-        <section aria-labelledby="give-ready" class="give-rules">
-          <h2 id="give-ready">Only enter if all {CONDITIONS.length} are true.</h2>
-          <ol>
-            {CONDITIONS.map(({ detail, title }, index) => (
-              <li>
-                <span aria-hidden="true" class="give-count tnum">{index + 1}</span>
-                <div>
+        <section aria-labelledby="give-terms" class="give-terms">
+          <div class="wrap">
+            <div class="give-lead">
+              <h2 id="give-terms">Six things before you enter.</h2>
+              <p>You'll tick each one on the form, so please read them properly. If one of them isn't true for you, please don't enter.</p>
+            </div>
+            <ol>
+              {CONDITIONS.map(({ detail, title }, index) => (
+                <li>
+                  <span aria-hidden="true" class="give-number" data-spark-night>
+                    <span data-spark>{index + 1}</span>
+                  </span>
                   <h3>{title}</h3>
                   <p>{detail}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
 
-        <section aria-label="Who pays for what" class="give-split">
+        <section aria-label="What each of us covers" class="wrap give-split">
           <div>
-            <h2>I pay for</h2>
+            <h2>What I'm covering</h2>
             <ul>
               {I_COVER.map((item) => <li>{item}</li>)}
             </ul>
           </div>
           <div>
-            <h2>You pay for</h2>
+            <h2>What you'll cover</h2>
             <ul>
               {YOU_COVER.map((item) => <li>{item}</li>)}
             </ul>
           </div>
         </section>
 
-        <section aria-labelledby="give-next" class="give-next says field12">
-          <h2 class="big" id="give-next">What happens next</h2>
-          <ol class="prs">
+        <section aria-labelledby="give-built" class="wrap give-built">
+          <h2 id="give-built">Two I've built before.</h2>
+          <ul>
+            {built.map(({ alt, height, href, line, src, width }) => (
+              <li>
+                <a href={href}>
+                  <img alt={alt} height={height} loading="lazy" src={src} width={width}>
+                  <p>{line}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="give-next" class="wrap give-next">
+          <h2 id="give-next">So how does it work?</h2>
+          <ol>
             {steps.map(({ line, title }) => (
-              <li class="pr">
+              <li>
                 <h3>{title}</h3>
                 <p>{line}</p>
               </li>
             ))}
           </ol>
-          <div class="actions">
+          <div class="actions give-open">
             <a class="btn solid" href="/giveaway/enter">
               Enter the giveaway <span class="arr"><Icon icon={ArrowRight01Icon} /></span>
             </a>
+            <span class="small"><Countdown /></span>
           </div>
         </section>
       </div>
@@ -112,7 +158,7 @@ const steps = [
       {phase === "closed" ? (
         <GiveawayEnded
           heading="Entries are closed."
-          line="Thank you to everyone who entered. If you confirmed your entry, I'll email you once I've read them all."
+          line="Thanks to everyone who entered. I'm going through them now, and I'll email you if you confirmed yours."
         />
       ) : (
         <GiveawayEnded />

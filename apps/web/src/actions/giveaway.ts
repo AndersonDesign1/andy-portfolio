@@ -91,7 +91,7 @@ const enter = defineAction({
           about: input.about,
           agreedTerms: CONDITIONS.map((condition) => condition.agree),
           business: input.business,
-          domain: input.domainPlan === "have" ? input.domain || null : null,
+          domain: input.domain || null,
           domainPlan: input.domainPlan,
           email: input.email,
           goal: input.goal,
@@ -125,7 +125,7 @@ const enter = defineAction({
   },
   input: z
     .object({
-      about: text(40, 2000, "Tell me a little more about the business."),
+      about: text(40, 2000, "Tell me a bit more about what you do."),
       agreed: z.coerce.number().refine((count) => count === CONDITIONS.length, {
         message: "Agree to every condition first.",
       }),
@@ -135,16 +135,22 @@ const enter = defineAction({
         message: "Tell me about your domain.",
       }),
       email: z.email("Check your email address.").max(254),
-      goal: text(20, 2000, "Tell me what the website should do."),
+      /** Without a domain yet, they have to say they're getting one. */
+      gettingDomain: z.boolean().default(false),
+      goal: text(20, 2000, "Tell me why you need a website."),
       name: text(2, 100, "What's your name?"),
       offers: z.boolean().default(false),
-      presence: text(3, 300, "Where can I see the business today?"),
+      presence: text(3, 300, "Where can I find the business right now?"),
       /** The honeypot: people never see it, and bots fill it in. */
       projectMilestone: z.string().optional(),
     })
     .refine((entry) => entry.domainPlan === "buy" || Boolean(entry.domain), {
       message: "What's your domain?",
       path: ["domain"],
+    })
+    .refine((entry) => entry.domainPlan === "have" || entry.gettingDomain, {
+      message: "Tick the box to say you're getting a domain.",
+      path: ["gettingDomain"],
     }),
 });
 

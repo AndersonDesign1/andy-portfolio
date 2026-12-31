@@ -1,4 +1,5 @@
 ---
+import Countdown from "../../components/giveaway/countdown.astro";
 import { EntryForm } from "../../components/giveaway/entry-form.tsx";
 import { CLOSES_ON } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
@@ -13,15 +14,16 @@ if (currentPhase() !== "open") {
 ---
 
 <BaseLayout
-  og={{ heading: "A free website for your small business", kind: "page", line: `Free for one year. Enter by ${CLOSES_ON}.` }}
-  description="Enter Anderson Joseph’s giveaway for a small business website, built for you and hosted free for one year. Closes January 15."
+  og={{ heading: "New year, free websites.", kind: "page", line: `For small businesses, until ${CLOSES_ON}.` }}
+  description="Enter my giveaway for a free small business website, with the first year of hosting covered. It closes on January 15."
   noindex
   title="Enter the Free Website Giveaway | Anderson Joseph"
 >
   <div class="wrap">
     <div class="head field12">
-      <h1>Enter the giveaway.</h1>
-      <p>Agree to six things, then answer a few questions about your business.</p>
+      <h1>Let's get you in.</h1>
+      <p>Six things to agree on first, then a few questions about your business.</p>
+      <span class="small"><Countdown /></span>
     </div>
     <div class="pb-24">
       <EntryForm client:load />

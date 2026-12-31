@@ -1,0 +1,49 @@
+---
+/**
+ * The time left to enter. The big one is written in sparks; the small one is
+ * a line of text. Screen readers get the closing date instead of every tick.
+ */
+import { CLOSES_AT, CLOSES_ON, CLOSES_TIME } from "../../data/giveaway";
+import { timeLeft } from "../../lib/giveaway/phase";
+
+interface Props {
+  big?: boolean;
+}
+
+const { big = false } = Astro.props;
+const parts = timeLeft();
+const closes = CLOSES_AT.getTime();
+const spoken = `Entries close on ${CLOSES_ON} at ${CLOSES_TIME}.`;
+---
+
+{
+  big ? (
+    <div class="give-clock">
+      <p class="sr-only">{spoken}</p>
+      <div aria-hidden="true" class="give-digits" data-closes={closes}>
+        {parts.map(({ label, value }) => (
+          <div class="give-unit">
+            <span class="give-pair">
+              {[...value].map((digit) => <span data-spark>{digit}</span>)}
+            </span>
+            <span class="give-label">{label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  ) : (
+    <span class="tnum">
+      <span class="sr-only">{spoken}</span>
+      <span aria-hidden="true">
+        Closes in{" "}
+        <span data-closes={closes}>
+          {parts.map(({ label, value }, i) => `${i === 0 ? Number(value) : value}${label[0]}`).join(" ")}
+        </span>
+      </span>
+    </span>
+  )
+}
+
+<script>
+  import "../../scripts/giveaway/countdown.ts";
+</script>

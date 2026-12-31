@@ -17,8 +17,20 @@ export const currentPhase = (): Phase => {
   return new Date() > CLOSES_AT ? "closed" : "open";
 };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+/** What the countdown shows before its script takes over. */
+export const timeLeft = () => {
+  const seconds = Math.max(
+    0,
+    Math.floor((CLOSES_AT.getTime() - Date.now()) / 1000)
+  );
 
-/** Full days to go after today: 0 on the last day. */
-export const daysLeft = () =>
-  Math.max(0, Math.floor((CLOSES_AT.getTime() - Date.now()) / DAY_MS));
+  return [
+    { label: "days", value: Math.floor(seconds / 86_400) },
+    { label: "hours", value: Math.floor(seconds / 3600) % 24 },
+    { label: "minutes", value: Math.floor(seconds / 60) % 60 },
+    { label: "seconds", value: seconds % 60 },
+  ].map(({ label, value }) => ({
+    label,
+    value: String(value).padStart(2, "0"),
+  }));
+};

@@ -1,4 +1,4 @@
-import { CLOSES_ON } from "@/data/giveaway";
+import { CLOSES_ON, CLOSES_TIME } from "@/data/giveaway";
 import { escapeHtml, greetingName } from "@/lib/email-text";
 import type { Entry } from "@/lib/giveaway/entries";
 
@@ -56,9 +56,9 @@ export const confirmMail = (name: string, href: string) =>
     "Confirm your giveaway entry",
     [
       hello(name),
-      "Thanks for entering my website giveaway. Press the button to confirm your entry, because it only counts once you do.",
-      `Entries close on ${CLOSES_ON}, and I'll email you from this address after that.`,
-      "If you didn't enter, ignore this and nothing will happen.",
+      "Thanks for entering the giveaway. One last thing: press the button so I know this email works, because your entry doesn't count until you do.",
+      `It closes on ${CLOSES_ON} at ${CLOSES_TIME}. After that I'll go through everything and email you, picked or not.`,
+      "If this wasn't you, just ignore it.",
       "Anderson",
     ],
     { href, label: "Confirm my entry" }
@@ -77,7 +77,7 @@ export const signInMail = (href: string) =>
 
 export const domainLine = ({ domain, domain_plan: plan }: Entry) => {
   if (plan === "buy") {
-    return "Will buy one";
+    return domain ? `Getting one, wants ${domain}` : "Getting one";
   }
 
   return domain ? `Has ${domain}` : "Has one";
@@ -98,33 +98,33 @@ export const newEntryMail = (entry: Entry, dashboard: string) =>
   );
 
 const winnerMail = (entry: Entry) =>
-  compose(`You've won a free website for ${entry.business}`, [
+  compose(`You got it: a free website for ${entry.business}`, [
     hello(entry.name),
-    `I read every entry, and I'd like to build the website for ${entry.business}.`,
+    `I went through every entry, and I picked ${entry.business}. I'm building your website.`,
     entry.personal_line,
     entry.domain_plan === "have"
-      ? "Reply to this email and tell me the best time to talk this week."
-      : "Reply to this email and tell me the best time to talk this week. I'll help you choose a domain to buy before we start.",
-    "As agreed, I cover the build, the hosting and the backend for one year. Your domain, any extras like business email, and the costs after that year are yours.",
+      ? "Reply to this email with a good time to talk this week, and we'll get started."
+      : "You told me you're getting a domain, so that comes first. Once you've bought it, reply with the name and a good time to talk, and we'll get started.",
+    "Quick reminder of what we agreed: I'm covering the build, the backend and the hosting for one year. You're covering your domain, any extras like business email, and everything after that first year.",
     "Anderson",
   ]);
 
 const offerMail = (entry: Entry) =>
   compose(`${entry.discount}% off a website for ${entry.business}`, [
     hello(entry.name),
-    `I didn't pick ${entry.business} for the free website this time, but I'd still like to build it with you at ${entry.discount}% off.`,
+    `I didn't pick ${entry.business} for the free website this time. I'd still like to build it with you though, so here's ${entry.discount}% off.`,
     entry.personal_line,
-    "If you're interested, reply to this email and I'll send you a price.",
+    "If you want it, reply to this email and I'll send you a price.",
     "Anderson",
-    'You ticked a box to hear about a discount when you entered. Reply "no thanks" and I won\'t email you about it again.',
+    "You're getting this because you ticked the discount box when you entered. Reply \"no thanks\" and I won't email you about it again.",
   ]);
 
 const declinedMail = (entry: Entry) =>
-  compose("About your giveaway entry", [
+  compose("Your giveaway entry", [
     hello(entry.name),
-    `I read every entry, and I didn't pick ${entry.business} for the free website this time.`,
+    `I went through every entry, and I didn't pick ${entry.business} this time.`,
     entry.personal_line,
-    "Thank you for telling me about it, and I wish you well with the business.",
+    "Thanks for telling me about it. I hope the business has a great year.",
     "Anderson",
   ]);
 

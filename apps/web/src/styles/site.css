@@ -1116,98 +1116,297 @@
       transform: translateX(3px);
     }
   }
-  /* The conditions sit right under the headline, on the page's one dark panel, so nobody scrolls past them. */
-  .give-rules {
-    background: var(--fg);
-    color: var(--bg);
-    border-radius: 22px;
-    padding: 32px 20px;
+  /* Numbers written in sparks: scripts/giveaway/spark-text.ts draws over them. */
+  .spark-canvas {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
   }
-  .give-rules :is(h2, h3) {
+  .sparked {
+    position: relative;
+  }
+  .sparked [data-spark] {
+    color: transparent;
+  }
+
+  .give-hero {
+    padding-bottom: 72px;
+  }
+  .give-hero .head {
+    padding-bottom: 40px;
+  }
+  .give-hero h1 {
+    font-size: clamp(46px, 8.4vw, 92px);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+  .give-shut,
+  .give-over .give-open {
+    display: none;
+  }
+  .give-over .give-shut {
+    display: block;
+  }
+  .give-clock {
+    container-type: inline-size;
+  }
+  .give-digits {
+    --digit: 31cqi;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 0;
+  }
+  .give-unit {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .give-unit:nth-child(even) {
+    justify-self: end;
+  }
+  .give-pair {
+    display: flex;
+    font-size: var(--digit);
+    font-weight: 640;
+    line-height: 0.76;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .give-pair > span {
+    width: 0.69em;
+    text-align: center;
+  }
+  .give-label {
+    padding-left: 0.4em;
+    font-size: 15px;
+    color: var(--mute);
+  }
+
+  /*
+   * The conditions come straight after the clock, edge to edge and dark in
+   * both themes, so nobody scrolls past them.
+   */
+  .give-terms {
+    --night-fg: #f1efea;
+    --night-2: #b3afa8;
+    background: #0b0b0c;
+    color: var(--night-fg);
+    padding-block: 72px;
+  }
+  .dark .give-terms {
+    background: #101011;
+  }
+  .give-terms :is(h2, h3) {
     color: inherit;
   }
-  .give-rules h2 {
-    font-size: clamp(26px, 3.6vw, 38px);
-    line-height: 1.15;
-    letter-spacing: -0.035em;
+  .give-lead {
+    display: grid;
+    gap: 16px;
   }
-  .give-rules ol {
+  .give :is(.give-lead, .give-next, .give-built) > h2 {
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.06;
+    letter-spacing: -0.045em;
+  }
+  .give-lead p {
+    max-width: 30em;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--night-2);
+  }
+  .give-terms ol {
+    list-style: none;
+    margin: 56px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 48px;
+  }
+  .give-terms li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 8px;
+  }
+  .give-number {
+    grid-row: span 2;
+    display: block;
+    height: max-content;
+    font-size: 68px;
+    font-weight: 640;
+    line-height: 0.76;
+    color: #ffc970;
+  }
+  .give-number > span {
+    display: block;
+    width: 0.69em;
+    text-align: center;
+  }
+  .give-terms h3 {
+    font-size: clamp(23px, 3vw, 31px);
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+  }
+  .give-terms li p {
+    max-width: 32em;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--night-2);
+  }
+
+  .give-split {
+    display: grid;
+    gap: 48px;
+    padding-block: 80px;
+  }
+  .give-split h2 {
+    font-size: 18px;
+    letter-spacing: -0.015em;
+    color: var(--mute);
+  }
+  .give-split ul {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 18px;
+    font-size: clamp(22px, 2.6vw, 28px);
+    font-weight: 520;
+    line-height: 1.22;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  .give-built ul {
     list-style: none;
     margin: 32px 0 0;
     padding: 0;
     display: grid;
-    gap: 28px;
-  }
-  .give-rules li {
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    gap: 14px;
-  }
-  .give-count {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 9px;
-    background: var(--bg);
-    color: var(--fg);
-    font-size: 15px;
-    font-weight: 600;
-  }
-  .give-rules h3 {
-    font-size: 19px;
-    line-height: 28px;
-    letter-spacing: -0.02em;
-  }
-  .give-rules p {
-    margin-top: 4px;
-    font-size: 16px;
-    line-height: 1.5;
-    color: color-mix(in oklab, var(--bg) 78%, var(--fg));
-    max-width: 30em;
-  }
-  .give-split {
-    display: grid;
     gap: 40px;
-    padding-block: 64px;
   }
-  .give-split h2 {
-    font-size: 24px;
-    letter-spacing: -0.03em;
-  }
-  .give-split ul {
-    list-style: none;
-    margin: 16px 0 0;
-    padding: 0;
+  .give-built a {
     display: grid;
-    gap: 10px;
+    gap: 16px;
+  }
+  .give-built img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 16px;
+    outline: 1px solid var(--hatch);
+    outline-offset: -1px;
+    transition: transform 420ms var(--ease);
+  }
+  @media (hover: hover) {
+    .give-built a:hover img {
+      transform: translateY(-6px);
+    }
+  }
+  .give-built p {
+    max-width: 27em;
     font-size: 17px;
+    line-height: 1.5;
     color: var(--fg-2);
   }
+
   .give-next {
-    padding-block: 32px 64px;
+    padding-block: 88px 72px;
   }
   .give-next ol {
     list-style: none;
-    margin: 0;
+    margin: 40px 0 0;
     padding: 0;
+    display: grid;
+    gap: 36px;
   }
+  .give-next h3 {
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .give-next li p {
+    margin-top: 8px;
+    max-width: 32em;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--fg-2);
+  }
+  .give-next .actions {
+    margin-top: 48px;
+  }
+
   @media (min-width: 900px) {
-    .give-rules {
-      padding: 48px;
+    .give-hero {
+      padding-bottom: 112px;
     }
-    .give-rules ol {
-      grid-template-columns: 1fr 1fr;
-      gap: 36px 48px;
-      margin-top: 40px;
+    .give-hero .head {
+      padding-bottom: 72px;
+    }
+    .give-hero .head h1 {
+      grid-column: 1 / -1;
+    }
+    .give-digits {
+      /* Eight digits and three gaps fill the page's width. */
+      --digit: 16.1cqi;
+      grid-template-columns: repeat(4, max-content);
+      justify-content: space-between;
+      gap: 0;
+    }
+    .give-unit:nth-child(even) {
+      justify-self: auto;
+    }
+    .give-label {
+      font-size: 16px;
+      padding-left: 0.6em;
+    }
+    .give-terms {
+      padding-block: 120px;
+    }
+    .give-terms > .wrap {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 48px;
+    }
+    .give-lead {
+      position: sticky;
+      top: calc(var(--header) + 48px);
+      align-self: start;
+    }
+    .give-terms ol {
+      margin: 0;
+      gap: 72px;
+    }
+    .give-terms li {
+      grid-template-columns: 88px minmax(0, 1fr);
+      column-gap: 24px;
+    }
+    .give-number {
+      font-size: 108px;
     }
     .give-split {
-      grid-template-columns: 1fr 1fr;
-      gap: 48px;
-      padding: 96px 48px;
+      grid-template-columns: 5fr 7fr;
+      padding-block: 128px;
+    }
+    .give-split > :last-child ul {
+      padding-left: 112px;
+    }
+    .give-split > :last-child h2 {
+      padding-left: 112px;
+    }
+    .give-built ul {
+      grid-template-columns: 7fr 5fr;
+      gap: 24px;
+      margin-top: 48px;
+    }
+    .give-built li:last-child {
+      margin-top: 96px;
     }
     .give-next {
-      padding-bottom: 96px;
+      padding-block: 128px 112px;
+    }
+    .give-next ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 48px;
     }
   }
 

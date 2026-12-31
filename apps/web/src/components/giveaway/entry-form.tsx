@@ -10,7 +10,7 @@ import { actions, isInputError } from "astro:actions";
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { ReactNode, SubmitEvent } from "react";
 
-import { CLOSES_ON, CONDITIONS, OFFERS_LABEL } from "@/data/giveaway";
+import { CONDITIONS, DOMAIN_PROMISE, OFFERS_LABEL } from "@/data/giveaway";
 import { cn } from "@/lib/utils";
 
 /*
@@ -42,12 +42,14 @@ const TickRow = ({
   missing = false,
   name,
   onChange,
+  required = false,
 }: {
   checked?: boolean;
   children: ReactNode;
   missing?: boolean;
   name?: string;
   onChange?: (checked: boolean) => void;
+  required?: boolean;
 }) => (
   <label
     className={cn(
@@ -61,6 +63,7 @@ const TickRow = ({
       className="peer sr-only"
       name={name}
       onChange={(event) => onChange?.(event.target.checked)}
+      required={required}
       type="checkbox"
     />
     <Tick />
@@ -143,11 +146,10 @@ const Conditions = ({ onAgree }: { onAgree: () => void }) => {
   return (
     <form className="grid gap-6" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-2">
-        <h2 className="text-[24px] leading-tight">
-          First, tick what&apos;s true for you.
-        </h2>
+        <h2 className="text-[24px] leading-tight">First, be honest with me.</h2>
         <p className="text-[16px] text-[var(--fg-2)]">
-          You need all {CONDITIONS.length} to enter.
+          Tick what&apos;s true for you. You need all {CONDITIONS.length} to go
+          on.
         </p>
       </div>
       <div className="grid gap-2">
@@ -169,7 +171,7 @@ const Conditions = ({ onAgree }: { onAgree: () => void }) => {
         </button>
         <output className="text-[14.5px] text-[var(--fg-2)]">
           {tried && missing > 0
-            ? `${missing} left. If one isn't true, please don't enter.`
+            ? `${missing} left. If one isn't true for you, please don't enter.`
             : ""}
         </output>
       </div>
@@ -188,8 +190,8 @@ const DomainQuestion = () => {
       <div className="grid gap-2 sm:grid-cols-2">
         {(
           [
-            ["have", "Yes, I own one"],
-            ["buy", "No, I'll buy one if I win"],
+            ["have", "Yes, I have one"],
+            ["buy", "Not yet"],
           ] as const
         ).map(([value, label]) => (
           <label
@@ -219,6 +221,26 @@ const DomainQuestion = () => {
           required
           type="text"
         />
+      )}
+      {plan === "buy" && (
+        <div className="grid gap-2">
+          <p className="py-2 text-[15px] text-[var(--fg-2)]">
+            That&apos;s okay, you can buy one. I&apos;ll check that you have it
+            before I start building.
+          </p>
+          <TickRow name="gettingDomain" required>
+            {DOMAIN_PROMISE}
+          </TickRow>
+          <input
+            aria-label="The domain you want, if you know it"
+            autoCapitalize="none"
+            className={FIELD}
+            maxLength={120}
+            name="domain"
+            placeholder="The one you want, if you know it"
+            type="text"
+          />
+        </div>
       )}
     </fieldset>
   );
@@ -260,9 +282,9 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
 
   return (
     <form className="grid gap-7" onSubmit={handleSubmit}>
-      <Heading>Now, tell me about the business.</Heading>
+      <Heading>Now tell me about your business.</Heading>
       <div className="grid gap-7 sm:grid-cols-2 sm:gap-4">
-        <Question id="name" label="Your name">
+        <Question id="name" label="What's your name?">
           <input
             autoComplete="name"
             className={FIELD}
@@ -273,7 +295,7 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
             required
           />
         </Question>
-        <Question id="email" label="An email you check often">
+        <Question id="email" label="An email you actually check">
           <input
             autoComplete="email"
             className={FIELD}
@@ -285,7 +307,7 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
           />
         </Question>
       </div>
-      <Question id="business" label="Business name">
+      <Question id="business" label="What's the business called?">
         <input
           autoComplete="organization"
           className={FIELD}
@@ -297,9 +319,9 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
         />
       </Question>
       <Question
-        hint="Instagram, Google Maps, a WhatsApp catalogue or the shop's address."
+        hint="Instagram, Google Maps, a WhatsApp catalogue, or just the address."
         id="presence"
-        label="Where can I see the business today?"
+        label="Where can I find the business right now?"
       >
         <input
           aria-describedby="presence-hint"
@@ -312,9 +334,9 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
         />
       </Question>
       <Question
-        hint="What you sell, who buys it and how long you've been running."
+        hint="What you sell, who buys it, and how long you've been at it."
         id="about"
-        label="What does the business do?"
+        label="What do you do?"
       >
         <textarea
           aria-describedby="about-hint"
@@ -327,9 +349,9 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
         />
       </Question>
       <Question
-        hint="This is where you make your case, so tell me what would change."
+        hint="This is where you convince me. Tell me what it would change for you."
         id="goal"
-        label="What should the website do for you?"
+        label="Why do you need a website?"
       >
         <textarea
           aria-describedby="goal-hint"
@@ -343,7 +365,9 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
       </Question>
       <DomainQuestion />
       <div className="grid gap-2">
-        <p className="text-[15px] font-medium text-[var(--fg)]">Optional</p>
+        <p className="text-[15px] font-medium text-[var(--fg)]">
+          One more, if you want
+        </p>
         <TickRow name="offers">{OFFERS_LABEL}</TickRow>
       </div>
 
@@ -380,8 +404,8 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
           </p>
         )}
         <p className="max-w-[34em] text-[14px] text-[var(--mute)]">
-          I only use your details for this giveaway. Email me any time to have
-          them deleted.
+          I&apos;m only using this for the giveaway. If you want it deleted,
+          just email me.
         </p>
       </div>
     </form>
@@ -390,13 +414,15 @@ const Questions = ({ onSent }: { onSent: (email: string) => void }) => {
 
 const Sent = ({ email }: { email: string }) => (
   <div className="grid gap-3">
-    <Heading>Check your email to finish.</Heading>
+    <Heading>Check your email.</Heading>
     <p className="max-w-[32em] text-[17px] [overflow-wrap:anywhere] text-[var(--fg-2)]">
       I sent a link to <b className="font-medium text-[var(--fg)]">{email}</b>.
-      Your entry only counts once you open it, before {CLOSES_ON} ends.
+      Open it before the timer runs out, because that&apos;s what makes your
+      entry count.
     </p>
     <p className="max-w-[32em] text-[15px] text-[var(--mute)]">
-      Nothing there? Look in spam, or wait two minutes and send the form again.
+      Can&apos;t find it? Check your spam, or wait two minutes and send the form
+      again.
     </p>
   </div>
 );
