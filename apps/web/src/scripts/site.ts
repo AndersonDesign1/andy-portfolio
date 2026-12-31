@@ -12,7 +12,8 @@ import {
   SPOTIFY_POLLING_INTERVAL_PAUSED,
   SPOTIFY_POLLING_INTERVAL_PLAYING,
 } from "../lib/constants";
-import { isFestive } from "../lib/festive";
+import { msUntilShow, seasonOn } from "../lib/festive";
+import type { Season } from "../lib/festive";
 import { initPlayers } from "./video-player";
 
 const reduceMotion = () =>
@@ -281,6 +282,11 @@ const lagosTime = new Intl.DateTimeFormat("en-GB", {
 });
 
 const initClock = () => {
+  // The pages are built ahead, so a build from last year says last year.
+  for (const year of $$("[data-year]")) {
+    year.textContent = String(new Date().getFullYear());
+  }
+
   const clocks = $$("[data-lagos-clock]");
 
   if (clocks.length === 0) {
@@ -1412,35 +1418,65 @@ const initMenu = () => {
   });
 };
 
-/* ---------- first snow: the homepage in December ---------- */
+/* ---------- what the site wears: snow in December, then 2027 ---------- */
 
-/** Loaded only in season. Add ?snow to the address to see it any time. */
+/** The look someone asked to see with ?snow or ?2027, kept between pages. */
+let askedFor: Season | null = null;
+
+/** The countdown to 2027 plays once per visit, not on every return home. */
+let countedDown = false;
+
+/** Loaded only in season. Add ?snow or ?2027 to the address to see it any time. */
 const initFestive = async () => {
-  // While the 2027 look is being picked, this branch's homepage compares them.
-  if (location.pathname === "/" && !location.search.includes("snow")) {
-    const { startCompare } = await import("./new-year/compare");
-    startCompare(page.signal);
+  const season = new AbortController();
+  const { signal } = season;
+  page.signal.addEventListener("abort", () => season.abort());
 
-    return;
+  const asked = new URLSearchParams(location.search);
+
+  if (asked.has("2027")) {
+    askedFor = "new-year";
+  } else if (asked.has("snow")) {
+    askedFor = "snow";
   }
 
-  const wanted =
-    isFestive(new Date()) || new URLSearchParams(location.search).has("snow");
+  const wearing = askedFor ?? seasonOn(new Date());
+  const home = location.pathname === "/";
 
-  if (!wanted || location.pathname !== "/") {
-    return;
+  // Open at midnight on 31 December: the snow stops and the countdown is live.
+  const left = askedFor ? null : msUntilShow(new Date());
+
+  if (left !== null) {
+    const timer = window.setTimeout(() => {
+      season.abort();
+      void initFestive();
+    }, left);
+
+    signal.addEventListener("abort", () => window.clearTimeout(timer));
   }
-
-  const { signal } = page;
 
   try {
-    const { startFestive } = await import("./festive");
+    if (wearing === "snow" && home) {
+      const { startFestive } = await import("./festive");
 
-    if (!signal.aborted) {
-      await startFestive(signal);
+      if (!signal.aborted) {
+        await startFestive(signal);
+      }
+    }
+
+    // The AI page is a full-screen tool: nothing over it.
+    if (wearing === "new-year" && !/^\/ai(?:\/|$)/u.test(location.pathname)) {
+      const { startNewYear } = await import("./new-year");
+
+      if (!signal.aborted) {
+        document.documentElement.dataset.season = wearing;
+        const countdown = home && !countedDown;
+        countedDown ||= home;
+        await startNewYear(signal, countdown);
+      }
     }
   } catch {
-    // Offline or a stale deploy: the page is complete without the snow.
+    // Offline or a stale deploy: the page is complete without it.
   }
 };
 
@@ -1468,7 +1504,16 @@ const init = () => {
 
 document.addEventListener("astro:page-load", init);
 
-document.addEventListener("astro:before-swap", () => page.abort());
+document.addEventListener("astro:before-swap", (event) => {
+  page.abort();
+
+  // Keeps the header's fireworks button from blinking between pages.
+  const { season } = document.documentElement.dataset;
+
+  if (season) {
+    event.newDocument.documentElement.dataset.season = season;
+  }
+});
 
 /** How the current switch started: a link ("push"), or Back/Forward ("traverse"). */
 let navigationType = "push";
