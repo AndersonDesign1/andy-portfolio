@@ -14,7 +14,7 @@ interface Props {
 const { hideCta = false, post = false } = Astro.props;
 
 // Build time: the site is static, so this is the year it was last published.
-// site.ts puts the current year in (data-year).
+// site.ts puts the current year in (data-this-year).
 const builtAt = () => new Date();
 const year = builtAt().getFullYear();
 
@@ -62,7 +62,7 @@ const iconFor = {
         }
       </div>
       <div class="fine small">
-        <span>© <span data-year>{year}</span> Anderson Joseph</span>
+        <span>© <span data-this-year>{year}</span> Anderson Joseph</span>
         <span>Nigeria <time class="clock" data-lagos-clock>--:--</time></span>
         <a
           aria-label="Powered by Graft"

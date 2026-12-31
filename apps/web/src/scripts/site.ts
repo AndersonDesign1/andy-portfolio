@@ -282,7 +282,7 @@ const lagosTime = new Intl.DateTimeFormat("en-GB", {
 });
 
 const initClock = () => {
-  const years = $$("[data-year]");
+  const years = $$("[data-this-year]");
   const clocks = $$("[data-lagos-clock]");
 
   if (clocks.length === 0) {
