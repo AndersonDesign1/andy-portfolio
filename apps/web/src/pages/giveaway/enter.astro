@@ -2,10 +2,11 @@
 import AskAi from "../../components/giveaway/ask-ai.astro";
 import Countdown from "../../components/giveaway/countdown.astro";
 import { EntryForm } from "../../components/giveaway/entry-form.tsx";
-import { DATES, CONDITIONS } from "../../data/giveaway";
+import { CONDITIONS } from "../../data/giveaway";
 import BaseLayout from "../../layouts/base-layout.astro";
 import { giveawayNow } from "../../lib/giveaway/clock";
 import { currentPhase } from "../../lib/giveaway/phase";
+import { GIVEAWAY_PICTURE } from "../../lib/giveaway/seo";
 
 export const prerender = false;
 
@@ -16,7 +17,7 @@ if (currentPhase(giveawayNow(Astro)) !== "open") {
 ---
 
 <BaseLayout
-  og={{ heading: "New year, free websites.", kind: "page", line: `For small businesses, ${DATES}.` }}
+  og={GIVEAWAY_PICTURE}
   description="Enter my giveaway for a free small business website, with the first year of hosting covered. It closes on January 15."
   noindex
   title="Enter the Free Website Giveaway | Anderson Joseph"

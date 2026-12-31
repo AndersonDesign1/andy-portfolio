@@ -8,7 +8,6 @@ import {
   CLOSES_ON,
   CLOSES_TIME,
   CONDITIONS,
-  DATES,
   OPENS_ON,
   OPENS_TIME,
   WORDS,
@@ -16,6 +15,12 @@ import {
 import BaseLayout from "../../layouts/base-layout.astro";
 import { giveawayNow, moveClock } from "../../lib/giveaway/clock";
 import { currentPhase } from "../../lib/giveaway/phase";
+import {
+  GIVEAWAY_DESCRIPTION,
+  GIVEAWAY_PICTURE,
+  GIVEAWAY_TITLE,
+  giveawayData,
+} from "../../lib/giveaway/seo";
 
 // Rendered on each visit, so it opens and closes itself on time.
 export const prerender = false;
@@ -24,6 +29,7 @@ moveClock(Astro);
 
 const phase = currentPhase(giveawayNow(Astro));
 const announced = phase === "soon" || phase === "open";
+const closed = phase === "closed";
 
 Astro.response.headers.set("Cache-Control", "private, no-cache");
 ---
@@ -31,10 +37,16 @@ Astro.response.headers.set("Cache-Control", "private, no-cache");
 {
   announced ? (
     <BaseLayout
-      og={{ heading: WORDS.name, kind: "page", line: `Free websites for small businesses, ${DATES}.` }}
-      description="I'm building free websites for small businesses, with the first year of hosting covered. Enter from January 1 to 15."
-      title={`${WORDS.name}: Free Websites for Small Businesses | Anderson Joseph`}
+      og={GIVEAWAY_PICTURE}
+      description={GIVEAWAY_DESCRIPTION}
+      title={GIVEAWAY_TITLE}
     >
+      <script
+        is:inline
+        set:html={JSON.stringify(giveawayData(new URL("/", Astro.site)))}
+        slot="head"
+        type="application/ld+json"
+      />
       <div class="give" data-give={phase}>
         <div class="wrap give-hero">
           <div class="head field12">
@@ -172,12 +184,12 @@ Astro.response.headers.set("Cache-Control", "private, no-cache");
     </BaseLayout>
   ) : (
     <BaseLayout
-      og={{ heading: "New Year Giveaway", kind: "page", line: "This giveaway has ended." }}
+      og={{ heading: closed ? WORDS.name : "New Year Giveaway", kind: "page", line: closed ? "Entries are closed." : "This giveaway has ended." }}
       description="Anderson Joseph’s New Year Giveaway has ended. Thanks to everyone who entered. His work, case studies and blog are here."
-      noindex
-      title="New Year Giveaway by Anderson Joseph, Product Engineer"
+      noindex={!closed}
+      title={closed ? `${WORDS.name}: Entries Are Closed` : "New Year Giveaway by Anderson Joseph, Product Engineer"}
     >
-      {phase === "closed" ? (
+      {closed ? (
         <GiveawayEnded
           heading="Entries are closed."
           line="Thanks to everyone who entered. I'm going through them now, and I'll email you if you confirmed yours."

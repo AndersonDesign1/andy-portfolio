@@ -88,7 +88,8 @@ const config = {
   integrations: [
     react(),
     mdx(),
-    sitemap({ filter: (page) => !page.includes("/giveaway") }),
+    // The giveaway's own page is for search; its forms and dashboard aren't.
+    sitemap({ filter: (page) => !/\/giveaway\/.+/u.test(page) }),
   ],
   // Blog code blocks: the same WCAG AA grayscale pair as /ai answers. No
   // default colour: tokens carry --shiki-light / --shiki-dark and global.css
