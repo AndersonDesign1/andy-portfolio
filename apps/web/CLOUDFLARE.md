@@ -79,7 +79,7 @@ The giveaway's entries live in their own Neon project, `portfolio-giveaway`, apa
 | Branch previews | `portfolio-giveaway-preview` | `preview`   |
 
 - Make each configuration from Neon's **unpooled** connection string, with **caching off**: a cached read would hide an entry that was just confirmed.
-- The ids go in `wrangler.jsonc`, under `hyperdrive` and `previews.hyperdrive`. They aren't secret; the connection strings are. Until `previews.hyperdrive` is added, a branch preview shows the form but can't save an entry.
+- The ids go in `wrangler.jsonc`, under `hyperdrive` and `previews.hyperdrive`. They aren't secret; the connection strings are. Previews also need `RESEND_API_KEY` before the form can take an entry, because the entry only counts once its email is opened.
 - Without a binding, the code connects straight to `GIVEAWAY_DATABASE_URL` if that's set (local work, or another host).
 - The tables are in `db/giveaway.sql`. Run it on each branch as the database owner; it's safe to run again.
 
