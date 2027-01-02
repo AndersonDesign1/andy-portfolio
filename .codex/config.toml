@@ -1,0 +1,3 @@
+[mcp_servers.graft]
+command = "bun"
+args = ["run", "--silent", "--cwd", "packages/content", "graft", "mcp"]
