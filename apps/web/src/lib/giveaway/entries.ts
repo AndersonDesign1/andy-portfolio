@@ -8,7 +8,7 @@ import type {
   EntryRecord,
   FunctionActor,
 } from "@andy-portfolio/giveaway";
-import type { Database } from "@usegraft/db";
+import type { Database } from "@usegraft/core/db";
 
 import { EDITION } from "@/lib/giveaway/edition";
 import type { Route } from "@/lib/giveaway/form";

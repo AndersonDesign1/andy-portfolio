@@ -1,4 +1,4 @@
-import { openStaticIndex } from "@usegraft/db";
+import { openStaticIndex } from "@usegraft/core/static";
 
 import { EDITION } from "./edition.ts";
 

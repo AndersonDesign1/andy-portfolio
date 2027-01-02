@@ -1,6 +1,6 @@
 import { GiveawayError } from "@andy-portfolio/giveaway";
 import type { FunctionActor } from "@andy-portfolio/giveaway";
-import type { Database } from "@usegraft/db";
+import type { Database } from "@usegraft/core/db";
 import { z } from "astro/zod";
 import { ActionError, defineAction } from "astro:actions";
 import type { ActionAPIContext } from "astro:actions";

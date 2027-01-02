@@ -1,5 +1,5 @@
-import { createDb, createHyperdriveDb } from "@usegraft/db";
-import type { Database } from "@usegraft/db";
+import { createDb, createHyperdriveDb } from "@usegraft/core/db";
+import type { Database } from "@usegraft/core/db";
 
 import { getGiveawayDatabaseUrl } from "@/lib/env";
 import { hyperdriveUrl } from "@/lib/giveaway/hyperdrive";

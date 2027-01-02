@@ -3,8 +3,8 @@
  * database by visitor, so a reload, a new tab or cleared cookies change
  * nothing, and one visitor's tries never hold up another's.
  */
-import { sql } from "@usegraft/db";
-import type { Database } from "@usegraft/db";
+import { sql } from "@usegraft/core/db";
+import type { Database } from "@usegraft/core/db";
 import { z } from "zod";
 
 const MINUTE = 60;

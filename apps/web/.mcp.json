@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "graft": {
-      "command": "bunx",
-      "args": ["@usegraft/cli", "mcp"]
+      "command": "bun",
+      "args": ["run", "--cwd", "../../packages/content", "graft", "mcp"]
     }
   }
 }

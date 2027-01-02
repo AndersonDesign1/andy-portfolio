@@ -103,7 +103,7 @@ underneath shows while it loads.
 
 ## Uploading from Graft
 
-`graft asset put <file> <key>` from `@usegraft/assets` writes to any
+`graft asset put <file> <key>` from Graft's CLI writes to any
 S3-compatible store, R2 included, with an R2 API token:
 
 ```
@@ -114,7 +114,7 @@ S3_SECRET_KEY=...
 S3_PUBLIC_URL=https://media.andersonjoseph.com
 ```
 
-Since @usegraft/assets 1.0.0-beta.11 it sends MP4 and WebM files with their
+Since 1.0.0-beta.11 it sends MP4 and WebM files with their
 video type and a year-long cache header for a new key, so it works for clips as
 well as the script above. Set all of the `S3_*` variables: with none set, Graft
 saves the file in a local `public/` folder instead of the bucket.

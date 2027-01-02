@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 
 import { collections } from "@andy-portfolio/content";
 import { getIndexPath } from "@andy-portfolio/content/paths";
-import { openStaticIndex } from "@usegraft/db";
+import { openStaticIndex } from "@usegraft/core/static";
 import { createGraft } from "@usegraft/sdk-astro";
 import type { Graft } from "@usegraft/sdk-astro";
 

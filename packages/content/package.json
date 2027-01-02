@@ -15,10 +15,10 @@
     "lint:fix": "oxlint --config oxlint.config.mts --fix ."
   },
   "dependencies": {
-    "@usegraft/core": "^1.0.0-beta.13"
+    "@usegraft/core": "^1.0.0-beta.14"
   },
   "devDependencies": {
-    "@usegraft/cli": "^1.0.0-beta.13",
+    "@usegraft/cli": "^1.0.0-beta.14",
     "oxlint": "1.94.0"
   }
 }
