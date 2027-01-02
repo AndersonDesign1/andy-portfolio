@@ -8,8 +8,8 @@
  */
 import { OWN } from "@andy-portfolio/giveaway";
 import type { FunctionActor } from "@andy-portfolio/giveaway";
-import { betterAuthIssuer, createActorResolver } from "@usegraft/auth";
-import type { Database } from "@usegraft/db";
+import { betterAuthIssuer, createActorResolver } from "@usegraft/core/auth";
+import type { Database } from "@usegraft/core/db";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { isAPIError } from "better-auth/api";
 import { getSessionCookie } from "better-auth/cookies";

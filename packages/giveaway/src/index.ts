@@ -10,7 +10,7 @@ import type {
   FunctionInput,
   FunctionOutput,
 } from "@usegraft/core";
-import type { Database } from "@usegraft/db";
+import type { Database } from "@usegraft/core/db";
 
 import * as functions from "./functions.ts";
 import { ENTER } from "./scopes.ts";

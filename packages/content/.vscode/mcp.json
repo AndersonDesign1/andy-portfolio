@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "graft": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["run", "--silent", "graft", "mcp"]
+    }
+  }
+}

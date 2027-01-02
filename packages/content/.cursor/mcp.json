@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "graft": {
+      "command": "bun",
+      "args": ["run", "--silent", "graft", "mcp"]
+    }
+  }
+}

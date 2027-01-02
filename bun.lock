@@ -34,9 +34,8 @@
         "@tailwindcss/vite": "^4.3.5",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
-        "@usegraft/auth": "^1.0.0-beta.13",
-        "@usegraft/db": "^1.0.0-beta.13",
-        "@usegraft/sdk-astro": "^1.0.0-beta.13",
+        "@usegraft/core": "^1.0.0-beta.14",
+        "@usegraft/sdk-astro": "^1.0.0-beta.14",
         "@vercel/analytics": "^2.0.1",
         "@vercel/og": "1.0.3",
         "@vercel/speed-insights": "^2.1.0",
@@ -85,9 +84,8 @@
         "@radix-ui/react-tabs": "^1.2.1",
         "@react-email/components": "^1.0.12",
         "@react-email/tailwind": "^2.0.7",
-        "@usegraft/core": "^1.0.0-beta.13",
-        "@usegraft/db": "^1.0.0-beta.13",
-        "@usegraft/sdk-next": "^1.0.0-beta.13",
+        "@usegraft/core": "^1.0.0-beta.14",
+        "@usegraft/sdk-next": "^1.0.0-beta.14",
         "@vercel/analytics": "^2.0.1",
         "@vercel/speed-insights": "^2.1.0",
         "botid": "^1.5.13",
@@ -146,10 +144,10 @@
       "name": "@andy-portfolio/content",
       "version": "0.0.1",
       "dependencies": {
-        "@usegraft/core": "^1.0.0-beta.13",
+        "@usegraft/core": "^1.0.0-beta.14",
       },
       "devDependencies": {
-        "@usegraft/cli": "^1.0.0-beta.13",
+        "@usegraft/cli": "^1.0.0-beta.14",
         "oxlint": "1.94.0",
       },
     },
@@ -157,12 +155,11 @@
       "name": "@andy-portfolio/giveaway",
       "version": "0.0.1",
       "dependencies": {
-        "@usegraft/auth": "^1.0.0-beta.13",
-        "@usegraft/core": "^1.0.0-beta.13",
-        "@usegraft/db": "^1.0.0-beta.13",
+        "@usegraft/core": "^1.0.0-beta.14",
+        "drizzle-orm": "^0.45.2",
       },
       "devDependencies": {
-        "@usegraft/cli": "^1.0.0-beta.13",
+        "@usegraft/cli": "^1.0.0-beta.14",
         "oxlint": "1.94.0",
       },
     },
@@ -1030,39 +1027,19 @@
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 
-    "@usegraft/assets": ["@usegraft/assets@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "aws4fetch": "^1.0.20" } }, "sha512-m7d0xnbc6/la/8whY3mQz1s3RpppDxEnqjdAz05k06Qqa8ac75gS/Z9rqxQATkzG1IjZQ4QlPfHiRkh6RufN8g=="],
+    "@usegraft/cli": ["@usegraft/cli@1.0.0-beta.14", "", { "dependencies": { "@usegraft/core": "1.0.0-beta.14", "@usegraft/mcp": "1.0.0-beta.14", "@usegraft/studio": "1.0.0-beta.14", "drizzle-orm": "^0.45.2", "jiti": "^2.7.0" }, "bin": { "graft": "./dist/index.js" } }, "sha512-bED/y5khakpI/87cxa3GNRAL96MZjkotiqM50e9ppiYsSsLqsSU+oghNQgeENQNIfT3zwTlvOqxctPEVtd6Lqw=="],
 
-    "@usegraft/auth": ["@usegraft/auth@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/core": "1.0.0-beta.13", "jose": "^6.2.10" } }, "sha512-foNrP1i6IgHtjU8krFZ0rJNdpXcRTmZEfvCeqei5Iw+3+94w8cSPy9MnOemHmvp+cWaEN9wv6e7cbAB5eWe0KQ=="],
+    "@usegraft/core": ["@usegraft/core@1.0.0-beta.14", "", { "dependencies": { "aws4fetch": "^1.0.20", "gray-matter": "^4.0.3", "jose": "^6.2.10", "js-yaml": "^3.15.3", "mdast-util-mdx": "^3.0.0", "mdast-util-mdx-jsx": "^3.2.0", "postgres": "^3.4.9", "property-information": "^7.1.0", "remark-gfm": "^4.0.1", "remark-mdx": "^3.1.1", "remark-parse": "^11.0.0", "remark-rehype": "^11.1.2", "remark-stringify": "^11.0.0", "unified": "^11.0.5", "unist-util-visit": "^5.1.0", "zod": "^4.6.7" }, "peerDependencies": { "drizzle-orm": "^0.45.2" }, "optionalPeers": ["drizzle-orm"] }, "sha512-rJ6826f5FYEz4ibqRSd98Jb+8IgRWmYp3rAGzutkOBlHw/CuKPECJaiXKAMbpaU+Q9bD0AUsBQsxAQBhfa/Dcg=="],
 
-    "@usegraft/cli": ["@usegraft/cli@1.0.0-beta.13", "", { "dependencies": { "@usegraft/assets": "1.0.0-beta.13", "@usegraft/auth": "1.0.0-beta.13", "@usegraft/compiler": "1.0.0-beta.13", "@usegraft/content-api": "1.0.0-beta.13", "@usegraft/content-migrations": "1.0.0-beta.13", "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/core": "1.0.0-beta.13", "@usegraft/db": "1.0.0-beta.13", "@usegraft/mcp": "1.0.0-beta.13", "@usegraft/mdx-safety": "1.0.0-beta.13", "@usegraft/registry": "1.0.0-beta.13", "@usegraft/studio": "1.0.0-beta.13", "jiti": "^2.7.0" }, "bin": { "graft": "./dist/index.js" } }, "sha512-KT+wBAR5IJZ37qKKUBBXKsfFnjKqA25caPcGpYK4RapmNK1R/NclQCJjKo3gahd+BFqTRvsDOPp8DDsmulQ5qw=="],
+    "@usegraft/mcp": ["@usegraft/mcp@1.0.0-beta.14", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.31.0", "@usegraft/core": "1.0.0-beta.14", "drizzle-orm": "^0.45.2", "jose": "^6.2.10", "zod": "^4.6.7" } }, "sha512-qm36uplTiU6gRdcK8Fb/Q5W27cifNqk5j2yF8MSgzqp2GH7RYHkxp8r1GLE8VSdNdXPtMBx681LQwBxfArOTvw=="],
 
-    "@usegraft/compiler": ["@usegraft/compiler@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/core": "1.0.0-beta.13", "@usegraft/db": "1.0.0-beta.13", "@usegraft/mdx-safety": "1.0.0-beta.13" } }, "sha512-45YA5jzmshCEme5MP0F0uZDltyJpFq9kvgFOhdjnxhkmOJ3kyypTYf5oDYTpdJwMcLsRYd4xtoBcfcu9sPTUBg=="],
+    "@usegraft/sdk-astro": ["@usegraft/sdk-astro@1.0.0-beta.14", "", { "dependencies": { "@usegraft/core": "1.0.0-beta.14", "drizzle-orm": "^0.45.2" } }, "sha512-Ib69PbnR/EnSEqpyVCljzccX8YHaEd47tI87Za/XW5Wnv4NP0/+4PsYW8BNGTxSHQ/UONhP6llBW5cndS0YhwA=="],
 
-    "@usegraft/content-api": ["@usegraft/content-api@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13" } }, "sha512-cmmKbO+FKUV6mxh7eNEwg4Ym0jq+Li9ZyZ+f7MCaro36dCZqOpfl3wVRo4UQFo6ZjB+ra+8xuFNqgdyXrs6ULg=="],
+    "@usegraft/sdk-next": ["@usegraft/sdk-next@1.0.0-beta.14", "", { "dependencies": { "@mdx-js/mdx": "^3.1.1", "@usegraft/core": "1.0.0-beta.14", "@usegraft/sdk-react": "1.0.0-beta.14", "drizzle-orm": "^0.45.2", "remark-gfm": "^4.0.1" }, "peerDependencies": { "next": "^15.0.0 || ^16.0.0", "react": "^18.2.0 || ^19.0.0" } }, "sha512-JZnKUG4kNuprWadPtZyD6SJe497DKEcYQy2pP3fj1yPsmU5HijMzHCWKnw+CLfCzrTIcxlknRF6Vfq2aGcAYuQ=="],
 
-    "@usegraft/content-migrations": ["@usegraft/content-migrations@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/core": "1.0.0-beta.13", "@usegraft/mdx-safety": "1.0.0-beta.13" } }, "sha512-F/K/WS/tlNbjNTQaIknMFjRbaiO4UgrGrACyH3J5eNb0gufLC7gjW58vlNe/QHELqKx+GYlFjAEoQFu+Le/kKA=="],
+    "@usegraft/sdk-react": ["@usegraft/sdk-react@1.0.0-beta.14", "", { "dependencies": { "@usegraft/core": "1.0.0-beta.14" }, "peerDependencies": { "react": ">=18.0.0" } }, "sha512-edQfK4ZsxdxBGlcyrBZuIj4HQXlaaazU4bArOe5eqUaJbvgQ5doUOTunehigGNPCOhM6LJ5kv/Ap7wsPiItfIw=="],
 
-    "@usegraft/contracts": ["@usegraft/contracts@1.0.0-beta.13", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-FfHOuLR1u/ZTM8jgdT0pBFtG8Sw5mEAyGsITrLkQfaC265IfUQGKBITUKeD2galN+fjcfa2tp9+CCRvxnjW9DQ=="],
-
-    "@usegraft/core": ["@usegraft/core@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "zod": "^4.6.7" }, "peerDependencies": { "@usegraft/db": "1.0.0-beta.13" }, "optionalPeers": ["@usegraft/db"] }, "sha512-TGldp2K9tXr9jhwIGBYfQN2UvbrnjbF64huf1pG+wkI3Q12QfP8Z3IirgJB2SoeBMhpRoQiGM+iouCWBNljAXg=="],
-
-    "@usegraft/db": ["@usegraft/db@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "drizzle-orm": "^0.45.2", "postgres": "^3.4.9" } }, "sha512-lV4DvbTzjkC19owmUnKk0bDaX/NmLR3NDFA8RQbyH1/zJTwmbk5dkKjRtmzualXZL1n/O+9+lHrLRchT/F6HuQ=="],
-
-    "@usegraft/mcp": ["@usegraft/mcp@1.0.0-beta.13", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.31.0", "@usegraft/assets": "1.0.0-beta.13", "@usegraft/compiler": "1.0.0-beta.13", "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/core": "1.0.0-beta.13", "@usegraft/db": "1.0.0-beta.13", "@usegraft/mdx-safety": "1.0.0-beta.13", "@usegraft/registry": "1.0.0-beta.13", "jose": "^6.2.10", "zod": "^4.6.7" } }, "sha512-GMjjjOnr0Wc5LtQ8P2iK36cyU3vvwSni+mYAp80fZ9L89l9VsnIjJBwQyEXxQKE7M45riJbFcVD3rEgGNI+yiw=="],
-
-    "@usegraft/mdx-safety": ["@usegraft/mdx-safety@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "gray-matter": "^4.0.3", "mdast-util-mdx": "^3.0.0", "mdast-util-mdx-jsx": "^3.2.0", "property-information": "^7.1.0", "remark-gfm": "^4.0.1", "remark-mdx": "^3.1.1", "remark-parse": "^11.0.0", "remark-rehype": "^11.1.2", "remark-stringify": "^11.0.0", "unified": "^11.0.5", "unist-util-visit": "^5.1.0" } }, "sha512-WqjKobzHd67Z91gdO2fj4njSur0KVsMK2YlIawKdvdzQNCxTM+fDgadbH16COC7uepmeLOyvCDuEGUbe9B1NMw=="],
-
-    "@usegraft/registry": ["@usegraft/registry@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "zod": "^4.6.7" } }, "sha512-LDwqDvKAtk4rBXxB5XOo+iEKA/UPMt6rGjB2tuTLaxQkzeCoZ/iSVs55Jnv9+PG7acy2cIEZNW6rJA/WFKN1pA=="],
-
-    "@usegraft/sdk-astro": ["@usegraft/sdk-astro@1.0.0-beta.13", "", { "dependencies": { "@usegraft/db": "1.0.0-beta.13", "@usegraft/mdx-safety": "1.0.0-beta.13", "@usegraft/sdk-core": "1.0.0-beta.13" } }, "sha512-80PqrQKdEYx+X3kIChxXcVqhPeh2e1m68syuIS44X6ryzsOP4HNrgHpUzS7M0vikiixIDqWtndxGSAGTcihiSg=="],
-
-    "@usegraft/sdk-core": ["@usegraft/sdk-core@1.0.0-beta.13", "", { "dependencies": { "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/core": "1.0.0-beta.13" }, "peerDependencies": { "@usegraft/db": "1.0.0-beta.13" }, "optionalPeers": ["@usegraft/db"] }, "sha512-QtroUSK4ixs6EH9UF4u7tXyupx0b926S2LfJObrDxmv1ct9XQu4L85boFkOtDe9/1BaCpTjBMN3D5dM2U65org=="],
-
-    "@usegraft/sdk-next": ["@usegraft/sdk-next@1.0.0-beta.13", "", { "dependencies": { "@mdx-js/mdx": "^3.1.1", "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/db": "1.0.0-beta.13", "@usegraft/mdx-safety": "1.0.0-beta.13", "@usegraft/sdk-core": "1.0.0-beta.13", "@usegraft/sdk-react": "1.0.0-beta.13", "remark-gfm": "^4.0.1" }, "peerDependencies": { "next": "^15.0.0 || ^16.0.0", "react": "^18.2.0 || ^19.0.0" } }, "sha512-PqvmQojkLmxpK3BaqHl3pOisfYyXUyGx5L61RJtTQtKaRK5sWivrAikMxZjp4VhM1RVy1j68j682yd571IJxKA=="],
-
-    "@usegraft/sdk-react": ["@usegraft/sdk-react@1.0.0-beta.13", "", { "dependencies": { "@usegraft/content-api": "1.0.0-beta.13", "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/mdx-safety": "1.0.0-beta.13", "@usegraft/sdk-core": "1.0.0-beta.13" }, "peerDependencies": { "react": ">=18.0.0" } }, "sha512-CsZxUIQj30VVOzrj0eXxSpNdlfpVjhm+ewz4R47QKinfcfgx0RF7CAkC0/2KZJ00PCAICChS165M5+TDjO9Z5w=="],
-
-    "@usegraft/studio": ["@usegraft/studio@1.0.0-beta.13", "", { "dependencies": { "@usegraft/assets": "1.0.0-beta.13", "@usegraft/compiler": "1.0.0-beta.13", "@usegraft/contracts": "1.0.0-beta.13", "@usegraft/core": "1.0.0-beta.13", "@usegraft/db": "1.0.0-beta.13", "@usegraft/mdx-safety": "1.0.0-beta.13", "jose": "^6.2.10" }, "peerDependencies": { "@base-ui-components/react": "^1.0.0-rc.0", "@codemirror/lang-markdown": "^6.5.1", "@codemirror/state": "^6.7.1", "@codemirror/view": "^6.43.7", "lucide-react": "^1.37.0", "react": "^19.0.0", "react-dom": "^19.0.0" }, "optionalPeers": ["@base-ui-components/react", "@codemirror/lang-markdown", "@codemirror/state", "@codemirror/view", "lucide-react", "react", "react-dom"] }, "sha512-Q32lIy+qnA+pKtAtvabxgJuQbKPeveHYRVXBgV6MniUF/u1svu+EcOTZ39sHUcH2BqvvzPS0FvkRMmKAZ5XLqA=="],
+    "@usegraft/studio": ["@usegraft/studio@1.0.0-beta.14", "", { "dependencies": { "@usegraft/core": "1.0.0-beta.14", "drizzle-orm": "^0.45.2", "jose": "^6.2.10" }, "peerDependencies": { "@base-ui-components/react": "^1.0.0-rc.0", "@codemirror/lang-markdown": "^6.5.1", "@codemirror/state": "^6.7.1", "@codemirror/view": "^6.43.7", "lucide-react": "^1.37.0", "react": "^19.0.0", "react-dom": "^19.0.0" }, "optionalPeers": ["@base-ui-components/react", "@codemirror/lang-markdown", "@codemirror/state", "@codemirror/view", "lucide-react", "react", "react-dom"] }, "sha512-xZ4M1QeHAtQGLpMhyVWeGC7QU7XFRNshv7tFzTW0rF3nhYQzF9l+WHYbl2gb1tdcBifoml/LlAeNOcJ5gP+wcQ=="],
 
     "@vercel/analytics": ["@vercel/analytics@2.0.1", "", { "peerDependencies": { "@remix-run/react": "^2", "@sveltejs/kit": "^1 || ^2", "next": ">= 13", "nuxt": ">= 3", "react": "^18 || ^19 || ^19.0.0-rc", "svelte": ">= 4", "vue": "^3", "vue-router": "^4" }, "optionalPeers": ["@remix-run/react", "@sveltejs/kit", "next", "nuxt", "react", "svelte", "vue", "vue-router"] }, "sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g=="],
 
@@ -1618,7 +1595,7 @@
 
     "js-tokens": ["js-tokens@4.0.0", "", {}, "sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ=="],
 
-    "js-yaml": ["js-yaml@3.15.2", "", { "dependencies": { "argparse": "^1.0.7", "esprima": "^4.0.0" }, "bin": { "js-yaml": "bin/js-yaml.js" } }, "sha512-6EuL879VkRA+1Cz578mKMiKvjPNEuk6+r1JaFzoSWejZmtf7xWbIyw1e3KkxlkzTIt9Taw6JBhEppG7utc1P+w=="],
+    "js-yaml": ["js-yaml@3.16.1", "", { "dependencies": { "argparse": "^1.0.7", "esprima": "^4.0.0" }, "bin": { "js-yaml": "bin/js-yaml.js" } }, "sha512-GchxiaprixHMafHAfgVFV6IL6jG4g0WdtCtbXh1RmTrqKuCsvvnbmnHAIxjrcq2n5XM3vpU5RBrFKpR1aZlgCw=="],
 
     "jsesc": ["jsesc@3.1.0", "", { "bin": { "jsesc": "bin/jsesc" } }, "sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA=="],
 
@@ -2505,6 +2482,8 @@
     "express/cookie": ["cookie@0.7.2", "", {}, "sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w=="],
 
     "form-data/mime-types": ["mime-types@2.1.35", "", { "dependencies": { "mime-db": "1.52.0" } }, "sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw=="],
+
+    "gray-matter/js-yaml": ["js-yaml@3.15.2", "", { "dependencies": { "argparse": "^1.0.7", "esprima": "^4.0.0" }, "bin": { "js-yaml": "bin/js-yaml.js" } }, "sha512-6EuL879VkRA+1Cz578mKMiKvjPNEuk6+r1JaFzoSWejZmtf7xWbIyw1e3KkxlkzTIt9Taw6JBhEppG7utc1P+w=="],
 
     "log-update/slice-ansi": ["slice-ansi@9.0.1", "", { "dependencies": { "ansi-styles": "^6.2.3", "is-fullwidth-code-point": "^5.1.0" } }, "sha512-aBY19bn/XA+hKOKX0qL7Z0UfdBsbQvc9hn993U8ALUjzxCvDcuZqLoRXjGJrUARWAlwMnsRVD9sw2AFNOYvalA=="],
 

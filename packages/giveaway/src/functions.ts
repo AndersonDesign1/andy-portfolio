@@ -2,7 +2,6 @@
  * Everything that can be done with an entry. Each function names the scope it
  * needs, reads included, because Graft lets anyone call a query without one.
  */
-import { requireScopes } from "@usegraft/auth";
 import {
   defineFunction,
   field,
@@ -11,7 +10,8 @@ import {
   updateRecord,
 } from "@usegraft/core";
 import type { RecordContext } from "@usegraft/core";
-import { and, dataRecords, desc, eq, sql } from "@usegraft/db";
+import { requireScopes } from "@usegraft/core/auth";
+import { and, dataRecords, desc, eq, sql } from "@usegraft/core/db";
 
 import {
   DECISIONS,
