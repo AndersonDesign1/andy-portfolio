@@ -2,12 +2,8 @@
   "servers": {
     "graft": {
       "type": "stdio",
-      "command": "npx",
-      "args": [
-        "--no",
-        "graft",
-        "mcp"
-      ]
+      "command": "bun",
+      "args": ["run", "--silent", "graft", "mcp"]
     }
   }
 }

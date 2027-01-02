@@ -2,7 +2,7 @@
   "mcpServers": {
     "graft": {
       "command": "bun",
-      "args": ["run", "--cwd", "packages/content", "graft", "mcp"]
+      "args": ["run", "--silent", "--cwd", "packages/content", "graft", "mcp"]
     }
   }
 }

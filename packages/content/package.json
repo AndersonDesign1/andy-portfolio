@@ -10,6 +10,7 @@
   },
   "scripts": {
     "compile": "graft compile",
+    "graft": "graft",
     "graft:dev": "graft dev",
     "lint": "oxlint --config oxlint.config.mts .",
     "lint:fix": "oxlint --config oxlint.config.mts --fix ."

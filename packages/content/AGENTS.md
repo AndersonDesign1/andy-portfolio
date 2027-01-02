@@ -1,3 +1,9 @@
+# Agent guide (`@andy-portfolio/content`)
+
+`llms.txt` says how this package fits the two sites.
+
+Where the Graft section below says `npx --no graft <command>`, run `bun run graft <command>` in this folder. In this Bun workspace, `npx` looks for the CLI at the repository's root, and it's installed here.
+
 <!-- BEGIN:graft-agent-rules -->
 
 ## Graft
